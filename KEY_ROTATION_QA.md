@@ -39,6 +39,14 @@ cells, with cron disabled, loopback-only HTTP and no browser execution during ro
 Those new native rotation/recovery cells are **NOT RUN** at this report revision.
 Source `42e1497` passed ten baseline CI jobs; that baseline did not run rotation automatically.
 
+The first integrated source `1a21900`, CI 50688706405, failed the native rotation step:
+the protected isolated configuration lacked `oauth.pem` and `oauth.pub`. Native GLPI
+requirements correctly refused the command before changing the storage key. The permission
+cleanup trap restored the clone key mode/owner. Preserve that failed run. The follow-up
+copies the existing primary OAuth pair only into the isolated configuration, retaining
+restricted permissions in native CI and Docker; it does not skip requirements or rotate
+primary/OAuth keys. The remaining cells and complete repetition must be assessed separately.
+
 Native GLPI key generation writes the key before migrating database values. The normal
 success and matching-restore rehearsals do not prove interrupted-rotation atomicity.
 Mismatched/missing keys, partial import, migration retry, reconciliation and explicit

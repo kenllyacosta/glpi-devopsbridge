@@ -6,6 +6,9 @@ set -euo pipefail
 [[ "${DEVOPSBRIDGE_CI_DB_CONTAINER:-}" =~ ^[a-f0-9]{12,64}$ && -d "${RUNNER_TEMP:-}" ]] || exit 2
 core=/var/www/devopsbridge-lab/glpi
 configuration="$core/tests/config"
+for rotation_oauth_file in oauth.pem oauth.pub; do
+  sudo install -o root -g www-data -m 640 "$core/config/$rotation_oauth_file" "$configuration/$rotation_oauth_file"
+done
 private="$(mktemp -d "$RUNNER_TEMP/devopsbridge-rotation-private-XXXXXXXX")"
 chmod 700 "$private"
 umask 077
