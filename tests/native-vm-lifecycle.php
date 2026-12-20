@@ -65,7 +65,7 @@ if ($phase === 'removed') {
             throw new RuntimeException('Native key required for preservation fixture');
         }
         $cipher = $key->encrypt('[{"System.Title":"Synthetic native lifecycle Task"}]');
-        $DB->insert(GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, [
+        $DB->insert('glpi_plugin_devopsbridge_tasktemplaterecords', [
             'entities_id' => 0, 'connections_id' => 1, 'name' => 'Synthetic native lifecycle template',
             'project_guid' => '11111111-1111-4111-8111-111111111111', 'child_type' => 'Task',
             'payload' => $cipher, 'version' => 7, 'users_id' => 1, 'updated_at' => time(),
@@ -78,7 +78,8 @@ if ($phase === 'removed') {
                 throw new RuntimeException('Existing setting changed during lifecycle operation');
             }
         }
-        $template = $DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE,
+        // Disabled plugins correctly have no class autoloader. Check the verified table directly through native DB APIs.
+        $template = $DB->request(['FROM' => 'glpi_plugin_devopsbridge_tasktemplaterecords',
             'WHERE' => ['name' => 'Synthetic native lifecycle template']])->current();
         $qaValues = Config::getConfigurationValues('devopsbridge_qa');
         if (!$template || (int) $template['version'] !== 7
