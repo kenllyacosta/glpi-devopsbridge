@@ -49,7 +49,9 @@ final class NativeTemplateCatalog
         }
         if (
             $existing !== null && ((int) $existing['connections_id'] !== $connectionId
-            || (int) $existing['entities_id'] !== (int) $connection->fields['entities_id'])
+            || (int) $existing['entities_id'] !== (int) $connection->fields['entities_id']
+            || $existing['project_guid'] !== strtolower($catalog['project']['id'])
+            || $existing['child_type'] !== $connection->fields['child_type'])
         ) {
             throw new RuntimeException('Template ownership cannot be moved.');
         }

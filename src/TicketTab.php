@@ -92,7 +92,9 @@ final class TicketTab extends CommonGLPI
                 $draft = $draft === [] ? [[]] : $draft;
                 foreach ($draft as $index => $values) {
                     $type = $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
-                    $forms[] = ['type' => $type, 'controls' => WorkItemForm::controls($catalog, $type, $values)];
+                    $defaults = ['System.AreaPath' => $connection->fields['area_path'],
+                        'System.IterationPath' => $connection->fields['iteration_path']];
+                    $forms[] = ['type' => $type, 'controls' => WorkItemForm::controls($catalog, $type, $values + $defaults)];
                 }
             } catch (RuntimeException) {
                 $message = __('Ticket transfer is disabled, metadata has expired, or permission is missing.', 'devopsbridge')

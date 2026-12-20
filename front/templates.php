@@ -116,10 +116,19 @@ foreach (
 $templates = iterator_to_array($DB->request(['SELECT' => ['id', 'name', 'connections_id', 'is_active', 'version'],
     'FROM' => TemplateSchema::TABLE, 'WHERE' => ['entities_id' => Session::getActiveEntities()], 'ORDER' => ['name ASC'], 'LIMIT' => 200]));
 $catalog = $connection?->cachedMetadata();
+if (
+    $id > 0 && $catalog !== null && ($details['project_guid'] !== strtolower($catalog['project']['id'])
+    || $details['child_type'] !== $connection->fields['child_type'])
+) {
+    $catalog = null;
+    $message = __('The template is bound to a previous project or child type. Create a new template after review.', 'devopsbridge');
+}
 $forms = [];
 if ($catalog !== null && ($catalog['child_supported'] ?? false)) {
     foreach ($draft as $values) {
-        $forms[] = ['controls' => WorkItemForm::controls($catalog, $connection->fields['child_type'], $values)];
+        $defaults = ['System.AreaPath' => $connection->fields['area_path'],
+            'System.IterationPath' => $connection->fields['iteration_path']];
+        $forms[] = ['controls' => WorkItemForm::controls($catalog, $connection->fields['child_type'], $values + $defaults)];
     }
 }
 $categories = [0 => __('All categories', 'devopsbridge')];
