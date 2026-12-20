@@ -17,7 +17,7 @@ test('rejected child is explicitly retried under the same verified parent', asyn
   test.setTimeout(180000);
   test.skip(process.env.DEVOPSBRIDGE_LIVE_WRITES !== 'YES' || process.env.DEVOPSBRIDGE_RECOVERY_FAULT !== 'YES',
     'Requires the controlled native pre-send fault orchestrator and disposable sandbox');
-  if (process.env.DEVOPSBRIDGE_RECOVERY_TICKET_ID !== '7') throw new Error('Unexpected synthetic ticket');
+  if (process.env.DEVOPSBRIDGE_RECOVERY_TICKET_ID !== '8') throw new Error('Unexpected synthetic ticket');
   await login(page, process.env.GLPI_QA_ADMIN_USER, process.env.GLPI_QA_ADMIN_PASSWORD);
   async function connection() {
     await page.goto('/plugins/devopsbridge/front/connections.php?id=8');
@@ -37,8 +37,8 @@ test('rejected child is explicitly retried under the same verified parent', asyn
     context = await browser.newContext({ baseURL });
     const technician = await context.newPage();
     await login(technician, process.env.GLPI_QA_CREATOR_USER, process.env.GLPI_QA_CREATOR_PASSWORD);
-    await technician.goto(route + '?tickets_id=7&connections_id=8');
-    await technician.locator('[name="draft[0][System.Title]"]').fill('[GLPI QA #7] Preserve parent during rejected-child retry');
+    await technician.goto(route + '?tickets_id=8&connections_id=8');
+    await technician.locator('[name="draft[0][System.Title]"]').fill('[GLPI QA #8] Preserve parent during rejected-child retry');
     await technician.getByRole('button', { name: 'Add task', exact: true }).click();
     await technician.locator('[name="draft[1][System.Title]"]').fill('[QA] Retry same approved child');
     await technician.getByRole('button', { name: 'Preview', exact: true }).click();
@@ -47,6 +47,10 @@ test('rejected child is explicitly retried under the same verified parent', asyn
     await technician.getByRole('button', { name: 'Process next item', exact: true }).click();
     const rows = technician.locator('[data-devopsbridge-operation] tbody tr');
     await expect(rows.first()).toContainText('Completed');
+    // The successful mutation must finish on GET, so reload cannot send the next child.
+    await expect(technician).toHaveURL(/ticket\.php\?tickets_id=8&connections_id=8$/);
+    await technician.reload();
+    await expect(rows.nth(1)).toContainText('Ready');
     const parent = await rows.first().getByRole('link').textContent();
     const cookies = (await context.cookies()).filter(cookie => cookie.httpOnly && cookie.expires === -1
       && /^glpi_[a-f0-9]{128}$/.test(cookie.name));
@@ -61,7 +65,7 @@ test('rejected child is explicitly retried under the same verified parent', asyn
     const retry = technician.locator('form').filter({ has: technician.locator('button[value="retry_rejected"]') });
     const operation = await retry.locator('[name="operations_id"]').inputValue();
     const node = await retry.locator('[name="nodes_id"]').inputValue();
-    const body = { tickets_id: '7', connections_id: '8', operations_id: operation, nodes_id: node, action: 'retry_rejected' };
+    const body = { tickets_id: '8', connections_id: '8', operations_id: operation, nodes_id: node, action: 'retry_rejected' };
     expect((await technician.request.post(route, { form: body, headers: { Origin: baseURL, 'Sec-Fetch-Site': 'same-origin' } })).status()).toBe(400);
     expect((await technician.request.post(route, { form: { ...body, confirmed_retry: '1' },
       headers: { Origin: 'https://attacker.invalid', 'Sec-Fetch-Site': 'cross-site' }, maxRedirects: 0 })).status()).toBe(403);

@@ -15,7 +15,7 @@ use GlpiPlugin\Devopsbridge\Work\WorkItemProcessor;
 if ((int) Session::getLoginUserID() !== 9 || getenv('DEVOPSBRIDGE_RECOVERY_FAULT') !== 'YES') {
     throw new RuntimeException('Explicit creator-owned synthetic fault required');
 }
-$policy = new TicketWorkPolicy(7, 8);
+$policy = new TicketWorkPolicy(8, 8);
 $scope = $policy->scope();
 $operation = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => $scope->criteria()])->current();
 if (!$operation) {

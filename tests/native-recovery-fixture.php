@@ -9,7 +9,7 @@ if (!$user->getFromDBByCrit(['name' => 'devopsbridge-qa-create-20261220']) || (i
     throw new RuntimeException('Dedicated active QA creator required');
 }
 $ticket = new Ticket();
-$name = '[DevOps Bridge QA] Rejected child recovery 20261220';
+$name = '[DevOps Bridge QA] Rejected child recovery 20261220 PRG';
 if (!$ticket->getFromDBByCrit(['name' => $name, 'entities_id' => 0])) {
     $id = $ticket->add(['name' => $name, 'content' => 'SYNTHETIC RECOVERY TICKET BODY', 'entities_id' => 0,
         'type' => Ticket::DEMAND_TYPE, '_users_id_assign' => (int) $user->fields['id']]);

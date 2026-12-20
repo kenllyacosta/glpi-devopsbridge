@@ -2,6 +2,9 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Redirected successful ticket mutations to GET so browser refresh cannot process the
+  next pending child. Draft preview remains editable and requires explicit approval.
+
 - Added an explicit confirmed retry for definitely rejected items, with bounded attempts,
   backoff, fresh permissions, fenced atomic transition and minimal native audit. Uncertain
   results and known remote IDs cannot be re-armed. Native qualification is pending.
