@@ -324,6 +324,16 @@ $check(count($DB->request(['FROM' => $linkSchema::GUARDS,
     'WHERE' => ['tickets_id' => 900012]])) === 0, 'Foreign entity association rolled back');
 $rollbackLinks = new $linkClass(nativeWorkScope(900013), $authorize);
 $rollbackRoot = new $rootClass('azure', 'sandbox', $scope->projectGuid, 501, 0, 'User Story');
+$denied(static fn() => $rollbackLinks->link(new $rootClass('azure', 'other-sandbox', $scope->projectGuid,
+    501, 0, 'User Story'), $snapshot, 0));
+$denied(static fn() => $rollbackLinks->link(new $rootClass('azure', 'sandbox', $scope->projectGuid,
+    501, 0, 'Task'), $snapshot, 0));
+$DB->update($connectionTable, ['organization' => 'changed-sandbox'], ['id' => 1]);
+try {
+    $denied(static fn() => $rollbackLinks->link($rollbackRoot, $snapshot, 0));
+} finally {
+    $DB->update($connectionTable, ['organization' => 'sandbox'], ['id' => 1]);
+}
 $originalQueue = Log::$use_queue;
 try {
     Log::$use_queue = true;
