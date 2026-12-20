@@ -1,7 +1,8 @@
 # Existing-story links and subsequent Task batches — design
 
-Status: **IMPLEMENTATION CANDIDATE**, native/final-artifact qualification pending.
-Creation guards, existing-story links and unlink are implemented; subsequent Task batches
+Status: **ASSOCIATION INCREMENT QUALIFIED**, see EXISTING_LINKS_QA.md for exact artifact,
+native/VM/CI evidence and stable HOLD. Creation guards, existing-story links and unlink
+are implemented; subsequent Task batches
 and rejected-draft edits remain design only. This extends US08/US24 without weakening
 the qualified creation/reconciliation invariants. The current operation table alone must
 not be treated as an active ticket link: it also represents immutable creation history.

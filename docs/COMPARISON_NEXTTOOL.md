@@ -16,11 +16,11 @@ The comparison below separates implemented code from planned native features.
 | Fixed/template field rules and missing-value choices | Basic JSON Patch preview only | **Implemented local engine**: fixed values, approved variables, block/omit/empty/default, required/type/list checks and value provenance |
 | Ticket simulation and process/configuration checks | Editable preview and discovery planned | **Implemented synthetic CLI composition**; actual ticket selection, live import and validateOnly checks remain pending |
 | Customer/project selection by entity | Entity-granted connections planned | **Implemented routing policy checks**; customer required only when configured, preserving internal-IT use; persistence/UI pending |
-| One card per ticket and retry protection | Durable intent/reconciliation design | Retain one active parent per scoped ticket/connection/project; real retry/concurrency implementation remains required |
-| Several tickets can share an existing card | Not explicit in original design | **Adopted design**: many-to-one root links, default same entity; local unlink does not delete remote work |
+| One card per ticket and retry protection | Durable intent/reconciliation design | **Implemented native outbox**: one original creation per connection/ticket, fenced claims, correlation/reconciliation, explicit rejected-node retry and atomic create/link guard; full reapproval remains pending |
+| Several tickets can share an existing card | Not explicit in original design | **Implemented and qualified association increment**: canonical same-entity roots, explicit field owner, LINK/UNLINK rights, preview, audited local unlink; field sync/owner reassignment remain pending |
 | Periodic state refresh without public ingress | Native scheduled sync already planned | Make polling a first-class setup choice; proposed 5–60 minute interval, default 15; hooks remain optional |
 | Private completion notice | Private imported comments already required | Add explicit completion-notice preference using discovered terminal states; never close the ticket automatically |
-| Separate action rights and simplified-interface exclusion | Only native global Config UPDATE currently implemented | Add an explicit permission matrix and shared UI/API application service; enforce ticket rights on every action |
+| Separate action rights and simplified-interface exclusion | Native rights now separate view/create/link/unlink/sync/configuration/catalog/history | UI actions enforce ticket/entity/action rights; native API parity and full simplified-interface review remain pending |
 | API actions and catalog import/export with simulation | No operational API exposed yet | Adopt staged schema-validated imports/exports with dry-run and no secrets; use verified GLPI 12 APIs, not copied GLPI 11 routes |
 
 ## Changes delivered in this increment

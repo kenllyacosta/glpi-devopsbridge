@@ -98,3 +98,47 @@ test('link-only technician previews, shares and locally unlinks an existing pare
     await scopedContext.close();
   }
 });
+
+test('existing-story form stays aligned in native themes and translated mobile layouts', async ({ page }) => {
+  test.setTimeout(90000);
+  test.skip(!process.env.GLPI_QA_ADMIN_PASSWORD || process.env.DEVOPSBRIDGE_LINK_TICKET_ID !== '9',
+    'Dedicated disposable ticket and administrator required');
+  // GLPI 12 Config::showFormUserPrefs hides Language without native config UPDATE.
+  // The separate link-only flow retains its original permissions; do not elevate that profile for visual QA.
+  await login(page, process.env.GLPI_QA_ADMIN_USER, process.env.GLPI_QA_ADMIN_PASSWORD);
+  async function preferences(language, palette) {
+    await page.goto('/front/preference.php?forcetab=' + encodeURIComponent('Config$1'));
+    const form = page.locator('form').filter({ has: page.locator('select[name="palette"]') });
+    await form.locator('select[name="language"]').selectOption(language, { force: true });
+    await form.locator('select[name="palette"]').selectOption(palette, { force: true });
+    await form.locator('button[name="update"]').click();
+  }
+  try {
+    for (const [language, palette, heading, button] of [
+      ['es_ES', 'auror_dark', 'Asociaciones de Work Items', 'Vista previa del Work Item existente'],
+      ['fr_FR', 'auror', 'Associations des Work Items', 'Aperçu du Work Item existant'],
+    ]) {
+      await preferences(language, palette);
+      await page.goto(target + '?tickets_id=9&connections_id=8');
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: button, exact: true })).toBeVisible();
+      const box = await page.locator('[name="remote_id"]').boundingBox();
+      const selection = await page.locator('[data-devopsbridge-links] .select2-selection').first().boundingBox();
+      expect(box).not.toBeNull();
+      expect(selection).not.toBeNull();
+      expect(Math.abs(box.x - selection.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.width - selection.width)).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: `test-results/existing-story-${language}-${palette}.png`, fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+      await expect(page.locator('[name="remote_id"]')).toBeVisible();
+      const mobile = await page.locator('[name="remote_id"]').boundingBox();
+      expect(mobile.width).toBeGreaterThan(200);
+      expect(mobile.x + mobile.width).toBeLessThanOrEqual(390);
+      await page.screenshot({ path: `test-results/existing-story-${language}-mobile.png`, fullPage: true });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
+  } finally {
+    await preferences('en_GB', 'auror');
+  }
+});
