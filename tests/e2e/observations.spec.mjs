@@ -21,6 +21,32 @@ test('sync-only technician observes a shared hierarchy without creation or confi
     'An explicitly provisioned sync-only disposable fixture is required');
   const ticket = process.env.DEVOPSBRIDGE_SYNC_TICKET_ID;
   if (!/^[1-9]\d*$/.test(ticket)) throw new Error('Invalid synthetic ticket');
+  const adminContext = await browser.newContext({ baseURL: origin });
+  const admin = await adminContext.newPage();
+  await login(admin, process.env.GLPI_QA_ADMIN_USER, process.env.GLPI_QA_ADMIN_PASSWORD);
+  await admin.goto('/plugins/devopsbridge/front/connections.php?id=8');
+  if (await admin.getByRole('heading', { name: 'Sensitive area', exact: true }).isVisible()) {
+    await admin.locator('input[type="password"]').fill(process.env.GLPI_QA_ADMIN_PASSWORD);
+    await admin.getByRole('button', { name: 'Verify', exact: true }).click();
+  }
+  const originalSync = await admin.locator('[name="sync_enabled"]').inputValue();
+  await expect(admin.locator('[name="allow_ticket_transfer"]')).toHaveValue('0');
+  try {
+  await admin.locator('[name="sync_enabled"]').selectOption('1');
+  await admin.getByRole('button', { name: 'Save', exact: true }).click();
+  await admin.getByRole('button', { name: 'Import from Azure DevOps', exact: true }).click();
+  await expect(admin.getByText('Project metadata imported.', { exact: true })).toBeVisible();
+  await admin.goto(`/plugins/devopsbridge/front/links.php?tickets_id=${ticket}&connections_id=8`);
+  const remoteId = admin.locator('[name="remote_id"]');
+  if (await remoteId.count()) {
+    await remoteId.fill('2338');
+    await admin.getByRole('button', { name: 'Preview existing Work Item', exact: true }).click();
+    const preview = admin.locator('[data-devopsbridge-link-preview]');
+    await expect(preview).toContainText('2338');
+    await preview.locator('[name="confirmed_link"]').check();
+    await preview.getByRole('button', { name: 'Link existing Work Item', exact: true }).click();
+  }
+  await expect(admin.getByRole('link', { name: 'User Story #2338', exact: true })).toBeVisible();
   await login(page, 'devopsbridge-qa-sync-20261220', process.env.GLPI_QA_SYNC_PASSWORD);
   const configuration = await page.goto('/plugins/devopsbridge/front/connections.php?id=8');
   expect(configuration.status()).toBe(403);
@@ -77,5 +103,13 @@ test('sync-only technician observes a shared hierarchy without creation or confi
   } finally {
     await scopedContext.close();
     await viewerContext.close();
+  }
+  } finally {
+    await admin.goto('/plugins/devopsbridge/front/connections.php?id=8');
+    await admin.locator('[name="sync_enabled"]').selectOption(originalSync);
+    await admin.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(admin.locator('[name="sync_enabled"]')).toHaveValue(originalSync);
+    await expect(admin.locator('[name="allow_ticket_transfer"]')).toHaveValue('0');
+    await adminContext.close();
   }
 });
