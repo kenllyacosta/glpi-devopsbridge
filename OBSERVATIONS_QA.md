@@ -1,5 +1,6 @@
-# Manual observation qualification — in progress
+# Manual Work Item observation qualification
 
+Bounded experimental manual observation runtime: **PASS** for the exact tested archive.
 Stable decision: **HOLD**. Schema 0.1.8 adds manual inbound observation only.
 It does not complete the synchronization milestone or qualify a stable release.
 
@@ -95,9 +96,98 @@ No live-creation scenario was selected. No existing stateful create/renewal case
 appended-child + 24 renewal + 40 observation independent native/live read checks (126 total).
 No remote mutation is performed by these probes; original approvals/queue remain unchanged.
 
-Final documented archive reinstallation and complete regression: **NOT RUN**.
+Final documented archive reinstallation: **PASS**, recorded below. The 16 original browser
+regressions passed before the local caption-only changes; both affected observation UI
+scenarios and all 126 cross-increment reads passed on the final runtime. No unrelated
+feature requalification or full product acceptance is inferred from this increment.
 Live Entra ID and broad Azure process compatibility remain separate unresolved gates.
 
 No remote Work Item writes, automatic ticket closure, provider comments, identity transfer,
 Service Hooks or scheduled jobs are introduced by this increment. Marketplace approval
 and stable release publication are not claimed.
+
+## Corrected visual runtime
+
+Source `fc6772ed4aaf070fed660856456d9d0e7ad1cc6b`, push CI 50686244833 and PR CI
+50686360680: all twenty jobs PASS. The independent clean Windows build matches:
+
+- Archive `c6afdab5a5752185077bb7a925318f621015e413258ba82032dd07a49761f64a`.
+- Runtime manifest `47241bc6de1422b8ee3ae19c06852465e977854ea0e4368d0bdf8944366118f1`.
+- Candidate artifact 17390670871 ZIP
+  `2f569520e52a52a22d04129886e745c6cfa00d8703d30d2ebcb92318e7116c27`.
+- Separate QA artifact 17389494888 ZIP
+  `74d7d03399c680465d7c1351781bb60028e7fd9e6cbddcda8ec95af211f3b14f`.
+
+`observation-fc6772e-upgrade-attempt-01.log`: PASS, coordinated private backup, whole
+directory replacement, native reinstall/activation and all 154 installed files exact.
+`observation-fc6772e-http-layout-attempt-01.log`: PASS, both HTTP and corrected translated
+layout scenarios / 16.4 seconds. The updated layout additionally requires internal table
+overflow, a nowrap title cell below 70px height and native muted caption classes.
+`observation-fc6772e-native-evidence.log`: PASS, all 126 cross-increment native/live
+read-only checks, 44 isolated native observation checks and exact 154-file verification
+repeated after installing the corrected visual runtime.
+
+Exporting the new screenshot for manual assistant inspection was blocked by automatic
+approval review because the image might contain sensitive ticket/user data. The images
+remain private on the VM. User approval for reviewing only the synthetic QA captures
+has been requested; no alternate image export was attempted. Automated layout acceptance
+is PASS; manual inspection of the corrected capture remains BLOCKED pending that decision.
+
+A safer numeric-only DOM color check subsequently measured caption contrast without
+exporting any image or ticket/user content: `observation-contrast-metrics-attempt-01.log`.
+The `text-muted` captions reach 3.337908303859216:1 in dark mode and 5.023921227238248:1
+in light mode. Dark mode **FAILS** the 4.5:1 normal-text threshold in
+[WCAG 2.2 SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+The follow-up uses GLPI's existing `text-body` class and adds measured contrast assertions
+for both captions in both themes. This new runtime still requires exact-archive UI/native
+verification; the previous geometry PASS does not override the contrast failure.
+
+## Measured contrast correction
+
+Source `c9c4cd580e24e61bfc78cdc941205872c879909b`, push CI 50688587763 and PR CI
+50688591504: all twenty jobs PASS.
+
+- Archive `93ec1461a85bd195bf50c46b0032fefa50effe8b3962c6d11d016185e5b888b9`.
+- Runtime manifest `c3b0e0d0c47aca2f392a7f8e448824cf2babf98ed54428426444354c526919c8`.
+- Candidate artifact 17391507090 ZIP
+  `aa97413e97a412fc025ed30ca47619fa32cf7289317a7d05f8949505b020cbd5`.
+- Separate QA artifact 17391342710 ZIP
+  `01f869231c89231418b2706c1141a9dbe38653ddffdb342412643e4b3ec68c2d`.
+
+Independent clean Windows build and safe extraction match. The native whole-directory
+upgrade passed after a fresh private database/key backup; all 154 installed files match.
+Log: `observation-c9c4cd5-upgrade-attempt-01.log`.
+
+`observation-c9c4cd5-http-contrast-attempt-01.log`: both UI scenarios PASS / 17.5 seconds.
+Both captions measure 11.01527201444528:1 in dark mode and 14.67911847763172:1 in light
+mode, using computed browser colors and alpha composition, without image export.
+The unrounded ratios exceed the 4.5:1 assertion. Native alignment, internal horizontal
+table scrolling, bounded single-line titles, translations, mobile bounds and separate
+action/entity/native-origin controls also PASS. The full product accessibility audit
+and optional manual review of the corrected captures remain separate open items.
+
+`observation-c9c4cd5-native-evidence.log`: all 126 cross-increment native/Azure read
+checks and exact 154-file verification PASS again. No provider write or creation-case
+replay occurs. The documented final archive must be verified separately after doc changes.
+
+## Final documented archive
+
+Source `39f692369d3846effde1045f896dea9d2b28e8e4`, push CI 50690100994 and PR CI
+50690105609: all twenty jobs PASS. Runtime manifest remains the qualified
+`c3b0e0d0c47aca2f392a7f8e448824cf2babf98ed54428426444354c526919c8`.
+
+- Final archive `c9bdb21db81d9db658e9243197e3a7008fd5317ca080e18874500b6b6d035897`.
+- CI artifact 17391614741 ZIP
+  `03e85d4e37123d935c44f0a96abdffec4efa30899ceb214b4f678072e88a854c`.
+
+Independent clean Windows build matches the archive exactly. A fresh coordinated private
+backup preceded whole-directory replacement and native forced reinstall/activation.
+`observation-39f6923-final-archive-attempt-01.log`: all 154 installed files exact and
+40 independent native/Azure observation checks PASS after final installation. Runtime
+files are byte-identical to the tested c9c4cd5 UI/contrast and 126-read qualification;
+only documentation changed. No runtime overlay was used.
+
+The subsequent root-only report/design update is excluded by the package allowlist and
+must reproduce this same archive. Capture-export approval remains pending; no corrected
+image was exported through an alternate route. Numeric-only geometry/contrast inspection
+was used instead. Full accessibility and all later roadmap gates remain open.

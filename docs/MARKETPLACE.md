@@ -4,11 +4,14 @@ Checked 2026-12-19 against the [developer tutorial](https://glpi-developer-docum
 [example metadata](https://github.com/pluginsGLPI/example/blob/main/example.xml) and
 [catalog](https://plugins.glpi-project.org/). Recheck requirements immediately before submission.
 Catalog listing does not imply Marketplace acceptance. No submission has been made.
+Rechecked the current developer tutorial on 2026-12-20. Exact-name catalog search returned
+no indexed match, but direct catalog access failed through the research tool; this does not
+confirm name availability. Maintainer/name confirmation remains pending.
 
 | Gate | Origin | Evidence | State / action |
 |---|---|---|---|
 | Unique technical key and public identity | Catalog/name rules | devopsbridge proposed | PENDING maintainer/name confirmation |
-| Public open-source repository and license | Official tutorial | GPL-3.0-or-later; standard LICENSE | PARTIAL; public repository not established |
+| Public open-source repository and license | Official tutorial | GPL-3.0-or-later; standard LICENSE; kenllyacosta/glpi-devopsbridge exists privately | PARTIAL; public visibility deferred until authorized stable publication gates pass |
 | setup.php, hook.php, native namespace | Developer API | native GLPI 12.0.3 lifecycle/probes | PASS for tested development scaffold |
 | GLPI constraints and prerequisites | Developer API | 12.0.3 ≤ GLPI <12.0.99; PHP 8.3–8.5 | Native VM baseline 12.0.3; broader runtime matrix pending |
 | Raw publicly reachable XML | Catalog | devopsbridge.xml draft | BLOCKED public URLs absent |
