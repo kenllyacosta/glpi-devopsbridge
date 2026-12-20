@@ -40,11 +40,12 @@ foreach (['glpi_plugin_devopsbridge_workoperations', 'glpi_plugin_devopsbridge_w
     }
 }
 if ($phase === 'removed') {
-    foreach (['schema_version', 'connect_timeout', 'request_timeout', 'response_limit_kib', 'qa_template_hash'] as $key) {
+    foreach (['schema_version', 'connect_timeout', 'request_timeout', 'response_limit_kib'] as $key) {
         if (array_key_exists($key, $values)) {
             throw new RuntimeException('Plugin setting remains after uninstall');
         }
     }
+    Config::deleteConfigurationValues('devopsbridge_qa', ['template_hash']);
 } elseif (in_array($phase, ['fresh', 'seed', 'preserved'], true)) {
     if (($values['schema_version'] ?? null) !== '0.1.4') {
         throw new RuntimeException('Schema marker missing');
@@ -69,7 +70,7 @@ if ($phase === 'removed') {
             'project_guid' => '11111111-1111-4111-8111-111111111111', 'child_type' => 'Task',
             'payload' => $cipher, 'version' => 7, 'users_id' => 1, 'updated_at' => time(),
         ]);
-        Config::setConfigurationValues('plugin:devopsbridge', ['qa_template_hash' => hash('sha256', $cipher)]);
+        Config::setConfigurationValues('devopsbridge_qa', ['template_hash' => hash('sha256', $cipher)]);
     }
     if ($phase === 'preserved') {
         foreach (['connect_timeout' => 13, 'request_timeout' => 50, 'response_limit_kib' => 256] as $key => $expected) {
@@ -79,8 +80,9 @@ if ($phase === 'removed') {
         }
         $template = $DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE,
             'WHERE' => ['name' => 'Synthetic native lifecycle template']])->current();
+        $qaValues = Config::getConfigurationValues('devopsbridge_qa');
         if (!$template || (int) $template['version'] !== 7
-            || !hash_equals($values['qa_template_hash'] ?? '', hash('sha256', $template['payload']))) {
+            || !hash_equals($qaValues['template_hash'] ?? '', hash('sha256', $template['payload']))) {
             throw new RuntimeException('Encrypted template/version changed during lifecycle operation');
         }
     }
