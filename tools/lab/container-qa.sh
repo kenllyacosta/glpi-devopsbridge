@@ -103,7 +103,8 @@ docker cp "$work/extracted/devopsbridge" "$glpi_container:$plugin_target"
 docker cp tests/native-vm-lifecycle.php "$glpi_container:/tmp/devopsbridge-native-lifecycle.php"
 docker cp tests/native-work-store.php "$glpi_container:/tmp/devopsbridge-native-work-store.php"
 docker cp tests/native-observations.php "$glpi_container:/tmp/devopsbridge-native-observations.php"
-"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php /tmp/devopsbridge-native-observations.php
+docker cp tests/native-key-rotation.php "$glpi_container:/tmp/devopsbridge-native-key-rotation.php"
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php /tmp/devopsbridge-native-observations.php /tmp/devopsbridge-native-key-rotation.php
 {
   cli plugin:install devopsbridge --username=glpi
   cli plugin:activate devopsbridge
@@ -131,6 +132,7 @@ docker cp tests/native-observations.php "$glpi_container:/tmp/devopsbridge-nativ
   GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
   DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-observations.php \
   | tee "$work/evidence/observations.txt"
+source tools/lab/container-rotation.sh | tee "$work/evidence/rotation.txt"
 if [[ -d test-results ]]; then mv -- test-results "$work/evidence/prior-browser-results"; fi
 browser_started=1
 DEVOPSBRIDGE_CONTAINER_QA=YES npx playwright test --config=playwright.container.config.mjs \

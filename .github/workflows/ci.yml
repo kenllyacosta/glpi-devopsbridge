@@ -213,6 +213,12 @@ jobs:
           core=/var/www/devopsbridge-lab/glpi
           sudo install -o root -g www-data -m 640 tests/native-observations.php /var/tmp/devopsbridge-native-observations.php
           sudo -u www-data env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT="$core" GLPI_CONFIG_DIR="$core/tests/config" GLPI_VAR_DIR="$core/tests/files" DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_ci php /var/tmp/devopsbridge-native-observations.php
+      - name: Native key rotation and exact coordinated database/key recovery
+        shell: bash
+        env:
+          DEVOPSBRIDGE_DISPOSABLE_LAB: 'YES'
+          DEVOPSBRIDGE_CI_DB_CONTAINER: ${{ job.services.mariadb.id }}
+        run: bash tools/lab/native-rotation-ci.sh
   container-lifecycle:
     needs: [php, secrets]
     runs-on: ubuntu-latest

@@ -1,6 +1,8 @@
 # Native key rotation and coordinated recovery qualification
 
-Next acceptance increment; not yet executed. Stable remains HOLD.
+Next acceptance increment. Traditional VM normal rotation and exact matching restoration
+passed for source 42e1497; see KEY_ROTATION_QA.md. The expanded CI/Docker rehearsal and
+interrupted recovery remain pending. Stable remains HOLD.
 
 Verified pinned GLPI 12 source: `GLPIKey::getFields()`, `encrypt()`, `decrypt()`,
 `generate()` and `Glpi\Console\Security\ChangekeyCommand` (`security:change_key`).
@@ -8,8 +10,9 @@ The command asks for confirmation and requires temporary write access to the con
 `glpicrypt.key`. The native implementation writes the new key before migrating database
 values. A successful normal run does not prove crash-atomic recovery of the database/key pair.
 
-The first probe is restricted to the existing disposable traditional-VM clone database
-`devopsbridge_catalog_lifecycle`, its exact tests/config and tests/files directories,
+The probe permits only the existing traditional-VM clone `devopsbridge_catalog_lifecycle`,
+the disposable native CI database `devopsbridge_ci`, or the container database
+`devopsbridge_container`, each bound to its exact known core/config/files paths,
 GLPI 12.0.3 and an active candidate. It cannot run against `devopsbridge_lab`. It contains
 no HTTP transport and never changes the key itself. Shell orchestration must independently
 validate the same paths and database before invoking native maintenance commands.

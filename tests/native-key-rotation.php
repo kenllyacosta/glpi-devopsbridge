@@ -1,18 +1,24 @@
 <?php
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Future recovery increment: proof-only, no key changes and no HTTP transport.
+// Isolated storage proof only: no key changes, HTTP transport or main-lab database access.
 if (PHP_SAPI !== 'cli' || getenv('DEVOPSBRIDGE_DISPOSABLE_LAB') !== 'YES') exit(2);
-$root = '/var/www/devopsbridge-lab/glpi';
-if (getenv('GLPI_ROOT') !== $root || getenv('GLPI_CONFIG_DIR') !== $root . '/tests/config'
-    || getenv('GLPI_VAR_DIR') !== $root . '/tests/files'
-    || getenv('DEVOPSBRIDGE_TEST_DATABASE') !== 'devopsbridge_catalog_lifecycle') exit(2);
+$root = getenv('GLPI_ROOT');
+if (!in_array($root, ['/var/www/devopsbridge-lab/glpi', '/var/www/glpi'], true)) exit(2);
+$configuration = $root === '/var/www/glpi' ? '/var/glpi/devopsbridge-qa/config' : $root . '/tests/config';
+$files = $root === '/var/www/glpi' ? '/var/glpi/devopsbridge-qa/files' : $root . '/tests/files';
+if (getenv('GLPI_CONFIG_DIR') !== $configuration || getenv('GLPI_VAR_DIR') !== $files) exit(2);
 require $root . '/vendor/autoload.php';
 global $kernel, $DB;
 $kernel = new Glpi\Kernel\Kernel();
 $kernel->boot();
-if ($DB->dbdefault !== 'devopsbridge_catalog_lifecycle' || GLPI_VERSION !== '12.0.3'
-    || realpath(GLPI_CONFIG_DIR) !== $root . '/tests/config') throw new RuntimeException('Isolated clone required');
+$expectedDatabase = $DB->dbdefault;
+if (!in_array($expectedDatabase, ['devopsbridge_catalog_lifecycle', 'devopsbridge_ci', 'devopsbridge_container'], true)
+    || getenv('DEVOPSBRIDGE_TEST_DATABASE') !== $expectedDatabase
+    || (($root === '/var/www/glpi') !== ($expectedDatabase === 'devopsbridge_container'))
+    || GLPI_VERSION !== '12.0.3' || realpath(GLPI_CONFIG_DIR) !== $configuration) {
+    throw new RuntimeException('Explicit isolated database/configuration pair required');
+}
 $plugin = new Plugin();
 if (!$plugin->getFromDBByCrit(['directory' => 'devopsbridge']) || (int) $plugin->fields['state'] !== Plugin::ACTIVATED) {
     throw new RuntimeException('Active candidate required for native secured-field hooks');
@@ -80,8 +86,8 @@ $guard = $DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\LinkSchema:
 if (!$guard) throw new RuntimeException('Expected synthetic retained observation');
 $scope = new GlpiPlugin\Devopsbridge\Persistence\WorkScope(0, 900099, 901000, 1,
     '33333333-3333-4333-8333-333333333333', str_repeat('0', 64));
-$store = new GlpiPlugin\Devopsbridge\Persistence\NativeObservationStore($scope, static function () use ($DB): void {
-    if ($DB->dbdefault !== 'devopsbridge_catalog_lifecycle') throw new RuntimeException('Clone storage boundary');
+$store = new GlpiPlugin\Devopsbridge\Persistence\NativeObservationStore($scope, static function () use ($DB, $expectedDatabase): void {
+    if ($DB->dbdefault !== $expectedDatabase) throw new RuntimeException('Clone storage boundary');
 });
 $cache = $store->current((int) $guard['roots_id']);
 if (!$cache || $cache['observation']->parent->id !== 600100) throw new RuntimeException('Native retained cache must remain readable');
@@ -90,7 +96,7 @@ $proof = ['key_fingerprint' => hash('sha256', $key->get()),
     'cache_digest' => hash('sha256', json_encode([$cache['observation']->data(), $cache['process']->data(),
         $cache['version'], $cache['checked_at']], JSON_THROW_ON_ERROR)),
     'ciphertexts' => $ciphertexts, 'counts' => $counts];
-$proofFile = '/var/tmp/devopsbridge-native-key-rotation-proof.json';
+$proofFile = '/var/tmp/devopsbridge-native-key-rotation-v2-proof.json';
 if ($mode === 'before') {
     if (file_exists($proofFile)) throw new RuntimeException('Preserve the original rotation proof');
     file_put_contents($proofFile, json_encode($proof, JSON_THROW_ON_ERROR), LOCK_EX);
