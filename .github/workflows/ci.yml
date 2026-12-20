@@ -23,7 +23,12 @@ jobs:
           coverage: none
       - run: composer validate --strict
       - name: Syntax
-        run: find src front tools tests -name '*.php' -print0 | xargs -0 -n1 php -l && php -l setup.php && php -l hook.php
+        run: |
+          set -euo pipefail
+          find src front tools tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l setup.php
+          php -l hook.php
+          find tools/lab -name '*.sh' -print0 | xargs -0 -n1 bash -n
       - run: php tests/run.php
       - run: composer install --no-interaction --prefer-dist
       - run: composer qa
@@ -51,7 +56,7 @@ jobs:
           "$RUNNER_TEMP/gitleaks" dir . --redact --no-banner --config .gitleaks.toml
           "$RUNNER_TEMP/gitleaks" git . --redact --no-banner --config .gitleaks.toml
   candidate:
-    needs: [php, secrets, native-lifecycle]
+    needs: [php, secrets, native-lifecycle, container-lifecycle]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -106,7 +111,7 @@ jobs:
     timeout-minutes: 20
     services:
       mariadb:
-        image: mariadb:10.11
+        image: mariadb@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
         env:
           MARIADB_ROOT_PASSWORD: disposable-ci-root
           MARIADB_DATABASE: devopsbridge_ci
@@ -183,5 +188,40 @@ jobs:
           sudo install -o root -g www-data -m 640 "$core/config/glpicrypt.key" "$core/tests/config/glpicrypt.key"
           sudo install -o root -g www-data -m 640 tests/native-work-store.php /var/tmp/devopsbridge-native-work-store.php
           sudo -u www-data env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT="$core" GLPI_CONFIG_DIR="$core/tests/config" GLPI_VAR_DIR="$core/tests/files" DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_ci php /var/tmp/devopsbridge-native-work-store.php
-  # Azure, E2E CI and external Marketplace acceptance
+  container-lifecycle:
+    needs: [php, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [mysql, mariadb]
+        location: [plugins, marketplace]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build exact candidate and qualify official GLPI Docker image
+        env:
+          DEVOPSBRIDGE_DISPOSABLE_LAB: 'YES'
+          DEVOPSBRIDGE_CONTAINER_ENGINE: ${{ matrix.engine }}
+          DEVOPSBRIDGE_PLUGIN_LOCATION: ${{ matrix.location }}
+        run: |
+          set -euo pipefail
+          node tools/package.mjs --candidate-id=container-qa
+          export DEVOPSBRIDGE_QA_ARCHIVE="$GITHUB_WORKSPACE/dist/container-qa/glpi-devopsbridge-0.1.0-dev.tar.gz"
+          bash tools/lab/container-qa.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: container-qa-${{ matrix.engine }}-${{ matrix.location }}
+          path: .qa-tmp/container-*/evidence/
+          retention-days: 7
+          if-no-files-found: warn
+  # Live Azure E2E and external Marketplace acceptance
   # remain release gates. Candidate artifacts do not attest stable readiness.

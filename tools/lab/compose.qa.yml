@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Disposable fixtures only. The orchestrator fixes all image references and project names.
+services:
+  db:
+    image: ${DEVOPSBRIDGE_DB_IMAGE:?QA image must be selected by container-qa.sh}
+    environment:
+      MYSQL_ROOT_PASSWORD: disposable-container-root
+      MYSQL_DATABASE: devopsbridge_container
+      MYSQL_USER: devopsbridge_container
+      MYSQL_PASSWORD: disposable-container-only
+      MARIADB_ROOT_PASSWORD: disposable-container-root
+      MARIADB_DATABASE: devopsbridge_container
+      MARIADB_USER: devopsbridge_container
+      MARIADB_PASSWORD: disposable-container-only
+    healthcheck:
+      test: [CMD-SHELL, "${DEVOPSBRIDGE_DB_HEALTHCHECK:?QA healthcheck required}"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    volumes:
+      - db_data:/var/lib/mysql
+  glpi:
+    image: glpi/glpi@sha256:6fe8f06ff17efa166040753f7f0024d7a4368a68b271f97954aff7edc1b42553
+    environment:
+      GLPI_DB_HOST: db
+      GLPI_DB_PORT: '3306'
+      GLPI_DB_NAME: devopsbridge_container
+      GLPI_DB_USER: devopsbridge_container
+      GLPI_DB_PASSWORD: disposable-container-only
+      GLPI_SKIP_AUTOINSTALL: 'true'
+      GLPI_SKIP_AUTOUPDATE: 'true'
+      GLPI_CRONTAB_ENABLED: '0'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "php -r 'exit(@fsockopen(\"127.0.0.1\",80) === false ? 1 : 0);'"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    ports:
+      - '127.0.0.1:18088:80'
+    volumes:
+      - glpi_data:/var/glpi
+volumes:
+  db_data:
+  glpi_data:

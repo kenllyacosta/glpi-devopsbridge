@@ -2,6 +2,11 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Qualified native lifecycle, encrypted template preservation, 46 outbox checks, browser
+  controls/assets and exact installed bytes on official GLPI 12.0.3 / PHP 8.5.14 Docker
+  images with MySQL 8.4.13 or MariaDB 10.11.20 in both plugin locations. CI packaging now
+  depends on all four scenarios; the traditional VM remains independently qualified.
+
 - Added a native PHP input-truncation regression, relying on GLPI 12's startup listener
   rather than a redundant plugin marker. Existing authentication, CSRF and validation apply.
 

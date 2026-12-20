@@ -6,7 +6,12 @@ if (PHP_SAPI !== 'cli' || getenv('DEVOPSBRIDGE_DISPOSABLE_LAB') !== 'YES') {
     exit(2);
 }
 $root = getenv('GLPI_ROOT');
-if (!$root || getenv('GLPI_CONFIG_DIR') !== $root . '/tests/config' || getenv('GLPI_VAR_DIR') !== $root . '/tests/files') {
+if (!in_array($root, ['/var/www/devopsbridge-lab/glpi', '/var/www/glpi'], true)) {
+    exit(2);
+}
+$qaConfig = $root === '/var/www/glpi' ? '/var/glpi/devopsbridge-qa/config' : $root . '/tests/config';
+$qaFiles = $root === '/var/www/glpi' ? '/var/glpi/devopsbridge-qa/files' : $root . '/tests/files';
+if (getenv('GLPI_CONFIG_DIR') !== $qaConfig || getenv('GLPI_VAR_DIR') !== $qaFiles) {
     exit(2);
 }
 require $root . '/vendor/autoload.php';
@@ -14,9 +19,12 @@ global $kernel;
 $kernel = new Glpi\Kernel\Kernel();
 $kernel->boot();
 global $DB;
-if (!in_array($DB->dbdefault, ['devopsbridge_catalog_lifecycle', 'devopsbridge_ci'], true)
+if (!in_array($DB->dbdefault, ['devopsbridge_catalog_lifecycle', 'devopsbridge_ci', 'devopsbridge_container'], true)
     || getenv('DEVOPSBRIDGE_TEST_DATABASE') !== $DB->dbdefault) {
     throw new RuntimeException('Explicit disposable database binding required');
+}
+if (($root === '/var/www/glpi') !== ($DB->dbdefault === 'devopsbridge_container')) {
+    throw new RuntimeException('Container/root database binding mismatch');
 }
 $pluginRoot = Plugin::getPhpDir('devopsbridge');
 require_once $pluginRoot . '/setup.php';

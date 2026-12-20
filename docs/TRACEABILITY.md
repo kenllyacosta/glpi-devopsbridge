@@ -23,10 +23,10 @@ Source requirement IDs refer to sections 1–22 of the project specification.
 | R12 dashboard | US17 | BACKLOG.md, authority schema | KPI calculation, scoped count negatives | DESIGN |
 | R13 security/privacy | US03, US04, US18 | guarded config, token adapter, fixed origin POC, security policies | authorization/IDOR/CSRF/XSS/SSRF/retention/rotation | Native config deny/CSRF/invalid-input and baseline scans PASS; full feature matrix pending |
 | R14 native UX | US06, US18 | ConfigTab.php, native fields/Twig, icon, screenshots | native render, dark/light/a11y/mobile | Native config themes/languages/alignment/keyboard PASS; full accessibility review pending |
-| R15 lifecycle/storage | US02 | native Config marker/defaults; ADR planned tables | install/upgrade/disable/uninstall, backup restore | VM lifecycle PASS; exact database snapshot restore PASS; future migrations/application recovery pending |
+| R15 lifecycle/storage | US02 | native lifecycle/schema, encrypted connections/outbox/templates | install/upgrade/disable/uninstall, backup restore, both engines/layouts | Traditional VM and four Docker cells PASS for GLPI 12.0.3; exact database snapshot restore PASS; future migrations/application recovery pending |
 | R16 catalog/package | US19 | devopsbridge.xml draft, MARKETPLACE.md | official parser/review, URLs, package/checksum | HOLD |
 | R17 QA | US18 | logic/adapter/prerequisite/package/native probes, Playwright, TESTING.md | full unit/integration/E2E/security matrix | Implemented scaffold VM checks PASS; provider/full product matrix pending |
-| R18 CI/CD | US18, US19 | .github/workflows/ci.yml | GitHub CI execution; artifacts/SBOM | Baseline run 50639768619 PASS; new outbox CI increment requires its own run |
+| R18 CI/CD | US18, US19 | .github/workflows/ci.yml | GitHub CI execution; artifacts/SBOM | Run 50660070595 PASS: PHP 8.3–8.5, native lifecycle, four Docker cells, audit/secrets, gettext, deterministic package/SBOM; full-product gates remain open |
 | R19 documentation | All | root policies + docs/ + docs/es/ | installation rehearsal; editorial review | Initial docs present; future features explicitly planned |
 | R20 planning | US01 | BACKLOG.md, this matrix | scope/dependency review | Initial planning complete |
 | R21 stable acceptance | US20 | RELEASE_CHECKLIST.md, VM_QA_REPORT.md | all mandatory gates PASS, GO decision | HOLD |

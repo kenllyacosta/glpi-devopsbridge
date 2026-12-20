@@ -39,6 +39,9 @@ remains authoritative for engineering execution. No ticket is closed automatical
 This development build requires GLPI 12.0.3 or later in the 12.0 branch, with PHP 8.3–8.5,
 curl and mbstring. GLPI 12 requires a 64-bit PHP installation,
 its own mandatory extensions and MySQL 8.0+ or MariaDB 10.11+.
+Native evidence now includes the traditional VM and four official-image Docker scenarios
+covering MySQL 8.4 / MariaDB 10.11 and both plugin locations. This does not certify every
+GLPI/PHP/database patch or complete the stable feature roadmap.
 
 ```sh
 composer install
