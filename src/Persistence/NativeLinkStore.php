@@ -34,22 +34,7 @@ final class NativeLinkStore
         if ($operationId < 1) {
             throw new RuntimeException('Invalid creation reservation.');
         }
-        $connection = new ConnectionRecord();
-        if (!$connection->getFromDB($this->scope->connectionId)) {
-            throw new RuntimeException('Connection is unavailable.');
-        }
-        $catalog = json_decode((string) ($connection->fields['metadata_json'] ?? ''), true, 32, JSON_THROW_ON_ERROR);
-        if (
-            (int) $connection->fields['entities_id'] !== $this->scope->entityId || !is_array($catalog)
-            || (int) $connection->fields['is_active'] !== 1
-            || (int) $connection->fields['metadata_imported_at'] < time() - 3600
-            || !hash_equals($connection->fingerprint(), (string) $connection->fields['metadata_fingerprint'])
-            || strtolower((string) ($catalog['project']['id'] ?? '')) !== $this->scope->projectGuid
-            || !is_string($catalog['snapshot'] ?? null)
-            || !hash_equals($this->scope->connectionFingerprint, hash('sha256', $connection->fingerprint() . ':' . $catalog['snapshot']))
-        ) {
-            throw new RuntimeException('Connection changed before the creation reservation.');
-        }
+        $connection = $this->boundConnection();
         global $DB;
         $DB->insert(LinkSchema::GUARDS, $this->criteria() + [
             'users_id' => $this->scope->userId, 'creation_operations_id' => $operationId,
@@ -131,6 +116,13 @@ final class NativeLinkStore
         $DB->beginTransaction();
         try {
             ($this->authorize)();
+            $connection = $this->boundConnection();
+            if (
+                $root->provider !== 'azure' || $root->organization !== strtolower($connection->fields['organization'])
+                || $root->type !== $connection->fields['parent_type']
+            ) {
+                throw new RuntimeException('The remote identity does not match the authorized connection.');
+            }
             $existing = $this->guardRow();
             if (($existing ? (int) $existing['version'] : 0) !== $expectedVersion) {
                 throw new RuntimeException('The association changed; reload before confirming.');
@@ -214,6 +206,27 @@ final class NativeLinkStore
     {
         return ['entities_id' => $this->scope->entityId, 'connections_id' => $this->scope->connectionId,
             'tickets_id' => $this->scope->ticketId];
+    }
+
+    private function boundConnection(): ConnectionRecord
+    {
+        $connection = new ConnectionRecord();
+        if (!$connection->getFromDB($this->scope->connectionId)) {
+            throw new RuntimeException('Connection is unavailable.');
+        }
+        $catalog = json_decode((string) ($connection->fields['metadata_json'] ?? ''), true, 32, JSON_THROW_ON_ERROR);
+        if (
+            (int) $connection->fields['entities_id'] !== $this->scope->entityId || !is_array($catalog)
+            || (int) $connection->fields['is_active'] !== 1
+            || (int) $connection->fields['metadata_imported_at'] < time() - 3600
+            || !hash_equals($connection->fingerprint(), (string) $connection->fields['metadata_fingerprint'])
+            || strtolower((string) ($catalog['project']['id'] ?? '')) !== $this->scope->projectGuid
+            || !is_string($catalog['snapshot'] ?? null)
+            || !hash_equals($this->scope->connectionFingerprint, hash('sha256', $connection->fingerprint() . ':' . $catalog['snapshot']))
+        ) {
+            throw new RuntimeException('Connection changed before the association.');
+        }
+        return $connection;
     }
 
     /** Outer transaction required. Shared links never change field authority or the owner's snapshot. */

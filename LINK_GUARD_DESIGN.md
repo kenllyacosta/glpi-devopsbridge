@@ -1,6 +1,8 @@
 # Existing-story links and subsequent Task batches — design
 
-Status: **DESIGN**, not implemented or accepted. This extends US08/US24 without weakening
+Status: **IMPLEMENTATION CANDIDATE**, native/final-artifact qualification pending.
+Creation guards, existing-story links and unlink are implemented; subsequent Task batches
+and rejected-draft edits remain design only. This extends US08/US24 without weakening
 the qualified creation/reconciliation invariants. The current operation table alone must
 not be treated as an active ticket link: it also represents immutable creation history.
 
@@ -41,7 +43,9 @@ Verify project, actual parent type and available identity; never silently substi
 Do not copy ticket descriptions, attachments, private comments or arbitrary provider links.
 
 Show an explicit preview/confirmation bound to actor, ticket/entity/connection/project,
-metadata/configuration identity and expiry. Saving a local link is a native audited CAS
+metadata/configuration identity and expiry. Retain only identity/revision/scope in the
+server session, never incoming title/description content. Re-read on confirmation and
+require the same revision. Saving a local link is a native audited CAS
 transaction acquiring the guard and canonical root. A held/uncertain creation reservation
 must be reconciled rather than bypassed by manually linking an arbitrary story.
 
