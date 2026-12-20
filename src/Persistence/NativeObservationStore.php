@@ -228,7 +228,11 @@ final class NativeObservationStore
         if (!is_string($plain) || hash_equals($plain, $cipher) || strlen($plain) > 2097152) {
             throw new RuntimeException('Encrypted observation is unavailable.');
         }
-        return json_decode($plain, true, 32, JSON_THROW_ON_ERROR);
+        try {
+            return json_decode($plain, true, 32, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new RuntimeException('Encrypted observation requires review.');
+        }
     }
 
     /** @param array<string, mixed> $data */
