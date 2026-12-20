@@ -29,6 +29,7 @@ jobs:
           php -l setup.php
           php -l hook.php
           find tools/lab -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - run: python3 tests/sql_canonicalization.py
       - run: php tests/run.php
       - run: composer install --no-interaction --prefer-dist
       - run: composer qa

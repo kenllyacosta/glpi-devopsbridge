@@ -47,7 +47,9 @@ rotation_restore seeded
 rotation_proof restored
 rotation_restore original
 rotation_dump_database > "$rotation_private/restored.sql"
-cmp --silent "$rotation_private/original.sql" "$rotation_private/restored.sql"
+python3 tools/canonicalize_sql.py "$rotation_private/original.sql" "$rotation_private/original.canonical.sql"
+python3 tools/canonicalize_sql.py "$rotation_private/restored.sql" "$rotation_private/restored.canonical.sql"
+cmp --silent "$rotation_private/original.canonical.sql" "$rotation_private/restored.canonical.sql"
 "${compose[@]}" exec -T glpi cat /var/glpi/devopsbridge-qa/config/glpicrypt.key > "$rotation_private/restored.key"
 cmp --silent "$rotation_private/original.key" "$rotation_private/restored.key"
 "${compose[@]}" exec -T glpi sha256sum /var/glpi/config/glpicrypt.key > "$rotation_private/main-key-after.sha256"

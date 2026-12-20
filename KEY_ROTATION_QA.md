@@ -47,6 +47,28 @@ copies the existing primary OAuth pair only into the isolated configuration, ret
 restricted permissions in native CI and Docker; it does not skip requirements or rotate
 primary/OAuth keys. The remaining cells and complete repetition must be assessed separately.
 
+The subsequent source `4f9fc15`, CI 50689184751, passes native CI and both MariaDB
+rotation/recovery cells. Both MySQL cells still fail the final raw SQL byte comparison,
+after all 39 rotation checks and exact seeded proof restoration PASS. This failure was
+reproduced locally with MySQL 8.4.13 / PHP 8.5.14 and exact c9c4cd5 plugin archive:
+`key-rotation-mysql-plugins-local-attempt-01.log`. Owned disposable containers/volumes
+were removed by the harness; original/restored SQL files remain private.
+
+Redacted schema-only inspection identifies exactly 1,514 differences: MySQL's restored
+dump explicitly adds `CHARACTER SET utf8mb4` to columns already declaring
+`COLLATE utf8mb4_unicode_ci`, including one ENUM. Expanding only that redundant clause
+makes every byte equal; no auto-increment, row, ciphertext or other schema normalization
+is needed. The [official MySQL column charset rules](https://dev.mysql.com/doc/refman/8.4/en/charset-column.html)
+confirm that a specified collation determines its character set when charset is omitted.
+
+The follow-up compare-only tool parses supported GLPI CREATE TABLE column declarations
+and expands that one known implied charset. Raw backups remain the restoration input.
+Six Python tests cover quoted ENUM/SET values, preservation of rows/directives/line ends,
+idempotence, real schema/data/counter differences, private output, overwrite refusal and
+unrelated/symlink refusal. Full native/Docker repetition of the corrected comparison
+is still pending. This is canonical logical comparison, not a claim that raw MySQL
+dump text is unchanged after the first restore.
+
 Native GLPI key generation writes the key before migrating database values. The normal
 success and matching-restore rehearsals do not prove interrupted-rotation atomicity.
 Mismatched/missing keys, partial import, migration retry, reconciliation and explicit

@@ -43,7 +43,9 @@ restore seeded
 proof restored
 restore original
 dump > "$private/restored.sql"
-cmp --silent "$private/original.sql" "$private/restored.sql"
+python3 tools/canonicalize_sql.py "$private/original.sql" "$private/original.canonical.sql"
+python3 tools/canonicalize_sql.py "$private/restored.sql" "$private/restored.canonical.sql"
+cmp --silent "$private/original.canonical.sql" "$private/restored.canonical.sql"
 sudo cat "$configuration/glpicrypt.key" > "$private/restored.key"
 cmp --silent "$private/original.key" "$private/restored.key"
 sudo sha256sum "$core/config/glpicrypt.key" > "$private/main-key-after.sha256"
