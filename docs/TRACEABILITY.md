@@ -15,6 +15,7 @@ Source requirement IDs refer to sections 1–22 of the project specification.
 | R06.3 reusable Task templates | US09 | TaskTemplate, NativeTemplateCatalog, native catalog/Ticket UI; TASK_TEMPLATES.md | encrypted versions/audit, scope, editor, draft preservation, real children | Exact cc75efc artifact native catalog 21 checks, lifecycle, E2E roles/entities/CSRF/mobile/languages/themes and actual children PASS; complete product remains HOLD |
 | R06.5 process compatibility | US05, US06 | ADR-004 | Agile/Scrum/CMMI/Basic/custom | DESIGN |
 | R06.6 idempotency | US07, US08 | NativeWorkStore, WorkItemProcessor; WORK_ITEMS.md | timeout after commit, crashes, lease expiry, parallel clicks | Unit faults, native contenders/fencing and repeated live invocation PASS; full recovery/reapproval still pending |
+| R06.1 existing/shared links | US08, US24 | TicketLinkPolicy, NativeLinkStore, ticket guards; WORK_ITEM_LINKS.md | native RBAC/CSRF/entity isolation, create/link races, stale versions, unlink holds, migration | IMPLEMENTATION CANDIDATE; exact-artifact VM/browser qualification pending; append batches remain planned |
 | R07 synchronization | US10 | ADR-002, CONFIGURATION.md | conflicts, private comments, loop prevention | DESIGN |
 | R08 webhooks/automatic actions | US11, US12 | WEBHOOKS.md | forged/duplicate/replay/order/rate and offline polling | DESIGN |
 | R09 Repos/Pipelines | US13 | AZURE_DEVOPS.md | native links, artifact privacy | DESIGN |
