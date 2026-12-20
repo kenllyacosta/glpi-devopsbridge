@@ -85,4 +85,11 @@ linkReject(fn () => WorkItemSnapshot::fromRemote(new RemoteWorkItem(42, 2, 'User
 linkReject(fn () => new WorkItemSnapshot(0, 'Title', 'New'));
 linkReject(fn () => new WorkItemSnapshot(1, "Title\nInjected", 'New'));
 linkReject(fn () => new WorkItemSnapshot(1, str_repeat('x', 256), 'New'));
+$parentRead = new RemoteWorkItem(42, 4, 'User Story', [], []);
+$reference = new GlpiPlugin\Devopsbridge\Links\ExistingParent(7, $root, $parentRead);
+linkCheck($reference->revision === 4 && $reference->identity === $root && $reference->rootId === 7);
+linkReject(fn () => new GlpiPlugin\Devopsbridge\Links\ExistingParent(0, $root, $parentRead));
+linkReject(fn () => new GlpiPlugin\Devopsbridge\Links\ExistingParent(7, $root, new RemoteWorkItem(43, 4, 'User Story', [], [])));
+linkReject(fn () => new GlpiPlugin\Devopsbridge\Links\ExistingParent(7, $root, new RemoteWorkItem(42, 4, 'Bug', [], [])));
+
 echo "PASS: $checks association checks (offline; native CAS/concurrency requires integration evidence).\n";

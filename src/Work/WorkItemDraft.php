@@ -15,7 +15,26 @@ final class WorkItemDraft
      */
     public static function approve(array $catalog, #[\SensitiveParameter] array $rows): array
     {
-        if (!array_is_list($rows) || count($rows) < 1 || count($rows) > 51) {
+        return self::approveRows($catalog, $rows, false);
+    }
+
+    /** Child-only approval never fabricates a new parent or its requirements.
+     * @param array<string, mixed> $catalog
+     * @param array<array-key, mixed> $rows
+     * @return list<array{type:string, fields:array<string, scalar>, correlation:string}>
+     */
+    public static function approveTasks(array $catalog, #[\SensitiveParameter] array $rows): array
+    {
+        return self::approveRows($catalog, $rows, true);
+    }
+
+    /** @param array<string, mixed> $catalog
+     * @param array<array-key, mixed> $rows
+     * @return list<array{type:string, fields:array<string, scalar>, correlation:string}>
+     */
+    private static function approveRows(array $catalog, #[\SensitiveParameter] array $rows, bool $tasksOnly): array
+    {
+        if (!array_is_list($rows) || count($rows) < 1 || count($rows) > ($tasksOnly ? 50 : 51)) {
             throw new InvalidArgumentException('Invalid draft size.');
         }
         $approved = [];
@@ -23,7 +42,7 @@ final class WorkItemDraft
             if (!is_array($row) || array_is_list($row)) {
                 throw new InvalidArgumentException('Invalid draft field structure.');
             }
-            $type = $index === 0 ? ($catalog['parent_type'] ?? '') : ($catalog['child_type'] ?? '');
+            $type = !$tasksOnly && $index === 0 ? ($catalog['parent_type'] ?? '') : ($catalog['child_type'] ?? '');
             if (!is_string($type) || $type === '' || !isset($catalog['selected_types'][$type]['fields'])) {
                 throw new InvalidArgumentException('The configured work item type is unavailable.');
             }

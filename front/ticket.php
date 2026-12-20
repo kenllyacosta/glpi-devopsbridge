@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use GlpiPlugin\Devopsbridge\Persistence\NativeWorkStore;
 use GlpiPlugin\Devopsbridge\Persistence\NativeTemplateCatalog;
+use GlpiPlugin\Devopsbridge\Persistence\NativeLinkStore;
+use GlpiPlugin\Devopsbridge\Links\ExistingParent;
 use GlpiPlugin\Devopsbridge\TicketTab;
 use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
 use GlpiPlugin\Devopsbridge\WorkItemForm;
@@ -30,6 +32,12 @@ if ($ticketId === false || $connectionId === false) {
     http_response_code(400);
     exit;
 }
+$batchMode = $input['batch_mode'] ?? 'create';
+if (!in_array($batchMode, ['create', 'append'], true)) {
+    http_response_code(400);
+    exit;
+}
+$append = $batchMode === 'append';
 try {
     TicketTab::ticket($ticketId);
 } catch (RuntimeException) {
@@ -69,27 +77,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($templateId === false) {
                     throw new InvalidArgumentException('Select an accessible template.');
                 }
-                $draft = NativeTemplateCatalog::append($templateId, $policy, $draft);
+                $draft = NativeTemplateCatalog::append($templateId, $policy, $draft, $append);
                 $message = __('Template Tasks added. Review and edit them before approval.', 'devopsbridge');
-            } elseif ($action === 'add_task' && count($draft) < 51) {
+            } elseif ($action === 'add_task' && count($draft) < ($append ? 50 : 51)) {
                 $draft[] = [];
             } elseif (isset($input['remove_task'])) {
-                $remove = filter_var($input['remove_task'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-                if ($remove !== false && isset($draft[$remove])) {
+                $remove = filter_var($input['remove_task'], FILTER_VALIDATE_INT, ['options' => ['min_range' => $append ? 0 : 1]]);
+                if ($remove !== false && isset($draft[$remove]) && (!$append || count($draft) > 1)) {
                     array_splice($draft, $remove, 1);
                 }
             } elseif ($action === 'preview') {
-                $approved = WorkItemDraft::approve($connection->cachedMetadata(), $draft);
+                $parent = null;
+                if ($append) {
+                    $links = new NativeLinkStore($scope, $policy->authorize(...));
+                    $target = $links->linkedParent();
+                    if ($links->hasPendingWork(true)) {
+                        throw new RuntimeException('Resolve the previous incomplete batch first.');
+                    }
+                    $read = $connection->gatewayForTicket($policy)->get($target['identity']->remoteId);
+                    $reference = new ExistingParent($target['root_id'], $target['identity'], $read);
+                    $parent = ['root_id' => $reference->rootId, 'remote_id' => $reference->identity->remoteId,
+                        'type' => $reference->identity->type, 'revision' => $reference->revision, 'version' => $target['version']];
+                }
+                $approved = $append ? WorkItemDraft::approveTasks($connection->cachedMetadata(), $draft)
+                    : WorkItemDraft::approve($connection->cachedMetadata(), $draft);
                 $nonce = bin2hex(random_bytes(16));
                 $key = new GLPIKey();
                 if ($key->get() === null) {
                     throw new RuntimeException('Encryption is unavailable.');
                 }
-                $cipher = $key->encrypt(json_encode($approved, JSON_THROW_ON_ERROR));
+                $plain = json_encode($approved, JSON_THROW_ON_ERROR);
+                $cipher = $key->encrypt($plain);
+                if ($cipher === '' || hash_equals($plain, $cipher)) {
+                    throw new RuntimeException('Approval encryption failed.');
+                }
+                unset($plain);
                 // Bound, encrypted, short-lived server-side approval; no hidden client payload is trusted.
                 $_SESSION['devopsbridge_drafts'] = array_slice($_SESSION['devopsbridge_drafts'] ?? [], -1, null, true);
-                $_SESSION['devopsbridge_drafts'][$nonce] = ['expires' => time() + 600, 'scope' => $scope->criteria(), 'payload' => $cipher];
-                $preview = ['nonce' => $nonce, 'items' => $approved];
+                $_SESSION['devopsbridge_drafts'][$nonce] = ['expires' => time() + 600, 'scope' => $scope->criteria(),
+                    'payload' => $cipher, 'kind' => $batchMode, 'parent' => $parent];
+                $preview = ['nonce' => $nonce, 'items' => $approved, 'parent' => $parent];
             }
         } elseif ($action === 'confirm') {
             $token = $input['approval'] ?? '';
@@ -97,7 +124,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Explicit transfer approval is required.');
             }
             $entry = $_SESSION['devopsbridge_drafts'][$token] ?? null;
-            if (!is_array($entry) || $entry['scope'] !== $scope->criteria() || $entry['expires'] < time()) {
+            if (
+                !is_array($entry) || $entry['scope'] !== $scope->criteria() || $entry['expires'] < time()
+                || ($entry['kind'] ?? 'create') !== $batchMode
+            ) {
                 throw new RuntimeException('Approval is no longer valid.');
             }
             $key = new GLPIKey();
@@ -110,7 +140,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $approved = json_decode($plain, true, 32, JSON_THROW_ON_ERROR);
             $store = new NativeWorkStore($scope, $policy->authorize(...));
-            $store->enqueue($approved);
+            if ($append) {
+                $links = new NativeLinkStore($scope, $policy->authorize(...));
+                $target = $links->linkedParent();
+                $saved = $entry['parent'] ?? null;
+                if (
+                    !is_array($saved) || $target['root_id'] !== $saved['root_id'] || $target['version'] !== $saved['version']
+                    || $target['identity']->remoteId !== $saved['remote_id'] || $target['identity']->type !== $saved['type']
+                ) {
+                    throw new RuntimeException('The approved parent association changed.');
+                }
+                $read = $connection->gatewayForTicket($policy)->get($target['identity']->remoteId);
+                $parent = new ExistingParent($target['root_id'], $target['identity'], $read);
+                if ($parent->revision !== $saved['revision']) {
+                    throw new RuntimeException('The existing parent changed after preview.');
+                }
+                $store->enqueueAppend($parent, $approved, hash('sha256', $token), $saved['version']);
+            } else {
+                $store->enqueue($approved);
+            }
             unset($_SESSION['devopsbridge_drafts'][$token]);
             $message = __('Approved operation saved. Process each item below.', 'devopsbridge');
             $redirect = true;
@@ -150,8 +198,8 @@ if ($redirect) {
     global $CFG_GLPI;
     Session::addMessageAfterRedirect($message);
     Html::redirect(($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php?tickets_id='
-        . $ticketId . '&connections_id=' . $connectionId);
+        . $ticketId . '&connections_id=' . $connectionId . '&batch_mode=' . $batchMode);
 }
 Html::header(__('DevOps Bridge', 'devopsbridge'), $_SERVER['PHP_SELF'], 'helpdesk', 'ticket');
-TicketTab::render($ticketId, $connectionId, $draft, $preview, $message);
+TicketTab::render($ticketId, $connectionId, $draft, $preview, $message, $append);
 Html::footer();

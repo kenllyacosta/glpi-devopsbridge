@@ -65,3 +65,18 @@ Solo elimina la asociación activa local: conserva la historia, las Tasks y las 
 Funciona sin credenciales operativas; un envío en curso o incierto bloquea la acción.
 Una creación anterior no puede continuar contra otra historia después de desvincularla.
 Agregar nuevas Tasks a una historia existente y sincronizar siguen pendientes en este hito.
+
+## Tasks adicionales: candidato de desarrollo
+
+El candidato con esquema 0.1.6 agrega **Agregar Tasks al Work Item vinculado** cuando la
+historia está vinculada y las operaciones anteriores terminaron. Se requiere permiso para
+crear, actualización del ticket, metadatos vigentes y transferencia explícitamente habilitada.
+Puede redactar Tasks, aplicar una plantilla, editar/eliminar filas y aprobar la vista previa
+con el ID del padre existente. El plugin solo crea los hijos y verifica su relación real.
+No crea otra historia ni modifica sus etiquetas. La revisión del padre puede aumentar por
+las nuevas relaciones nativas de Azure.
+
+Una operación pendiente o incierta debe resolverse antes de aprobar otro lote. Los IDs y
+campos aprobados permanecen guardados; desvincular retiene las Tasks pendientes sin
+redirigirlas hacia otra historia. La calificación final del editor, la VM y Azure sigue
+pendiente para este candidato; no es una versión estable.

@@ -202,7 +202,7 @@ final class NativeTemplateCatalog
     /** @param list<array<string, string>> $draft
      * @return list<array<string, string>>
      */
-    public static function append(int $id, TicketWorkPolicy $policy, #[\SensitiveParameter] array $draft): array
+    public static function append(int $id, TicketWorkPolicy $policy, #[\SensitiveParameter] array $draft, bool $tasksOnly = false): array
     {
         $scope = $policy->scope();
         $connection = $policy->connection();
@@ -232,7 +232,7 @@ final class NativeTemplateCatalog
             throw new RuntimeException('Provider metadata expired.');
         }
         self::validateProcess($template, $catalog);
-        $result = $template->appendTo($draft);
+        $result = $tasksOnly ? $template->appendTasksTo($draft) : $template->appendTo($draft);
         if (
             Log::$use_queue || !Log::history($scope->ticketId, Ticket::class, [0, '', 'DevOps Bridge: selected Task template #'
             . $id . ' version ' . (int) $row['version'] . ' for an editable draft.'], '', Log::HISTORY_LOG_SIMPLE_MESSAGE)

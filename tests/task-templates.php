@@ -42,6 +42,10 @@ $check(count($appended) === 3 && $appended[0] === $draft[0] && $appended[1] === 
 $check($appended[2] === $tasks[0] && count($draft) === 2);
 $reject(static fn() => $template->appendTo([]));
 $reject(static fn() => $template->appendTo(array_fill(0, 51, ['System.Title' => 'Existing'])));
+$check($template->appendTasksTo([]) === $tasks);
+$check($template->appendTasksTo([['System.Title' => 'Existing child']])[0]['System.Title'] === 'Existing child');
+$check(count($template->appendTasksTo(array_fill(0, 49, ['System.Title' => 'Existing']))) === 50);
+$reject(static fn() => $template->appendTasksTo(array_fill(0, 50, ['System.Title' => 'Existing'])));
 foreach ([[], ['bad'], [1 => $tasks[0]], array_fill(0, 51, $tasks[0]),
     [['System.Title' => '']], [['System.Title' => str_repeat('x', 256)]], [['System.Title' => []]],
     [['System.Title' => 'Synthetic', 'System.Id' => '42']], [['System.Title' => 'Synthetic', 'System.AreaId' => '1']],

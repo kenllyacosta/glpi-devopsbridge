@@ -17,6 +17,9 @@ final class LinkMigration
     {
         global $DB;
         foreach ($DB->request(['FROM' => WorkSchema::OPERATIONS, 'ORDER' => ['id ASC']]) as $operation) {
+            if (($operation['kind'] ?? 'create') !== 'create') {
+                continue;
+            }
             $criteria = array_intersect_key($operation, array_flip(['entities_id', 'connections_id', 'tickets_id']));
             if (count($DB->request(['FROM' => LinkSchema::GUARDS, 'WHERE' => $criteria])) > 0) {
                 continue;

@@ -11,7 +11,9 @@ limits](WORK_ITEMS.md). This development build remains HOLD for production/publi
 Existing-story preview/link and confirmed local unlink are available through **Work Item
 associations**. They have separate LINK/UNLINK rights, support same-entity shared roots,
 retain the original field owner and send no ticket content. See [association behavior and
-limits](WORK_ITEM_LINKS.md). Adding new Task batches to that parent remains pending.
+limits](WORK_ITEM_LINKS.md). The child-only batch implementation candidate is described in
+[WORK_ITEM_BATCHES.md](WORK_ITEM_BATCHES.md); its completed-editor VM/live qualification
+must pass before it is considered accepted.
 
 Full target workflow (items beyond WORK_ITEMS.md remain planned):
 

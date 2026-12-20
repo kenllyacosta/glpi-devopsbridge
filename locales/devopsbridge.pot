@@ -415,3 +415,9 @@ msgstr ""
 
 msgid "The association could not proceed. Review permissions, connection metadata and pending operations."
 msgstr ""
+
+msgid "Add Tasks to linked Work Item"
+msgstr ""
+
+msgid "Existing parent"
+msgstr ""

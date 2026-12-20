@@ -3,12 +3,15 @@
 <div class="container-xl" data-devopsbridge-ticket>
   <h2>{{ __('DevOps Bridge', 'devopsbridge') }}</h2>
   <a class="btn btn-outline-secondary mb-3" href="{{ links_url }}">{{ __('Work Item associations', 'devopsbridge') }}</a>
+  {% if can_append and not is_append %}<a class="btn btn-outline-primary mb-3" href="{{ append_url }}">{{ __('Add Tasks to linked Work Item', 'devopsbridge') }}</a>{% endif %}
+  {% if is_append and existing_parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ existing_parent.type }} #{{ existing_parent.id }}</p>{% endif %}
   {% if can_manage_templates %}<a class="btn btn-outline-secondary mb-3" href="{{ templates_url }}">{{ __('Manage Task templates', 'devopsbridge') }}</a>{% endif %}
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
   <p>{{ __('Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically.', 'devopsbridge') }}</p>
   <form method="get" action="{{ target }}" class="card mb-3">
     <div class="card-body">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
+      <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
       {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
       <button class="btn btn-outline-primary" type="submit">{{ __('Open connection', 'devopsbridge') }}</button>
     </div>
@@ -17,13 +20,14 @@
   <form method="post" action="{{ target }}" class="card mb-3">
     <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
     <input type="hidden" name="connections_id" value="{{ connection_id }}">
+    <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
     <div class="card-body">
       {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false, 'mb': 'mb-3', 'maxlength': 32768} %}
       {% for form in forms %}{% set index = loop.index0 %}
       <fieldset class="border rounded p-3 mb-3">
-        <legend class="float-none w-auto px-2 h3">{{ loop.first ? __('Parent', 'devopsbridge') : __('Task', 'devopsbridge') ~ ' ' ~ index }} — {{ form.type }}</legend>
+        <legend class="float-none w-auto px-2 h3">{{ loop.first and not is_append ? __('Parent', 'devopsbridge') : __('Task', 'devopsbridge') ~ ' ' ~ (is_append ? index + 1 : index) }} — {{ form.type }}</legend>
         {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': form.controls, 'index': index} only %}
-        {% if index > 0 %}<button type="submit" name="remove_task" value="{{ index }}" class="btn btn-outline-danger" formnovalidate>{{ __('Remove task', 'devopsbridge') }}</button>{% endif %}
+        {% if index > 0 or (is_append and forms|length > 1) %}<button type="submit" name="remove_task" value="{{ index }}" class="btn btn-outline-danger" formnovalidate>{{ __('Remove task', 'devopsbridge') }}</button>{% endif %}
       </fieldset>
       {% endfor %}
       {% if task_templates|length > 1 %}
@@ -41,15 +45,17 @@
   <section class="card mb-3" data-devopsbridge-preview>
     <div class="card-header"><h3>{{ __('Review the exact fields before approval', 'devopsbridge') }}</h3></div>
     <div class="card-body">
+      {% if is_append and preview.parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ preview.parent.type }} #{{ preview.parent.remote_id }}</p>{% endif %}
       {% for item in preview.items %}
         <h4>{{ item.type }}</h4>
-        {% if not loop.first %}<p>{{ __('Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse.', 'devopsbridge') }}</p>{% endif %}
+        {% if not loop.first or is_append %}<p>{{ __('Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse.', 'devopsbridge') }}</p>{% endif %}
         <dl class="row">{% for field, value in item.fields %}<dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break"><pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre></dd>{% endfor %}</dl>
       {% endfor %}
       <p>{{ __('Azure DevOps may apply process defaults and rules. The server validates every item before creation.', 'devopsbridge') }}</p>
       <form method="post" action="{{ target }}">
         <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
         <input type="hidden" name="approval" value="{{ preview.nonce }}">
+        <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
         <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="approved_transfer" value="1" required>
           <span class="form-check-label">{{ __('I approve transferring exactly this information to the selected project.', 'devopsbridge') }}</span></label>
         <button type="submit" name="action" value="confirm" class="btn btn-primary">{{ __('Save approved operation', 'devopsbridge') }}</button>
@@ -61,12 +67,13 @@
   <section class="card mb-3" data-devopsbridge-operation="{{ operation.id }}">
     <div class="card-header"><h3>{{ __('Saved operation', 'devopsbridge') }} #{{ operation.id }}</h3></div>
     <div class="table-responsive"><table class="table"><thead><tr><th>{{ __('Type') }}</th><th>{{ __('ID') }}</th><th>{{ __('Operation status', 'devopsbridge') }}</th><th>{{ __('Pending error', 'devopsbridge') }}</th></tr></thead>
-      <tbody>{% for node in operation.nodes %}<tr><td>{{ node.type }}</td><td>{% if node.url %}<a href="{{ node.url }}" target="_blank" rel="noopener noreferrer">{{ node.remote_id }}</a>{% elseif node.remote_id %}{{ node.remote_id }}{% else %}—{% endif %}</td><td>{{ node.state_label }}</td><td>{{ node.last_code }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for node in operation.nodes %}<tr><td>{{ node.type }}{% if node.is_reference %} ({{ __('Existing parent', 'devopsbridge') }}){% endif %}</td><td>{% if node.url %}<a href="{{ node.url }}" target="_blank" rel="noopener noreferrer">{{ node.remote_id }}</a>{% elseif node.remote_id %}{{ node.remote_id }}{% else %}—{% endif %}</td><td>{{ node.state_label }}</td><td>{{ node.last_code }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% if operation.can_process %}{% for node in operation.nodes %}{% if node.retryable %}
       <form method="post" action="{{ target }}" class="card-body border-top">
         <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ operation.connection }}">
         <input type="hidden" name="operations_id" value="{{ operation.id }}"><input type="hidden" name="nodes_id" value="{{ node.id }}">
+        <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
         <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="confirmed_retry" value="1" required>
           <span class="form-check-label">{{ __('Retry the same approved fields for this rejected item.', 'devopsbridge') }} ({{ node.type }}, #{{ node.sequence }})</span></label>
         <button type="submit" name="action" value="retry_rejected" class="btn btn-outline-warning">{{ __('Retry rejected item', 'devopsbridge') }}</button>
@@ -74,6 +81,7 @@
     {% endif %}{% endfor %}{% endif %}
     {% if operation.can_process %}<form method="post" action="{{ target }}" class="card-footer d-flex flex-wrap gap-2">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ operation.connection }}"><input type="hidden" name="operations_id" value="{{ operation.id }}">
+      <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
       {% if operation.pending %}<button type="submit" name="action" value="advance" class="btn btn-primary">{{ __('Process next item', 'devopsbridge') }}</button>{% endif %}
       {% if operation.uncertain %}<button type="submit" name="action" value="reconcile" class="btn btn-outline-secondary">{{ __('Reconcile uncertain result', 'devopsbridge') }}</button>{% endif %}
     </form>{% endif %}

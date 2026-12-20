@@ -2,6 +2,15 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added a schema 0.1.6 implementation candidate for subsequent approved Task batches on
+  a verified linked parent. It preserves one original creation, adds scoped approval
+  idempotency, independent actor-owned batches, a completed parent reference and real
+  child relations. Native baseline/matrix passed; final VM/browser/live qualification
+  of the completed editor is pending. No parent create/tag update is submitted.
+- Kept pending approved batches visible without misreporting their normal processing
+  state as disabled configuration; exact previews identify the existing parent.
+- Hardened draft encryption failure handling and central-interface-only ticket rendering.
+
 - Added existing-parent link previews and local unlink actions with separate native rights,
   canonical same-entity shared roots, encrypted minimized snapshots, audited versioned
   associations and a creation reservation preventing link/create races. Schema 0.1.5

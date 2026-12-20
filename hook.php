@@ -39,16 +39,18 @@ function plugin_devopsbridge_install(): bool
     }
     $migration->executeMigration();
     GlpiPlugin\Devopsbridge\Persistence\WorkSchema::install();
+    GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
+    GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::backfillRoots();
     global $GLPI_CACHE;
     $GLPI_CACHE->set('all_possible_rights', []);
     // Reproducible packages keep fixed mtimes: invalidate old compiled Twig explicitly.
     if (!(new Glpi\Cache\CacheManager())->resetCompiledTemplates()) {
         return false;
     }
-    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.5']);
+    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.6']);
     return true;
 }
 

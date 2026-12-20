@@ -20,6 +20,7 @@ final class ProcessorStoreFixture implements WorkStoreInterface
     public array $events = [];
     public ?string $failAt = null;
     public bool $loseLease = false;
+    public string $parentType = '';
 
     public function add(int $sequence = 0): void
     {
@@ -41,7 +42,8 @@ final class ProcessorStoreFixture implements WorkStoreInterface
             return new WorkNode($id, $operationId, $row['sequence'], $id === 1 ? 'User Story' : 'Task',
                 ['System.Title' => 'Synthetic'], 'DBRIDGE-' . str_pad((string) $id, 32, '0', STR_PAD_LEFT),
                 $row['sequence'] === 0 ? null : $this->rows[1]['remote'], $row['remote'], 1, 1, $owner,
-                $reconcile ? NodeState::RECONCILING : NodeState::VALIDATING);
+                $reconcile ? NodeState::RECONCILING : NodeState::VALIDATING,
+                $row['sequence'] > 0 ? $this->parentType : '');
         }
         return null;
     }
@@ -247,5 +249,40 @@ $store->rows[1]['state'] = 'uncertain';
 $gateway->matches = [100];
 $gateway->replacement = new RemoteWorkItem(200, 1, 'User Story', [], [], ['DBRIDGE-00000000000000000000000000000001']);
 $check($processor->reconcile(1)->status === 'uncertain' && $store->rows[1]['remote'] === 0, 'Reconciliation rejects a response with another ID');
+
+[$store, $gateway, $processor] = $fixture();
+$store->rows[1] = ['sequence' => 0, 'remote' => 900, 'state' => 'completed'];
+$store->parentType = 'User Story';
+$store->add(1);
+$existingParent = new RemoteWorkItem(900, 7, 'User Story', [], []); // No new-batch correlation tag.
+$gateway->items[900] = $existingParent;
+$check($processor->advance(1)->status === 'completed', 'Append accepts an unmodified parent without a new correlation tag');
+$check($store->rows[1]['remote'] === 900 && $gateway->items[900] === $existingParent, 'Append never recreates or mutates parent');
+$check(count(array_filter($gateway->calls, static fn($call) => $call === 'create')) === 1, 'Append POSTs one child only');
+$check($gateway->items[101]->type === 'Task' && $gateway->items[101]->parents === [900], 'Appended child uses real existing parent');
+
+[$store, $gateway, $processor] = $fixture();
+$store->rows[1] = ['sequence' => 0, 'remote' => 900, 'state' => 'completed'];
+$store->parentType = 'User Story';
+$store->add(1);
+$gateway->items[900] = new RemoteWorkItem(900, 7, 'Bug', [], []);
+$check($processor->advance(1)->status === 'blocked', 'Unexpected parent type blocks before child validation/send');
+$check($gateway->calls === ['get'] && $store->rows[2]['remote'] === 0, 'No child POST when parent type differs');
+
+[$store, $gateway, $processor] = $fixture();
+$store->rows[1] = ['sequence' => 0, 'remote' => 900, 'state' => 'completed'];
+$store->parentType = 'User Story';
+$store->add(1);
+$gateway->items[900] = $existingParent;
+$gateway->onValidate = static function () use ($gateway): void {
+    $gateway->items[900] = new RemoteWorkItem(900, 8, 'Bug', [], []);
+};
+$check($processor->advance(1)->status === 'uncertain', 'Parent changed during child send requires review');
+$check($store->rows[2]['remote'] === 101 && $store->rows[1]['remote'] === 900, 'Known child and existing parent IDs retained');
+$check($processor->advance(1)->status === 'idle', 'Changed-parent uncertainty cannot blindly repeat child POST');
+$gateway->items[900] = $existingParent;
+$gateway->onValidate = null;
+$check($processor->reconcile(1)->status === 'completed', 'Read-only reconciliation verifies existing parent and known child');
+$check(count(array_filter($gateway->calls, static fn($call) => $call === 'create')) === 1, 'Parent-change recovery does not duplicate child');
 
 echo "Work processor: $checks checks passed.\n";

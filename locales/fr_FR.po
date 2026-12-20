@@ -415,3 +415,9 @@ msgstr "Work Item existant associé. Aucun contenu du ticket n’a été envoyé
 
 msgid "The association could not proceed. Review permissions, connection metadata and pending operations."
 msgstr "L’association n’a pas pu aboutir. Vérifiez les droits, les métadonnées de connexion et les opérations en attente."
+
+msgid "Add Tasks to linked Work Item"
+msgstr "Ajouter des Tasks au Work Item associé"
+
+msgid "Existing parent"
+msgstr "Élément parent existant"
