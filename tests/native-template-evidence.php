@@ -13,6 +13,15 @@ use GlpiPlugin\Devopsbridge\Rights;
 
 Session::checkRight('config', UPDATE);
 Session::checkRight(Rights::CONFIGURE, READ);
+$case = $argv[1] ?? 'templates';
+$fixtures = [
+    'templates' => [6, ['[GLPI QA #6] Reviewed template hierarchy', '[QA] Manually authored task', '[QA] Technician edited template task']],
+    'recovery' => [8, ['[GLPI QA #8] Preserve parent during rejected-child retry', '[QA] Retry same approved child']],
+];
+if (!isset($fixtures[$case])) {
+    throw new RuntimeException('Unknown authorized synthetic case');
+}
+[$ticketId, $titles] = $fixtures[$case];
 $connection = NativeTemplateCatalog::connection(8);
 if ($connection->fields['organization'] !== 'kacosta' || $connection->fields['project'] !== 'Aslan-Backlog-Central'
     || $connection->fields['auth_type'] !== 'pat') {
@@ -34,17 +43,16 @@ $gateway = new WorkItemGateway(new Connection('kacosta', $catalog['project']['id
     new EnvironmentToken('pat', $secret), limits: Config::getConfigurationValues('plugin:devopsbridge'));
 unset($secret);
 $operations = iterator_to_array($DB->request(['FROM' => WorkSchema::OPERATIONS,
-    'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'entities_id' => 0, 'users_id' => 9]]));
+    'WHERE' => ['tickets_id' => $ticketId, 'connections_id' => 8, 'entities_id' => 0, 'users_id' => 9]]));
 if (count($operations) !== 1) {
     throw new RuntimeException('One creator-owned operation required');
 }
 $operation = reset($operations);
 $nodes = iterator_to_array($DB->request(['FROM' => WorkSchema::NODES,
     'WHERE' => ['operations_id' => $operation['id']], 'ORDER' => ['sequence ASC']]));
-if (count($nodes) !== 3) {
-    throw new RuntimeException('Expected one parent and two reviewed children');
+if (count($nodes) !== count($titles)) {
+    throw new RuntimeException('Expected exactly the reviewed parent and children');
 }
-$titles = ['[GLPI QA #6] Reviewed template hierarchy', '[QA] Manually authored task', '[QA] Technician edited template task'];
 $parent = 0;
 foreach (array_values($nodes) as $index => $node) {
     if ($node['state'] !== 'completed' || (int) $node['remote_id'] < 1) {
@@ -60,10 +68,14 @@ foreach (array_values($nodes) as $index => $node) {
     if ($index === 0) {
         $parent = $item->id;
     }
-    printf("PASS: synthetic ticket=6 sequence=%d remote=%d parent=%d state=%s\n", $index, $item->id, $parent, $item->state);
+    if ($case === 'recovery' && ((int) $node['attempts'] !== ($index === 0 ? 1 : 2)
+        || $gateway->findCorrelation($node['correlation']) !== [$item->id])) {
+        throw new RuntimeException('Recovery attempt budget or unique remote correlation mismatch');
+    }
+    printf("PASS: synthetic ticket=%d sequence=%d remote=%d parent=%d state=%s\n", $ticketId, $index, $item->id, $parent, $item->state);
 }
 $ticket = new Ticket();
-if (!$ticket->getFromDB(6) || in_array((int) $ticket->fields['status'], [Ticket::SOLVED, Ticket::CLOSED], true)
+if (!$ticket->getFromDB($ticketId) || in_array((int) $ticket->fields['status'], [Ticket::SOLVED, Ticket::CLOSED], true)
     || (int) $connection->fields['allow_ticket_transfer'] !== 0) {
     throw new RuntimeException('Ticket closure or restored transfer policy mismatch');
 }
