@@ -1,0 +1,76 @@
+# DevOps Bridge
+
+Generic, modular integration of GLPI 12 with Azure DevOps Services, by ASOTECH.
+Technical directory: `devopsbridge`. Namespace: `GlpiPlugin\Devopsbridge`.
+License: GPL-3.0-or-later. Current development version: **0.1.0-dev**.
+
+**Development scaffold: HOLD for production and publication.** No stable release,
+Marketplace approval, live Azure creation or installation certification is claimed.
+The proposed name remains provisional pending catalog confirmation.
+
+This iteration provides native lifecycle hooks, an administrative configuration tab,
+provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
+entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
+authentication, explicit PAT fallback and a read-only connection test. Quality checks include
+193 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+Administrative discovery imports actual work-item types, fields, constraints and states;
+native profiles now expose separate action rights. Ticket data transfer defaults to denied.
+Ticket actions, remote writes, synchronization and webhooks remain pending.
+
+GLPI remains authoritative for service management and change approval. Azure DevOps
+remains authoritative for engineering execution. No ticket is closed automatically.
+
+## Development
+
+This development build requires GLPI 12.0.3 or later in the 12.0 branch, with PHP 8.3–8.5,
+curl and mbstring. GLPI 12 requires a 64-bit PHP installation,
+its own mandatory extensions and MySQL 8.0+ or MariaDB 10.11+.
+
+```sh
+composer install
+composer qa
+npm ci
+npm run test:package
+php tools/connection-poc.php
+```
+
+The connection POC reads `DEVOPSBRIDGE_ORG`, `DEVOPSBRIDGE_PROJECT`,
+`DEVOPSBRIDGE_AUTH` (`entra` by default, or `pat`) and `DEVOPSBRIDGE_TOKEN`.
+Use an authorized disposable project and a short-lived token supplied through the
+process environment. It only retrieves project metadata; it never creates items.
+Do not put tokens in command arguments, committed files or shell history.
+
+See [installation](docs/INSTALLATION.md), [architecture](docs/ARCHITECTURE.md),
+[research](docs/RESEARCH.md), [backlog](docs/BACKLOG.md),
+[traceability](docs/TRACEABILITY.md), [Marketplace matrix](docs/MARKETPLACE.md),
+and [native VM qualification](docs/VM_QA_REPORT.md).
+
+The [quality gates](docs/QUALITY_GATES.md) adapt the inspected ScheduledSend practices
+from the first iteration. The native configuration uses aligned GLPI controls and an
+original SVG mark; see [UI acceptance](docs/UI_DESIGN.md). Initial iteration evidence is
+historical and retained in [the original report](docs/ITERATION_01_REPORT.md).
+
+The [NexTool comparison](docs/COMPARISON_NEXTTOOL.md) adds safe field-rule and classification-
+routing foundations with 46 local checks. Run `php tools/simulate-preview.php` from the
+checkout for a synthetic, network-free preview. Native ticket/rule/catalog screens and
+live Azure validation remain pending; see [preflight scope](docs/PREFLIGHT.md).
+
+Español: [instalación](docs/es/INSTALLATION.md) · [uso](docs/es/USER_GUIDE.md).
+
+## Roadmap
+
+| Version | Scope |
+|---|---|
+| 0.1.0 | Architecture, lifecycle, connections |
+| 0.2.0 | User Story and real child Tasks |
+| 0.3.0 | Templates and controlled bidirectional sync |
+| 0.4.0 | Service Hooks and native automatic actions |
+| 0.5.0 | Repos, Pipelines and evidence |
+| 0.6.0 | Change approval and deployment gates |
+| 0.7.0 | Optional Zabbix maintenance |
+| 0.8.0 | Entity-scoped dashboard |
+| 0.9.0 | Security qualification and Marketplace preparation |
+| 1.0.0 | Stable only after all mandatory gates pass |
+
+Future providers and Azure DevOps Server are outside the 1.0 commitment.
+Release progression: dev → alpha → beta → rc → stable. Publication needs explicit authorization.

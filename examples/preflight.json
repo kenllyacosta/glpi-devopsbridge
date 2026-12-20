@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "entity_id": 7,
+  "metadata_snapshot": "example-import-1",
+  "configuration_snapshot": "example-import-1",
+  "work_item_type": "User Story",
+  "supported_types": ["User Story", "Task"],
+  "classification_path": [30, 20, 10],
+  "entity_grants": {"7": ["1:project-a"]},
+  "customer_required": true,
+  "route": {
+    "classification_id": 30,
+    "entity_id": 7,
+    "connection_id": 1,
+    "project_id": "project-a",
+    "team_id": "team-one",
+    "area_path": "Demo\\Engineering",
+    "iteration_path": "Demo\\Sprint 1",
+    "customer_id": "customer-one",
+    "active": true
+  },
+  "context": {"ticket.id": 17, "ticket.title": "Synthetic requirement", "ticket.priority": 2},
+  "allowed_variables": ["ticket.id", "ticket.title", "ticket.priority", "route.area_path", "route.iteration_path"],
+  "fields": [
+    {"reference": "System.Title", "kind": "string", "required": true, "writable": true},
+    {"reference": "Microsoft.VSTS.Common.Priority", "kind": "integer", "required": true, "writable": true, "allowed_values": [1, 2, 3, 4]},
+    {"reference": "System.AreaPath", "kind": "string", "required": true, "writable": true},
+    {"reference": "System.IterationPath", "kind": "string", "required": false, "writable": true}
+  ],
+  "rules": [
+    {"field": "System.Title", "source": "template", "value": "[GLPI #{{ ticket.id }}] {{ ticket.title }}", "on_empty": "block"},
+    {"field": "Microsoft.VSTS.Common.Priority", "source": "template", "value": "{{ ticket.priority }}", "on_empty": "block"},
+    {"field": "System.AreaPath", "source": "template", "value": "{{ route.area_path }}", "on_empty": "block"},
+    {"field": "System.IterationPath", "source": "template", "value": "{{ route.iteration_path }}", "on_empty": "omit"}
+  ]
+}

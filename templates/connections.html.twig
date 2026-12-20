@@ -1,0 +1,70 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+<div class="container-xl">
+  <h1 class="h2 mb-3">{{ __('Azure DevOps connections', 'devopsbridge') }}</h1>
+  <div class="alert alert-info">{{ __('Connections are scoped to one entity. Ticket data transfer is not enabled in this development version.', 'devopsbridge') }}</div>
+  <div class="table-responsive mb-4">
+    <table class="table table-striped">
+      <caption>{{ __('Configured connections', 'devopsbridge') }}</caption>
+      <thead><tr><th>{{ __('Name') }}</th><th>{{ __('Organization', 'devopsbridge') }}</th><th>{{ __('Project', 'devopsbridge') }}</th><th>{{ __('Active') }}</th></tr></thead>
+      <tbody>{% for row in connections %}<tr>
+        <td><a href="{{ target }}?id={{ row.id }}">{{ row.name }}</a></td><td>{{ row.organization }}</td><td>{{ row.project }}</td>
+        <td>{{ row.is_active ? __('Yes') : __('No') }}</td>
+      </tr>{% else %}<tr><td colspan="4">{{ __('No connections configured.', 'devopsbridge') }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <a class="btn btn-outline-secondary mb-3" href="{{ target }}">{{ __('New connection', 'devopsbridge') }}</a>
+  <form method="post" action="{{ target }}" autocomplete="off" class="card"
+        data-devopsbridge-connection data-pat-label="{{ __('Personal access token (PAT)', 'devopsbridge') }}"
+        data-entra-label="{{ __('Client secret', 'devopsbridge') }}">
+    <div class="card-body col-12 col-xl-10">
+      <input type="hidden" name="id" value="{{ connection.id }}">
+      {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-5', 'input_class': 'col-12 col-md-7', 'align_label_right': false, 'mb': 'mb-3'} %}
+      <div class="row">
+        {{ fields.textField('name', connection.name, __('Name'), options|merge({'required': true, 'maxlength': 255})) }}
+        {{ fields.dropdownArrayField('entities_id', connection.entities_id, entities, __('Entity'), options) }}
+        {{ fields.textField('organization', connection.organization, __('Organization', 'devopsbridge'), options|merge({'required': true, 'maxlength': 50})) }}
+        {{ fields.textField('project', connection.project, __('Project', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
+        {{ fields.textField('team', connection.team, __('Team', 'devopsbridge'), options|merge({'maxlength': 255})) }}
+        {{ fields.textField('area_path', connection.area_path, __('Area Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
+        {{ fields.textField('iteration_path', connection.iteration_path, __('Iteration Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
+        {{ fields.textField('parent_type', connection.parent_type, __('Parent work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
+        {{ fields.textField('child_type', connection.child_type, __('Child work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
+        {{ fields.dropdownArrayField('allow_ticket_transfer', connection.allow_ticket_transfer, {0: __('No'), 1: __('Yes')}, __('Allow approved ticket data transfers', 'devopsbridge'), options) }}
+        {{ fields.dropdownArrayField('auth_type', connection.auth_type, {'entra': 'Microsoft Entra ID', 'pat': 'PAT'}, __('Authentication'), options) }}
+        {{ fields.textField('tenant_id', connection.tenant_id, __('Tenant ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
+        {{ fields.textField('client_id', connection.client_id, __('Client ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
+        {{ fields.passwordField('credential', '',
+          connection.auth_type == 'pat' ? __('Personal access token (PAT)', 'devopsbridge') : __('Client secret', 'devopsbridge'),
+          options|merge({'clearable': false, 'maxlength': 4096, 'additional_attributes': {'autocomplete': 'new-password'}})) }}
+        {{ fields.dropdownArrayField('is_active', connection.is_active, {0: __('No'), 1: __('Yes')}, __('Active'), options) }}
+      </div>
+      <p class="text-muted">{{ __('For PAT authentication, enter the token in the Personal access token (PAT) field. Tenant ID and Client ID are not required.', 'devopsbridge') }}</p>
+      <p class="text-muted">{{ __('Entra ID uses a service principal client secret. For PAT, leave tenant and client empty. An empty credential preserves the existing secret only when the connection identity is unchanged.', 'devopsbridge') }}</p>
+      <p class="text-muted">{{ __('Credentials are encrypted with the GLPI key and are never displayed. Save before testing. Inactive connections cannot be tested.', 'devopsbridge') }}</p>
+    </div>
+    <div class="card-footer d-flex gap-2 flex-wrap">
+      <button class="btn btn-primary" name="action" value="save" type="submit">{{ __('Save') }}</button>
+      {% if connection.id > 0 %}<button class="btn btn-outline-primary" name="action" value="test" type="submit" formnovalidate>{{ __('Test connection', 'devopsbridge') }}</button>{% endif %}
+      {% if connection.id > 0 and can_discover %}<button class="btn btn-outline-primary" name="action" value="discover" type="submit" formnovalidate>{{ __('Import from Azure DevOps', 'devopsbridge') }}</button>{% endif %}
+    </div>
+  </form>
+  {% if catalog %}
+    <section class="card mt-4" aria-labelledby="devopsbridge-catalog-title">
+      <div class="card-header"><h2 class="card-title" id="devopsbridge-catalog-title">{{ __('Project process metadata', 'devopsbridge') }}</h2></div>
+      <div class="card-body">
+        <p>{{ __('Project', 'devopsbridge') }}: {{ catalog.project.name }}</p>
+        {% if not catalog.parent_supported %}<div class="alert alert-warning">{{ __('The configured parent type is unavailable. Select an explicit supported type before creation.', 'devopsbridge') }}</div>{% endif %}
+        <p>{{ __('Available work item types', 'devopsbridge') }}: {% for type in catalog.types %}{{ type.name }}{{ not type.enabled ? ' (' ~ __('Disabled') ~ ')' : '' }}{{ not loop.last ? ', ' : '' }}{% endfor %}</p>
+        {% for name, type in catalog.selected_types %}
+          <h3 class="h4 mt-4">{{ name }}</h3>
+          <p>{{ __('States', 'devopsbridge') }}: {% for state in type.states %}{{ state.name }}{{ not loop.last ? ', ' : '' }}{% endfor %}</p>
+          <div class="table-responsive"><table class="table table-striped"><caption>{{ __('Fields discovered for this work item type', 'devopsbridge') }}</caption>
+            <thead><tr><th>{{ __('Field', 'devopsbridge') }}</th><th>{{ __('Type') }}</th><th>{{ __('Required', 'devopsbridge') }}</th><th>{{ __('Read only', 'devopsbridge') }}</th></tr></thead>
+            <tbody>{% for field in type.fields %}<tr><td>{{ field.name }}<br><small class="text-muted">{{ field.reference }}</small></td><td>{{ field.type }}</td><td>{{ field.required ? __('Yes') : __('No') }}</td><td>{{ field.read_only is null ? __('Unknown', 'devopsbridge') : (field.read_only ? __('Yes') : __('No')) }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>

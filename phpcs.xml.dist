@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="DevOps Bridge">
+  <description>PSR-12 baseline; native GLPI conventions require additional review.</description>
+  <file>src</file>
+  <file>front</file>
+  <file>setup.php</file>
+  <file>hook.php</file>
+  <arg name="extensions" value="php"/>
+  <arg name="encoding" value="utf-8"/>
+  <rule ref="PSR12"/>
+  <rule ref="Generic.Files.LineLength"><properties><property name="lineLimit" value="140"/><property name="absoluteLineLimit" value="180"/></properties></rule>
+</ruleset>

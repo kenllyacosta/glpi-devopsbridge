@@ -1,0 +1,8 @@
+title = "DevOps Bridge source secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Downloaded tools, upstream research, dependencies and generated candidates are separate inputs"
+paths = ['''(^|[\\/])(\.research|\.tools|vendor|node_modules|dist|test-results|playwright-report|\.phpstan-cache|\.qa-tmp)([\\/]|$)''']

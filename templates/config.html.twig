@@ -1,0 +1,50 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% extends 'pages/setup/general/base_form.html.twig' %}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+{% block config_fields %}
+  <input type="hidden" name="config_class" value="{{ config_class }}">
+  <input type="hidden" name="config_context" value="plugin:devopsbridge">
+  <div class="col-12">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <img src="{{ asset_path('/plugins/devopsbridge/pics/devopsbridge.svg') }}" width="40" height="40" alt="" aria-hidden="true">
+      <div>
+        <h2 class="mb-1">{{ __('DevOps Bridge', 'devopsbridge') }}</h2>
+        <p class="text-muted mb-0">{{ __('Connectivity settings', 'devopsbridge') }}</p>
+      </div>
+    </div>
+    <div class="alert alert-info" role="status">
+      {{ __('Development version. Remote work item creation is not enabled yet.', 'devopsbridge') }}
+    </div>
+  </div>
+  <div class="col-12 mb-4">
+    <a class="btn btn-outline-primary" href="{{ connections_url }}">{{ __('Manage Azure DevOps connections', 'devopsbridge') }}</a>
+  </div>
+  {% set options = {
+    'field_class': 'col-12',
+    'label_class': 'col-12 col-md-5',
+    'input_class': 'col-12 col-md-7',
+    'align_label_right': false,
+    'mb': 'mb-3',
+    'required': true,
+    'step': 1
+  } %}
+  <div class="col-12 col-xl-10">
+    <fieldset class="mb-4">
+      <legend class="h3 mb-3">{{ __('HTTP limits', 'devopsbridge') }}</legend>
+      <div class="row">
+        {{ fields.numberField('connect_timeout', settings.connect_timeout,
+          __('Connection timeout (seconds)', 'devopsbridge'), options|merge({'min': 1, 'max': 30})) }}
+        {{ fields.numberField('request_timeout', settings.request_timeout,
+          __('Request timeout (seconds)', 'devopsbridge'), options|merge({'min': 5, 'max': 120})) }}
+        {{ fields.numberField('response_limit_kib', settings.response_limit_kib,
+          __('Maximum response size (KiB)', 'devopsbridge'), options|merge({'min': 64, 'max': 4096})) }}
+      </div>
+      <p class="text-muted mb-0">{{ __('These defaults will apply to plugin connections. TLS certificate validation is always required.', 'devopsbridge') }}</p>
+    </fieldset>
+    <div class="border rounded p-3 mb-4">
+      <h3 class="h4">{{ __('Security boundaries', 'devopsbridge') }}</h3>
+      <p class="mb-0">{{ __('No credentials are stored by this form. Entity authorization and data transfer must be configured before enabling a connection.', 'devopsbridge') }}</p>
+    </div>
+  </div>
+{% endblock %}

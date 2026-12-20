@@ -1,0 +1,90 @@
+# Configuration model
+
+The administrative tab saves bounded global HTTP defaults using native GLPI Config:
+connection timeout (1–30 seconds), request timeout (5–120 seconds, at least connection
+timeout) and response limit (64–4096 KiB). Unknown fields and credentials are not accepted.
+These defaults also bound connection tests and Entra token acquisition.
+The standalone CLI POC accepts a process-environment token and never saves it.
+
+## Administrative connections (development)
+
+Open **Manage Azure DevOps connections** in the plugin configuration. Central-interface
+users with native Config UPDATE and the plugin Configure connections right may create and edit connections in their accessible
+entities. Native GLPI reauthentication and cross-origin protections apply. Each connection
+belongs to exactly one entity; root entity zero is not a wildcard. Recursive grants remain
+pending. Native profiles expose separate view/create/link/unlink/synchronize/configure/
+catalog/history permissions. Unimplemented actions remain unavailable even when their
+right is granted. Deactivate a connection to prevent its test action.
+
+Set name, organization slug (not URL), project, optional team/area/iteration, entity and
+authentication. Entra ID is the default: provide tenant GUID, client GUID and the service
+principal client secret. Explicit PAT fallback clears tenant/client identifiers. Entra
+application identities must be added to Azure DevOps with the required project permissions.
+Federated identity and certificate-based credentials remain future extensions.
+
+The authentication selector updates the credential label immediately: PAT uses
+**Personal access token (PAT)** and disables the irrelevant tenant/client fields;
+Entra uses **Client secret** and requires both identifiers. Switching methods clears
+an unsaved credential to avoid submitting it to the wrong provider endpoint. Saved
+secrets are never displayed. Without JavaScript the credential field remains editable
+and server-side validation still applies. The credential has no unsupported Clear control.
+
+## Discover the project process
+
+Save an active connection, then use **Import from Azure DevOps** with the plugin Manage
+provider catalogs right. Discovery reads the project identity, work-item types, global field
+definitions, configured type constraints and states. It does not create Work Items. The
+cache expires after one hour and is invalidated by connection identity, credential or type
+changes. Unknown derived fields remain visible but cannot be written by the plugin.
+Structured identity values are not flattened into an invented assignable-user list.
+
+Parent and child types default to User Story and Task. If absent or disabled, creation must
+remain blocked until an administrator explicitly configures supported types. Discovery never
+silently substitutes Bug, Issue or Product Backlog Item. The Allow approved ticket data
+transfers flag defaults to No and is independent of read-only discovery. Enabling it does not
+enable an unimplemented write feature or waive per-ticket preview and approval requirements.
+
+Connection tests reject unsaved settings/credentials and inactive connections locally, with
+specific messages. Save first; the test never silently saves newly entered secrets.
+
+## Credentials and remaining configuration
+
+Secrets are encrypted using GLPIKey and registered in SECURED_FIELDS for native key
+rotation. The old value is never rendered. Leave the field blank to preserve it only when
+entity, organization, project and authentication identity are unchanged. Changing any of
+those requires a new secret. Unavailable encryption keys block saving and testing.
+Back up the GLPI key with the database; database-only recovery cannot recover credentials.
+
+Save before testing. **Test connection** reads project identity; it does not create remote
+items, validate write access or import process metadata. It requires an active connection.
+Failures expose a generic message. Tests are limited to one attempt per browser session
+per ten seconds; durable organization-wide quotas remain a stable-release gate.
+
+Use HTTPS for real credentials. The private HTTP lab is for synthetic form tests only;
+configure a trusted TLS endpoint or securely provision lab credentials through SSH before
+live-service qualification. Never paste credentials into issues, chat or screenshots.
+
+Connections currently store project names/IDs as explicitly entered; discovery caches the
+canonical project ID. Dedicated stable ID binding, multiple-entity grants, sync policy and
+per-ticket transfer approvals remain pending.
+Project names can change; persist canonical IDs after discovery. Never accept an arbitrary
+base URL as the organization. Connections are denied to all entities until explicitly granted.
+
+Configure field/state/priority mappings per project and work-item type, with a field authority
+policy and identity resolution. No process-wide fixed states or required fields are assumed.
+User Story is the preferred parent; an unavailable type requires an explicit equivalent choice.
+Title formatting may use a validated ticket reference and title; it must not expose ticket
+existence or URLs when the entity transfer policy forbids it.
+
+Task templates will support defect correction, new functionality, integrations, maintenance,
+infrastructure changes and security improvements. Selectors include category, request type,
+entity and project. Templates are suggestions: users can add, edit or remove every child
+before approval. Estimates/activity fields appear only when supported by project metadata.
+
+Sync policy must specify allowed fields, directions, authority, comments opt-in, schedule,
+conflict handling, retry budget, retention and privacy rules. Defaults: no data transfer,
+no public imported comments, no ticket auto-close and no attachment transfer.
+
+Production auth settings will prioritize Entra, support rotation without revealing old values,
+and offer explicit limited PAT fallback. A successful connectivity check is not sufficient
+proof of create/update permissions. Test each configured capability independently.

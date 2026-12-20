@@ -1,0 +1,217 @@
+<?php
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+namespace GlpiPlugin\Devopsbridge;
+
+use CommonDBTM;
+use Config;
+use Entity;
+use GLPIKey;
+use GlpiPlugin\Devopsbridge\Authentication\EnvironmentToken;
+use GlpiPlugin\Devopsbridge\Authentication\ServicePrincipal;
+use GlpiPlugin\Devopsbridge\Configuration\ConnectionSettings;
+use GlpiPlugin\Devopsbridge\Provider\Azure\Connection;
+use GlpiPlugin\Devopsbridge\Provider\Azure\ReadOnlyClient;
+use GlpiPlugin\Devopsbridge\Provider\Azure\SecureTransport;
+use GlpiPlugin\Devopsbridge\Provider\Azure\MetadataClient;
+use GlpiPlugin\Devopsbridge\Contract\AuthenticationProviderInterface;
+use InvalidArgumentException;
+use RuntimeException;
+use Session;
+
+/** Administrative model. Secrets are never included in history or rendered fields. */
+final class ConnectionRecord extends CommonDBTM
+{
+    public static string $rightname = 'config';
+
+    protected static function itemTypeRequiresReauthentication(): bool
+    {
+        return true;
+    }
+
+    public static function canView(): bool
+    {
+        return Session::haveRight('config', UPDATE) && Rights::allowed(Rights::CONFIGURE);
+    }
+
+    public static function canCreate(): bool
+    {
+        return self::canView();
+    }
+
+    public static function canUpdate(): bool
+    {
+        return self::canView();
+    }
+
+    public static function canDelete(): bool
+    {
+        return false;
+    }
+
+    public static function canPurge(): bool
+    {
+        return false;
+    }
+
+    public static function getTypeName($nb = 0)
+    {
+        return _n('Connection', 'Connections', $nb, 'devopsbridge');
+    }
+
+    public function prepareInputForAdd($input)
+    {
+        return $this->validatedInput($input, false);
+    }
+
+    public function prepareInputForUpdate($input)
+    {
+        return $this->validatedInput($input, true);
+    }
+
+    private function validatedInput(array $input, bool $update): array|false
+    {
+        if (!Session::haveRight('config', UPDATE) || !Rights::allowed(Rights::CONFIGURE)) {
+            return false;
+        }
+        try {
+            if (
+                $update && (!$this->getFromDB((int) ($input['id'] ?? 0))
+                || !Session::haveAccessToEntity((int) $this->fields['entities_id']))
+            ) {
+                throw new InvalidArgumentException('Connection scope is not accessible.');
+            }
+            $values = ConnectionSettings::validate($input);
+            $entity = new Entity();
+            if (!Session::haveAccessToEntity($values['entities_id']) || !$entity->getFromDB($values['entities_id'])) {
+                throw new InvalidArgumentException('Connection scope is not accessible.');
+            }
+            $secret = $input['credential'] ?? '';
+            if (!is_string($secret) || strlen($secret) > 4096 || preg_match('/[\x00-\x20\x7f]/', $secret)) {
+                throw new InvalidArgumentException('Invalid credential.');
+            }
+            $changedIdentity = !$update;
+            foreach (['entities_id', 'organization', 'project', 'auth_type', 'tenant_id', 'client_id'] as $field) {
+                $changedIdentity = $changedIdentity || (string) ($this->fields[$field] ?? '') !== (string) $values[$field];
+            }
+            if ($secret === '' && ($changedIdentity || empty($this->fields['credential']))) {
+                throw new InvalidArgumentException('New credentials are required for this connection identity.');
+            }
+            if ($secret !== '') {
+                $key = new GLPIKey();
+                if ($key->get() === null) {
+                    throw new RuntimeException('GLPI encryption key is unavailable.');
+                }
+                $encrypted = $key->encrypt($secret);
+                if ($encrypted === '' || hash_equals($secret, $encrypted)) {
+                    throw new RuntimeException('Credential encryption failed.');
+                }
+                $values['credential'] = $encrypted;
+            }
+            if ($update) {
+                $values['id'] = (int) $this->fields['id'];
+            }
+            return $values;
+        } catch (InvalidArgumentException | RuntimeException) {
+            Session::addMessageAfterRedirect(__('Check connection settings, entity access and credentials.', 'devopsbridge'), false, ERROR);
+            return false;
+        }
+    }
+
+    /** @return array{id: string, name: string} */
+    public function testConnection(): array
+    {
+        return (new ReadOnlyClient(
+            new Connection($this->fields['organization'], $this->fields['project']),
+            $this->authentication(),
+            Config::getConfigurationValues('plugin:devopsbridge'),
+        ))->testConnection();
+    }
+
+    /** @return array<string, mixed> */
+    public function discoverMetadata(): array
+    {
+        Session::checkRight(Rights::CATALOG, READ);
+        $catalog = (new MetadataClient(
+            new Connection($this->fields['organization'], $this->fields['project']),
+            $this->authentication(),
+            limits: Config::getConfigurationValues('plugin:devopsbridge'),
+        ))->discover($this->fields['parent_type'], $this->fields['child_type']);
+        $json = json_encode($catalog, JSON_THROW_ON_ERROR);
+        if (strlen($json) > 1048576) {
+            throw new RuntimeException('Metadata exceeds the cache budget.');
+        }
+        global $DB;
+        $where = array_intersect_key($this->fields, array_flip([
+            'id', 'entities_id', 'organization', 'project', 'auth_type', 'tenant_id', 'client_id', 'credential', 'is_active',
+            'parent_type', 'child_type',
+        ]));
+        if (
+            !$DB->update(static::getTable(), [
+            'metadata_json' => $json, 'metadata_fingerprint' => $this->fingerprint(), 'metadata_imported_at' => time(),
+            ], $where)
+        ) {
+            throw new RuntimeException('Unable to cache provider metadata.');
+        }
+        if (!$this->getFromDB((int) $this->fields['id']) || $this->cachedMetadata() === null) {
+            throw new RuntimeException('Connection changed during discovery.');
+        }
+        return $catalog;
+    }
+
+    public function fingerprint(): string
+    {
+        $identity = array_intersect_key($this->fields, array_flip([
+            'id', 'entities_id', 'organization', 'project', 'auth_type', 'tenant_id', 'client_id', 'credential', 'is_active',
+            'parent_type', 'child_type',
+        ]));
+        ksort($identity);
+        return hash('sha256', json_encode($identity, JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array<string, mixed>|null */
+    public function cachedMetadata(): ?array
+    {
+        if (
+            !Session::haveAccessToEntity((int) ($this->fields['entities_id'] ?? -1))
+            || (!Rights::allowed(Rights::VIEW) && !Rights::allowed(Rights::CATALOG))
+            || (int) ($this->fields['is_active'] ?? 0) !== 1
+            || !hash_equals($this->fingerprint(), (string) ($this->fields['metadata_fingerprint'] ?? ''))
+            || (int) ($this->fields['metadata_imported_at'] ?? 0) < time() - 3600
+        ) {
+            return null;
+        }
+        try {
+            $catalog = json_decode((string) $this->fields['metadata_json'], true, 32, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            return null;
+        }
+        return is_array($catalog) && !array_is_list($catalog) ? $catalog : null;
+    }
+
+    private function authentication(): AuthenticationProviderInterface
+    {
+        Session::checkRight('config', UPDATE);
+        Session::checkRight(Rights::CONFIGURE, READ);
+        if (
+            Session::getCurrentInterface() !== 'central'
+            || !Session::haveAccessToEntity((int) ($this->fields['entities_id'] ?? -1))
+            || (int) ($this->fields['is_active'] ?? 0) !== 1
+        ) {
+            throw new RuntimeException('Connection is inactive or inaccessible.');
+        }
+        $key = new GLPIKey();
+        if ($key->get() === null) {
+            throw new RuntimeException('GLPI encryption key is unavailable.');
+        }
+        $encrypted = (string) $this->fields['credential'];
+        $secret = $key->decrypt($encrypted);
+        if (!$secret || hash_equals($encrypted, $secret)) {
+            throw new RuntimeException('Credential decryption failed.');
+        }
+        $limits = Config::getConfigurationValues('plugin:devopsbridge');
+        return $this->fields['auth_type'] === 'entra'
+            ? new ServicePrincipal($this->fields['tenant_id'], $this->fields['client_id'], $secret, new SecureTransport(), $limits)
+            : new EnvironmentToken('pat', $secret);
+    }
+}

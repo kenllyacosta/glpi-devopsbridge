@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Development draft only. Public URLs and approved releases intentionally absent. -->
+<root>
+  <name>DevOps Bridge</name>
+  <key>devopsbridge</key>
+  <state>development</state>
+  <description>
+    <short>
+      <en>Modular integration between GLPI and Azure DevOps Services.</en>
+      <es>Integración modular entre GLPI y Azure DevOps Services.</es>
+      <fr>Intégration modulaire entre GLPI et Azure DevOps Services.</fr>
+    </short>
+    <long>
+      <en>Development scaffold. Not ready for production or Marketplace submission.</en>
+    </long>
+  </description>
+  <authors><author>ASOTECH</author></authors>
+  <versions />
+  <langs><lang>en_GB</lang><lang>es_ES</lang><lang>fr_FR</lang></langs>
+  <license>GPL-3.0-or-later</license>
+  <screenshots />
+</root>

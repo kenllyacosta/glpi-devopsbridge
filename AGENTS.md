@@ -1,0 +1,24 @@
+# DevOps Bridge contributor instructions
+
+- Product language: English. Maintain Spanish installation/user guides and gettext French/Spanish catalogs.
+- Target GLPI 12 only. Inspect pinned core and example sources before changing GLPI integrations.
+- Never modify GLPI core. Never assume GLPI 10/11 APIs work on 12.
+- Namespace `GlpiPlugin\Devopsbridge`; install folder `devopsbridge`.
+- Use GPL-3.0-or-later SPDX headers for original code.
+- Respect native RBAC and explicit entity/connection/project ownership on every read and write.
+- No production data, credentials, external telemetry or automatic publication.
+- Use native GLPI CSRF protection; GLPI 12 removed legacy CSRF token helpers.
+- Remote write operations need durable intent, concurrency control and reconciliation before retry.
+- A timeout after a create means uncertain outcome; never blindly repeat a POST.
+- No ticket auto-close, public imported comments, private attachment transfer or implicit type substitution.
+- Run `php tests/run.php`, syntax checks and applicable integration tests. Record unavailable tests honestly.
+- `.research/` and `.tools/` are ignored local material, never release content.
+- Development XML is not submission-ready. Follow docs/RELEASE_CHECKLIST.md before packaging.
+- Apply docs/QUALITY_GATES.md from the first iteration; it adapts inspected ScheduledSend practices.
+- Bind acceptance evidence to the exact runtime manifest and candidate archive. Preserve historical failures.
+- Require quality/security/distribution checks before candidate packaging in CI. A local QA candidate is not a release.
+- Never inherit another project's GO decision or publication authorization. Do not overwrite released assets.
+- Track comparative features in docs/COMPARISON_NEXTTOOL.md. Vendor statements are not audited results.
+- Field rules and routing are local foundations; never treat preview_ready as approval to send.
+- Native callers must derive entity grants/classification ancestry server-side; never trust fixture/imported grants.
+- Keep credential variables denied, triage explicit and shared remote links within one entity unless requirements are explicitly revised.

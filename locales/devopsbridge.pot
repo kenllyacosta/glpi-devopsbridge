@@ -1,0 +1,191 @@
+msgid ""
+msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+
+msgid "DevOps Bridge"
+msgstr ""
+
+msgid "Connectivity settings"
+msgstr ""
+
+msgid "Development version. Azure connections and remote writes are not enabled yet."
+msgstr ""
+
+msgid "HTTP limits"
+msgstr ""
+
+msgid "Connection timeout (seconds)"
+msgstr ""
+
+msgid "Request timeout (seconds)"
+msgstr ""
+
+msgid "Maximum response size (KiB)"
+msgstr ""
+
+msgid "These defaults will apply to plugin connections. TLS certificate validation is always required."
+msgstr ""
+
+msgid "Security boundaries"
+msgstr ""
+
+msgid "No credentials are stored by this form. Entity authorization and data transfer must be configured before enabling a connection."
+msgstr ""
+
+msgid "Check the HTTP limits. The request timeout must be at least the connection timeout."
+msgstr ""
+
+msgid "Development version. Remote work item creation is not enabled yet."
+msgstr ""
+
+msgid "Manage Azure DevOps connections"
+msgstr ""
+
+msgid "Azure DevOps connections"
+msgstr ""
+
+msgid "Connections are scoped to one entity. Ticket data transfer is not enabled in this development version."
+msgstr ""
+
+msgid "Configured connections"
+msgstr ""
+
+msgid "Organization"
+msgstr ""
+
+msgid "Project"
+msgstr ""
+
+msgid "Team"
+msgstr ""
+
+msgid "Area Path"
+msgstr ""
+
+msgid "Iteration Path"
+msgstr ""
+
+msgid "Tenant ID"
+msgstr ""
+
+msgid "Client ID"
+msgstr ""
+
+msgid "New credential"
+msgstr ""
+
+msgid "New connection"
+msgstr ""
+
+msgid "No connections configured."
+msgstr ""
+
+msgid "Test connection"
+msgstr ""
+
+msgid "Connection saved."
+msgstr ""
+
+msgid "Connection successful."
+msgstr ""
+
+msgid "Wait before testing another connection."
+msgstr ""
+
+msgid "Connection failed. Check credentials, project permissions and network access."
+msgstr ""
+
+msgid "Check connection settings, entity access and credentials."
+msgstr ""
+
+msgid "Entra ID uses a service principal client secret. For PAT, leave tenant and client empty. An empty credential preserves the existing secret only when the connection identity is unchanged."
+msgstr ""
+
+msgid "Credentials are encrypted with the GLPI key and are never displayed. Save before testing. Inactive connections cannot be tested."
+msgstr ""
+
+msgid "Personal access token (PAT)"
+msgstr ""
+
+msgid "Client secret"
+msgstr ""
+
+msgid "For PAT authentication, enter the token in the Personal access token (PAT) field. Tenant ID and Client ID are not required."
+msgstr ""
+
+msgid "Save your changes, including any new credential, before testing the connection."
+msgstr ""
+
+msgid "This connection is inactive. Activate it and save before testing."
+msgstr ""
+
+msgid "View ticket integration"
+msgstr ""
+
+msgid "Create work items"
+msgstr ""
+
+msgid "Link existing work items"
+msgstr ""
+
+msgid "Unlink work items"
+msgstr ""
+
+msgid "Synchronize work items"
+msgstr ""
+
+msgid "Configure connections"
+msgstr ""
+
+msgid "Manage provider catalogs"
+msgstr ""
+
+msgid "View integration history"
+msgstr ""
+
+msgid "Allowed"
+msgstr ""
+
+msgid "Project metadata imported."
+msgstr ""
+
+msgid "Import from Azure DevOps"
+msgstr ""
+
+msgid "Project process metadata"
+msgstr ""
+
+msgid "The configured parent type is unavailable. Select an explicit supported type before creation."
+msgstr ""
+
+msgid "Available work item types"
+msgstr ""
+
+msgid "States"
+msgstr ""
+
+msgid "Fields discovered for this work item type"
+msgstr ""
+
+msgid "Field"
+msgstr ""
+
+msgid "Required"
+msgstr ""
+
+msgid "Read only"
+msgstr ""
+
+msgid "Parent work item type"
+msgstr ""
+
+msgid "Child work item type"
+msgstr ""
+
+msgid "Allow approved ticket data transfers"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Metadata import failed. Check work item read permissions and HTTP limits."
+msgstr ""

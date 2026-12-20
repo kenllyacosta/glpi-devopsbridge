@@ -1,0 +1,25 @@
+Iteration 01 - 2026-12-19
+Runtime: PHP 8.3.38 x64
+PASS: 27 checks (offline; no live GLPI/Azure integration).
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\ConfigTab.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Authentication\EnvironmentToken.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Contract\AuthenticationProviderInterface.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Contract\DevOpsProviderInterface.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Contract\PipelineServiceInterface.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Contract\WebhookHandlerInterface.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Contract\WorkItemServiceInterface.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Provider\Azure\Connection.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Provider\Azure\ReadOnlyClient.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\src\Provider\Azure\WorkItemPreview.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\tools\bootstrap.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\tools\connection-poc.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\tests\glpi-lifecycle.php
+No syntax errors detected in C:\Workspace\Workspace\Github\GLPI DevOps Bridge\tests\run.php
+No syntax errors detected in setup.php
+No syntax errors detected in hook.php
+Live GLPI lifecycle: NOT RUN
+Live Azure: NOT RUN
+Docker engine: UNAVAILABLE
+Composer validate --strict: PASS
+Composer audit: SKIPPED (no packages)
+Catalog XML: well-formed only, not submission validated

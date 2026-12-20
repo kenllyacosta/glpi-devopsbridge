@@ -1,0 +1,12 @@
+parameters:
+    level: 6
+    paths:
+        - src/Authentication
+        - src/Configuration
+        - src/Mapping
+        - src/Routing
+        - src/Contract
+        - src/Provider
+    tmpDir: .phpstan-cache
+# GLPI adapter analysis needs a separately bootstrapped pinned core; this domain
+# check does not claim coverage of ConfigTab.php, setup.php or hook.php.

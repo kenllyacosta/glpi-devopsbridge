@@ -1,0 +1,6 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+<form method="post" action="{{ target }}">
+  <input type="hidden" name="id" value="{{ profile_id }}">
+  {{ matrix|raw }} {# HTML from native Profile::displayRightsChoiceMatrix only. #}
+  {% if canedit %}<div class="text-center my-3"><button type="submit" class="btn btn-primary" name="update" value="1">{{ __('Save') }}</button></div>{% endif %}
+</form>

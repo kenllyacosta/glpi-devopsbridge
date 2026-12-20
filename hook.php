@@ -1,0 +1,59 @@
+<?php
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+function plugin_devopsbridge_install(): bool
+{
+    global $DB;
+    $table = 'glpi_plugin_devopsbridge_connectionrecords';
+    if (!$DB->tableExists($table, false)) {
+        // Schema DDL follows the native example; all business CRUD uses CommonDBTM.
+        $charset = DBConnection::getDefaultCharset();
+        $collation = DBConnection::getDefaultCollation();
+        $sign = DBConnection::getDefaultPrimaryKeySignOption();
+        $DB->doQuery("CREATE TABLE `$table` (
+            `id` int $sign NOT NULL AUTO_INCREMENT,
+            `entities_id` int $sign NOT NULL DEFAULT '0',
+            `name` varchar(255) NOT NULL,
+            `organization` varchar(255) NOT NULL,
+            `project` varchar(255) NOT NULL,
+            `team` varchar(255) NOT NULL DEFAULT '',
+            `area_path` varchar(255) NOT NULL DEFAULT '',
+            `iteration_path` varchar(255) NOT NULL DEFAULT '',
+            `auth_type` varchar(16) NOT NULL,
+            `tenant_id` varchar(36) NOT NULL DEFAULT '',
+            `client_id` varchar(36) NOT NULL DEFAULT '',
+            `credential` text NOT NULL,
+            `is_active` tinyint NOT NULL DEFAULT '0',
+            PRIMARY KEY (`id`), KEY `entity_state` (`entities_id`, `is_active`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=$charset COLLATE=$collation ROW_FORMAT=DYNAMIC");
+    }
+    $migration = new Migration(PLUGIN_DEVOPSBRIDGE_VERSION);
+    $migration->addField($table, 'metadata_json', 'longtext');
+    $migration->addField($table, 'metadata_fingerprint', 'string');
+    $migration->addField($table, 'metadata_imported_at', 'int');
+    $migration->addField($table, 'parent_type', 'string', ['value' => 'User Story']);
+    $migration->addField($table, 'child_type', 'string', ['value' => 'Task']);
+    $migration->addField($table, 'allow_ticket_transfer', 'bool');
+    foreach (array_keys(GlpiPlugin\Devopsbridge\Rights::labels()) as $right) {
+        $migration->addRight($right, READ, ['config' => UPDATE]);
+    }
+    $migration->executeMigration();
+    global $GLPI_CACHE;
+    $GLPI_CACHE->set('all_possible_rights', []);
+    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.2']);
+    return true;
+}
+
+function plugin_devopsbridge_uninstall(): bool
+{
+    global $DB;
+    $migration = new Migration(PLUGIN_DEVOPSBRIDGE_VERSION);
+    if ($DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)) {
+        $migration->dropTable('glpi_plugin_devopsbridge_connectionrecords');
+    }
+    ProfileRight::deleteProfileRights(array_keys(GlpiPlugin\Devopsbridge\Rights::labels()));
+    Config::deleteConfigurationValues('plugin:devopsbridge', [
+        'schema_version', 'connect_timeout', 'request_timeout', 'response_limit_kib',
+    ]);
+    return true;
+}

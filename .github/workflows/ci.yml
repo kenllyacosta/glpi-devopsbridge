@@ -1,0 +1,172 @@
+name: Development checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  COMPOSER_ROOT_VERSION: 0.1.0-dev
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@5f1304b0609e3fa262f44beac993bd4bafd5ce26 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, zip
+          tools: composer
+          coverage: none
+      - run: composer validate --strict
+      - name: Syntax
+        run: find src front tools tests -name '*.php' -print0 | xargs -0 -n1 php -l && php -l setup.php && php -l hook.php
+      - run: php tests/run.php
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer qa
+      - run: composer audit --locked --no-interaction
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Obtain checksum-pinned open-source Gitleaks CLI
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --output gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz
+          echo '79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e  gitleaks.tar.gz' | sha256sum --check --strict
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan current source and history with redacted output
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gitleaks" dir . --redact --no-banner --config .gitleaks.toml
+          "$RUNNER_TEMP/gitleaks" git . --redact --no-banner --config .gitleaks.toml
+  candidate:
+    needs: [php, secrets, native-lifecycle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: node --check public/js/connections.js
+      - run: node --test tests/package.test.mjs
+      - name: Build unqualified candidate (no publication)
+        run: node tools/package.mjs
+      - name: Validate CycloneDX SBOM with checksum-pinned official schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-jsonschema
+          mkdir "$RUNNER_TEMP/cyclonedx-schemas"
+          cd "$RUNNER_TEMP/cyclonedx-schemas"
+          curl --fail --silent --show-error --output bom-1.6.schema.json https://cyclonedx.org/schema/bom-1.6.schema.json
+          curl --fail --silent --show-error --output spdx.schema.json https://cyclonedx.org/schema/spdx.schema.json
+          curl --fail --silent --show-error --output jsf-0.82.schema.json https://cyclonedx.org/schema/jsf-0.82.schema.json
+          printf '%s\n' '1ebcb88a2c845ecb6ff7bee7aeabdff9422cb0347f3d6875b241bd444b7e098f  bom-1.6.schema.json' '33863a360fc4d348e183d89c1ca7aa0877f481e7eb55be2d4102a30386188a10  spdx.schema.json' '2faf5eb3651f2ae5f46091a131770d8d847bbd121139d19c85fc7051bfa58c46  jsf-0.82.schema.json' | sha256sum --check --strict
+          cd "$GITHUB_WORKSPACE"
+          /usr/bin/python3 tools/validate-sbom.py dist/sbom.cdx.json "$RUNNER_TEMP/cyclonedx-schemas"
+      - name: Verify archive and SHA-256 using system tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check --strict SHA256SUMS
+          tar -tzf glpi-devopsbridge-*.tar.gz
+          mkdir "$RUNNER_TEMP/devopsbridge-extracted"
+          tar -xzf glpi-devopsbridge-*.tar.gz -C "$RUNNER_TEMP/devopsbridge-extracted"
+          cd "$RUNNER_TEMP/devopsbridge-extracted/devopsbridge"
+          sha256sum --check --strict RUNTIME-SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: devopsbridge-unqualified-candidate
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+  native-lifecycle:
+    needs: [php, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: disposable-ci-root
+          MARIADB_DATABASE: devopsbridge_ci
+          MARIADB_USER: devopsbridge_ci
+          MARIADB_PASSWORD: disposable-ci-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: shivammathur/setup-php@5f1304b0609e3fa262f44beac993bd4bafd5ce26 # v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, dom, fileinfo, gd, intl, mbstring, mysqli, sodium, xml, zip, bz2
+          coverage: none
+      - name: Obtain digest-pinned official GLPI 12.0.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --output "$RUNNER_TEMP/glpi.tgz" https://github.com/glpi-project/glpi/releases/download/12.0.3/glpi-12.0.3.tgz
+          printf '%s  %s\n' 7be43a9b472db86506975ccef278e8f1f8164c556b399e057184dae9fdedce02 "$RUNNER_TEMP/glpi.tgz" | sha256sum --check --strict
+          sudo mkdir -p /var/www/devopsbridge-lab
+          sudo tar -xzf "$RUNNER_TEMP/glpi.tgz" -C /var/www/devopsbridge-lab
+          sudo chown -R www-data:www-data /var/www/devopsbridge-lab/glpi/config /var/www/devopsbridge-lab/glpi/files /var/www/devopsbridge-lab/glpi/marketplace
+      - name: Install native core and exact candidate into disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/package.mjs
+          sudo tar -xzf dist/glpi-devopsbridge-*.tar.gz -C /var/www/devopsbridge-lab/glpi/plugins
+          sudo -u www-data php /var/www/devopsbridge-lab/glpi/bin/console database:install --db-host=127.0.0.1 --db-name=devopsbridge_ci --db-user=devopsbridge_ci --db-password=disposable-ci-only --no-telemetry --no-interaction
+          sudo -u www-data php /var/www/devopsbridge-lab/glpi/bin/console plugin:install devopsbridge --username=glpi --no-interaction
+          sudo -u www-data php /var/www/devopsbridge-lab/glpi/bin/console plugin:activate devopsbridge --no-interaction
+          sudo install -o root -g www-data -m 640 tests/native-vm-lifecycle.php /var/tmp/devopsbridge-native-probe.php
+      - name: Fresh, repeated install, disable preservation, uninstall and reinstall
+        shell: bash
+        run: |
+          set -euo pipefail
+          core=/var/www/devopsbridge-lab/glpi
+          probe() { sudo -u www-data env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT="$core" php /var/tmp/devopsbridge-native-probe.php "$@"; }
+          cli() { sudo -u www-data php "$core/bin/console" "$@" --no-interaction; }
+          probe fresh active
+          probe seed active
+          cli plugin:deactivate devopsbridge
+          probe preserved inactive
+          cli plugin:activate devopsbridge
+          probe preserved active
+          cli plugin:install devopsbridge --force --username=glpi
+          probe preserved inactive
+          cli plugin:activate devopsbridge
+          cli plugin:uninstall devopsbridge
+          probe removed uninstalled
+          cli plugin:install devopsbridge --username=glpi
+          cli plugin:activate devopsbridge
+          probe fresh active
+      - name: Analyse adapters against actual pinned GLPI classes
+        env:
+          GLPI_ANALYSIS_ROOT: /var/www/devopsbridge-lab/glpi
+        run: composer install --no-interaction --prefer-dist && php tools/analyse-native.php
+  # Azure, E2E CI and external Marketplace acceptance
+  # remain release gates. Candidate artifacts do not attest stable readiness.

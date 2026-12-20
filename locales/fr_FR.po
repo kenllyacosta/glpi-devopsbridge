@@ -1,0 +1,191 @@
+msgid ""
+msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nLanguage: fr_FR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\nPO-Revision-Date: 2026-12-19 00:00+0000\nLast-Translator: ASOTECH contributors\nLanguage-Team: French\n"
+
+msgid "DevOps Bridge"
+msgstr "DevOps Bridge"
+
+msgid "Connectivity settings"
+msgstr "Paramètres de connectivité"
+
+msgid "Development version. Azure connections and remote writes are not enabled yet."
+msgstr "Version de développement. Les connexions Azure et les écritures distantes ne sont pas encore activées."
+
+msgid "HTTP limits"
+msgstr "Limites HTTP"
+
+msgid "Connection timeout (seconds)"
+msgstr "Délai de connexion (secondes)"
+
+msgid "Request timeout (seconds)"
+msgstr "Délai de requête (secondes)"
+
+msgid "Maximum response size (KiB)"
+msgstr "Taille maximale de réponse (Kio)"
+
+msgid "These defaults will apply to plugin connections. TLS certificate validation is always required."
+msgstr "Ces valeurs s’appliqueront aux connexions du plugin. La validation du certificat TLS est toujours obligatoire."
+
+msgid "Security boundaries"
+msgstr "Contrôles de sécurité"
+
+msgid "No credentials are stored by this form. Entity authorization and data transfer must be configured before enabling a connection."
+msgstr "Ce formulaire ne stocke aucun identifiant. Configurez les autorisations par entité et le transfert de données avant d’activer une connexion."
+
+msgid "Check the HTTP limits. The request timeout must be at least the connection timeout."
+msgstr "Vérifiez les limites HTTP. Le délai de requête doit être supérieur ou égal au délai de connexion."
+
+msgid "Development version. Remote work item creation is not enabled yet."
+msgstr "Version de développement. La création distante d’éléments de travail n’est pas encore activée."
+
+msgid "Manage Azure DevOps connections"
+msgstr "Gérer les connexions Azure DevOps"
+
+msgid "Azure DevOps connections"
+msgstr "Connexions Azure DevOps"
+
+msgid "Connections are scoped to one entity. Ticket data transfer is not enabled in this development version."
+msgstr "Chaque connexion appartient à une entité. Cette version de développement ne permet pas de transférer les données des tickets."
+
+msgid "Configured connections"
+msgstr "Connexions configurées"
+
+msgid "Organization"
+msgstr "Organisation"
+
+msgid "Project"
+msgstr "Projet"
+
+msgid "Team"
+msgstr "Équipe"
+
+msgid "Area Path"
+msgstr "Chemin de zone"
+
+msgid "Iteration Path"
+msgstr "Chemin d’itération"
+
+msgid "Tenant ID"
+msgstr "ID du locataire"
+
+msgid "Client ID"
+msgstr "ID du client"
+
+msgid "New credential"
+msgstr "Nouveau secret"
+
+msgid "New connection"
+msgstr "Nouvelle connexion"
+
+msgid "No connections configured."
+msgstr "Aucune connexion configurée."
+
+msgid "Test connection"
+msgstr "Tester la connexion"
+
+msgid "Connection saved."
+msgstr "Connexion enregistrée."
+
+msgid "Connection successful."
+msgstr "Connexion réussie."
+
+msgid "Wait before testing another connection."
+msgstr "Patientez avant de tester une autre connexion."
+
+msgid "Connection failed. Check credentials, project permissions and network access."
+msgstr "Échec de connexion. Vérifiez les identifiants, les droits du projet et l’accès réseau."
+
+msgid "Check connection settings, entity access and credentials."
+msgstr "Vérifiez la configuration, l’accès à l’entité et les identifiants."
+
+msgid "Entra ID uses a service principal client secret. For PAT, leave tenant and client empty. An empty credential preserves the existing secret only when the connection identity is unchanged."
+msgstr "Entra ID utilise le secret d’un principal de service. Pour PAT, laissez le locataire et le client vides. Un secret vide conserve le secret existant uniquement si l’identité de la connexion est inchangée."
+
+msgid "Credentials are encrypted with the GLPI key and are never displayed. Save before testing. Inactive connections cannot be tested."
+msgstr "Les secrets sont chiffrés avec la clé GLPI et ne sont jamais affichés. Enregistrez avant de tester. Les connexions inactives ne peuvent pas être testées."
+
+msgid "Personal access token (PAT)"
+msgstr "Jeton d’accès personnel (PAT)"
+
+msgid "Client secret"
+msgstr "Secret du client"
+
+msgid "For PAT authentication, enter the token in the Personal access token (PAT) field. Tenant ID and Client ID are not required."
+msgstr "Pour l’authentification PAT, saisissez le jeton dans Jeton d’accès personnel (PAT). Tenant ID et Client ID ne sont pas requis."
+
+msgid "Save your changes, including any new credential, before testing the connection."
+msgstr "Enregistrez vos modifications, y compris tout nouveau secret, avant de tester la connexion."
+
+msgid "This connection is inactive. Activate it and save before testing."
+msgstr "Cette connexion est inactive. Activez-la et enregistrez avant de tester."
+
+msgid "View ticket integration"
+msgstr "Voir l’intégration des tickets"
+
+msgid "Create work items"
+msgstr "Créer des éléments de travail"
+
+msgid "Link existing work items"
+msgstr "Lier des éléments de travail existants"
+
+msgid "Unlink work items"
+msgstr "Délier des éléments de travail"
+
+msgid "Synchronize work items"
+msgstr "Synchroniser les éléments de travail"
+
+msgid "Configure connections"
+msgstr "Configurer les connexions"
+
+msgid "Manage provider catalogs"
+msgstr "Gérer les catalogues du fournisseur"
+
+msgid "View integration history"
+msgstr "Voir l’historique d’intégration"
+
+msgid "Allowed"
+msgstr "Autorisé"
+
+msgid "Project metadata imported."
+msgstr "Métadonnées du projet importées."
+
+msgid "Import from Azure DevOps"
+msgstr "Importer depuis Azure DevOps"
+
+msgid "Project process metadata"
+msgstr "Métadonnées du processus du projet"
+
+msgid "The configured parent type is unavailable. Select an explicit supported type before creation."
+msgstr "Le type parent configuré est indisponible. Sélectionnez explicitement un type compatible avant la création."
+
+msgid "Available work item types"
+msgstr "Types d’éléments de travail disponibles"
+
+msgid "States"
+msgstr "États"
+
+msgid "Fields discovered for this work item type"
+msgstr "Champs découverts pour ce type d’élément de travail"
+
+msgid "Field"
+msgstr "Champ"
+
+msgid "Required"
+msgstr "Obligatoire"
+
+msgid "Read only"
+msgstr "Lecture seule"
+
+msgid "Parent work item type"
+msgstr "Type d’élément de travail parent"
+
+msgid "Child work item type"
+msgstr "Type d’élément de travail enfant"
+
+msgid "Allow approved ticket data transfers"
+msgstr "Autoriser les transferts approuvés de données des tickets"
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "Metadata import failed. Check work item read permissions and HTTP limits."
+msgstr "Échec de l’importation. Vérifiez les droits de lecture des éléments de travail et les limites HTTP."

@@ -1,0 +1,21 @@
+<?php
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+if (PHP_SAPI !== 'cli' || getenv('GLPI_ANALYSIS_ROOT') !== '/var/www/devopsbridge-lab/glpi') {
+    exit(2);
+}
+$projectRoot = dirname(__DIR__);
+$temporaryDirectory = $projectRoot . '/.qa-tmp';
+if (!is_dir($temporaryDirectory) && !mkdir($temporaryDirectory, 0700, true)) {
+    throw new RuntimeException('Unable to create analysis configuration directory');
+}
+$configuration = $temporaryDirectory . '/phpstan-native.neon';
+file_put_contents($configuration, "parameters:\n    level: 1\n    scanDirectories:\n"
+    . "        - /var/www/devopsbridge-lab/glpi/src\n    bootstrapFiles:\n"
+    . '        - ' . $projectRoot . "/tools/phpstan-native-bootstrap.php\n");
+chdir($projectRoot);
+$command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($projectRoot . '/vendor/phpstan/phpstan/phpstan')
+    . ' analyse --configuration=' . escapeshellarg($configuration)
+    . ' --no-progress --memory-limit=1G src/ConfigTab.php src/ConnectionRecord.php src/Rights.php src/ProfileTab.php setup.php hook.php front';
+passthru($command, $status);
+exit($status);
