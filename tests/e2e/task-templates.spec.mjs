@@ -70,6 +70,9 @@ test('literal template editor rejects stale and foreign writes; technician revie
     await page.screenshot({ path: 'test-results/task-template-editor-desktop.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     for (const name of ['name', 'draft[0][System.Title]', 'draft[1][System.Title]']) {
+      // Wait for the native responsive sidebar transition before measuring controls.
+      await expect.poll(() => page.locator(`[name="${name}"]`).evaluate(element => element.getBoundingClientRect().width))
+        .toBeGreaterThan(150);
       const box = await page.locator(`[name="${name}"]`).boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(390);
@@ -126,5 +129,35 @@ test('literal template editor rejects stale and foreign writes; technician revie
     await connection();
     await page.locator('[name="allow_ticket_transfer"]').selectOption(originalTransfer);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
+  }
+});
+
+test('catalog translations and native themes remain usable on mobile', async ({ page }) => {
+  await login(page, process.env.GLPI_QA_ADMIN_USER, process.env.GLPI_QA_ADMIN_PASSWORD);
+  async function preferences(language, palette) {
+    await page.goto('/front/preference.php?forcetab=' + encodeURIComponent('Config$1'));
+    const form = page.locator('form').filter({ has: page.locator('select[name="palette"]') });
+    await form.locator('select[name="language"]').selectOption(language, { force: true });
+    await form.locator('select[name="palette"]').selectOption(palette, { force: true });
+    await form.locator('button[name="update"]').click();
+  }
+  try {
+    await preferences('es_ES', 'auror_dark');
+    await page.goto(catalog + '?connections_id=8');
+    await expect(page.getByRole('heading', { name: 'Plantillas de Tasks', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Agregar plantillas de ejemplo opcionales', exact: true })).toBeVisible();
+    expect(await page.locator('[data-glpi-theme-dark="1"]').count()).toBeGreaterThan(0);
+    await page.screenshot({ path: 'test-results/task-template-spanish-dark.png', fullPage: true });
+    await preferences('fr_FR', 'auror');
+    await page.goto(catalog + '?connections_id=8');
+    await expect(page.getByRole('heading', { name: 'Modèles de Tasks', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ajouter des modèles facultatifs', exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.locator('[name="draft[0][System.Title]"]')
+      .evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(150);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: 'test-results/task-template-french-mobile.png', fullPage: true });
+  } finally {
+    await preferences('en_GB', 'auror');
   }
 });

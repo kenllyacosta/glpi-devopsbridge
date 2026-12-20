@@ -47,6 +47,21 @@ for ($iteration = 0; $iteration < 2; ++$iteration) {
     if (!plugin_devopsbridge_install()) {
         throw new RuntimeException('Install failed');
     }
+    if ($iteration === 0 && $templatesBefore === []) {
+        $key = new GLPIKey();
+        if ($key->get() === null) {
+            throw new RuntimeException('Native key required for lifecycle preservation fixture');
+        }
+        $DB->insert(GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, [
+            'entities_id' => 0, 'connections_id' => 1, 'name' => 'Synthetic lifecycle template',
+            'project_guid' => '11111111-1111-4111-8111-111111111111', 'child_type' => 'Task',
+            'payload' => $key->encrypt('[{"System.Title":"Synthetic lifecycle Task"}]'),
+            'version' => 7, 'users_id' => 1, 'updated_at' => time(),
+        ]);
+        $templatesBefore = iterator_to_array($DB->request([
+            'FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, 'ORDER' => ['id ASC'],
+        ]));
+    }
 }
 $after = array_column(iterator_to_array($DB->request(['FROM' => 'glpi_plugin_devopsbridge_connectionrecords'])), 'credential', 'id');
 $outboxAfter = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']]));
