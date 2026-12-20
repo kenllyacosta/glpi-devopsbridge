@@ -1,7 +1,17 @@
 # Testing and quality gates
 
+The native-input-limit E2E case submits more than 1,100 fields to the authorized VM's PHP parser. It must
+reject the truncated save and preserve the template name/version, then accept a complete
+legitimate edit. Run this case only in the disposable lab. GLPI's verified startup-error
+listener rejects truncation before plugin controllers; no plugin marker is necessary.
+
+The ten package tests include an independent standard-library archive/installed-byte
+comparison and rejection of extra/missing/changed files and symbolic directory replacements.
+This QA verifier requires Python 3.11+; Python is not a plugin runtime dependency.
+
 The 27-check/no-tool results below are historical iteration-01 evidence. The current
-suite has 315 PHP checks, including 56 gateway, 42 processor fault and 24 draft checks,
+suite has 432 PHP checks, including 56 gateway, 42 processor fault, 36 draft, 65 template
+and 40 rejected-retry checks,
 plus eight packaging tests. It uses
 PHPStan level 6 for domain/provider/configuration classes, PSR-12 for runtime PHP,
 six compatibility guard cases, pinned-core adapter analysis level 1, locked development tools,

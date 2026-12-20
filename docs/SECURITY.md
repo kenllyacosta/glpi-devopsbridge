@@ -34,3 +34,10 @@ path traversal, pagination/count leakage and mass-assignment tests. Attachments 
 
 No external telemetry or proprietary developer backend is permitted. Security disclosure is
 governed by the root SECURITY.md. High/critical unresolved findings block 1.0.
+
+GLPI 12's native CheckStartupErrorsListener and StartupErrors/InputTruncationReason reject
+PHP-truncated requests before plugin controllers, including max_input_vars and post_max_size.
+The plugin relies on this verified native mechanism rather than a redundant hidden marker.
+The E2E regression submits more than 1,100 fields, expects the native rejection, checks
+unchanged template name/version, then performs a complete valid edit. Body/draft limits,
+native CSRF, scoped authorization and bounded Task/field counts remain independent controls.

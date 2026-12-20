@@ -47,5 +47,15 @@ GLPI's native CacheManager, because reproducible archives have fixed file timest
 Simply copying files over an active development version does not run installation hooks.
 The native `php bin/console cache:clear` command is available when diagnosing stale templates.
 
+Replace the whole plugin code directory during an update; do not merge an archive into an
+old directory, because removed PHP files would remain installed. Back up first, deactivate
+the plugin, stage and verify the new directory, retain the old code outside the web/plugin
+directories, replace it, then run native installation/activation. Plugin data belongs in
+GLPI's database/native data directories and must not be kept as custom files inside plugin code.
+The developer checkout includes a read-only verifier (Python 3.11+):
+`python3 tools/verify-installed.py /path/to/plugins/devopsbridge /path/to/candidate.tar.gz`.
+It compares all installed files and bytes against the candidate and rejects extra files,
+missing files, changes and symbolic links. It never repairs or extracts files.
+
 VM and Docker are equal supported deployment targets of the design. No container-only
 paths or assumptions may enter plugin application logic. Use TESTING.md for the required matrix.

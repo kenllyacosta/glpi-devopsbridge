@@ -25,7 +25,10 @@ an administrative editor, encrypted versioned storage and explicit draft applica
 its native/final-artifact catalog, role/entity/CSRF, language/theme/mobile and real
 child-creation checks passed in the disposable lab. The recovery increment adds an
 explicit audited retry of definitely rejected items, preserving approved fields and IDs;
-its own native/final-artifact qualification is pending. Existing-item linking,
+its native, final-artifact and real-child recovery checks passed. Successful ticket mutations
+redirect to GET so a browser refresh does not process another child. GLPI's native startup
+listener rejects truncated form submissions before plugin controllers; a dedicated native
+regression checks template preservation and a subsequent complete edit. Existing-item linking,
 synchronization and later roadmap modules remain pending.
 
 GLPI remains authoritative for service management and change approval. Azure DevOps
