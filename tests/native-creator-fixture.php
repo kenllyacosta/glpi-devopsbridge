@@ -8,7 +8,7 @@ use GlpiPlugin\Devopsbridge\Rights;
 Session::checkRight('profile', UPDATE);
 Session::checkRight('user', CREATE);
 $kind = $argv[1] ?? 'creator';
-if (!in_array($kind, ['creator', 'linker'], true)) {
+if (!in_array($kind, ['creator', 'linker', 'sync'], true)) {
     throw new RuntimeException('Unknown isolated role fixture');
 }
 $name = 'DevOps Bridge QA ' . $kind . ' 20261220';
@@ -28,13 +28,15 @@ $rights[Rights::VIEW] = READ;
 $rights[Rights::CREATE] = $kind === 'creator' ? READ : 0;
 $rights[Rights::LINK] = $kind === 'linker' ? READ : 0;
 $rights[Rights::UNLINK] = $kind === 'linker' ? READ : 0;
+$rights[Rights::SYNC] = $kind === 'sync' ? READ : 0;
 $rights['config'] = 0;
 $rights['profile'] = 0;
 $rights['user'] = 0;
 ProfileRight::updateProfileRights($profileId, $rights);
 $actual = ProfileRight::getProfileRights($profileId);
 foreach (['config' => 0, Rights::CONFIGURE => 0, Rights::CATALOG => 0, Rights::VIEW => READ,
-    Rights::CREATE => $rights[Rights::CREATE], Rights::LINK => $rights[Rights::LINK], Rights::UNLINK => $rights[Rights::UNLINK]] as $right => $value) {
+    Rights::CREATE => $rights[Rights::CREATE], Rights::LINK => $rights[Rights::LINK], Rights::UNLINK => $rights[Rights::UNLINK],
+    Rights::SYNC => $rights[Rights::SYNC], Rights::HISTORY => 0] as $right => $value) {
     if ((int) ($actual[$right] ?? -1) !== $value) {
         throw new RuntimeException('Dedicated QA profile rights were not applied');
     }
@@ -44,7 +46,9 @@ $password = is_file($passwordFile) ? file_get_contents($passwordFile) : '';
 if (!preg_match('/\ADBQA-Aa1![0-9a-f]{48}\z/D', $password)) {
     throw new RuntimeException('A protected, generated QA password is required');
 }
-$username = 'devopsbridge-qa-' . ($kind === 'creator' ? 'create' : 'link') . '-20261220';
+$username = 'devopsbridge-qa-' . match ($kind) {
+    'creator' => 'create', 'linker' => 'link', 'sync' => 'sync',
+} . '-20261220';
 $user = new User();
 $input = ['name' => $username, 'password' => $password, 'password2' => $password,
     'profiles_id' => $profileId, 'entities_id' => 0, 'is_active' => 1];
@@ -83,9 +87,10 @@ if (!$ticket->getFromDBByCrit(['name' => $title, 'entities_id' => 0])) {
 if (!$ticketId) {
     throw new RuntimeException('Unable to create assigned synthetic ticket');
 }
-if ($kind === 'linker') {
-    file_put_contents('/var/tmp/devopsbridge-qa-link-fixture.json', json_encode(['ticket' => $ticketId, 'user' => $id,
+if (in_array($kind, ['linker', 'sync'], true)) {
+    $fixtureFile = '/var/tmp/devopsbridge-qa-' . ($kind === 'linker' ? 'link' : 'sync') . '-fixture.json';
+    file_put_contents($fixtureFile, json_encode(['ticket' => $ticketId, 'user' => $id,
         'profile' => $profileId], JSON_THROW_ON_ERROR), LOCK_EX);
-    chmod('/var/tmp/devopsbridge-qa-link-fixture.json', 0600);
+    chmod($fixtureFile, 0600);
 }
 echo "PASS: dedicated minimum-privilege $kind fixture profile=$profileId user=$id ticket=$ticketId; configuration/catalog rights=0\n";

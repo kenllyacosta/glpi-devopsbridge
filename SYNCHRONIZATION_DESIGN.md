@@ -1,10 +1,18 @@
 # Controlled synchronization — next increment
 
-Status: domain, GET-only reader and observer foundations implemented locally (109 new
-offline checks); native policy/persistence/UI and synchronization acceptance remain pending.
+Status: domain, GET-only reader, collector, native policy/persistence and UI implemented
+as a schema 0.1.8 candidate (138 observation-specific offline checks; 692 total).
+Native, HTTP and final-artifact synchronization acceptance remain pending.
 Preserve the original creation/recovery
 and existing-root controls. Do not treat a provider GET or an updated snapshot as
 bidirectional synchronization acceptance.
+
+The first native candidate run, GitHub Actions `50683862173` at `d1d790b`,
+passed installation, pinned-core adapter analysis and the existing outbox checks, then
+failed the corrupt-cache negative test: a JSON decoding exception escaped the expected
+review-hold exception boundary. Commit `b801446` normalizes that failure without resetting
+or replacing the saved cache. Preserve the original failed run; rerun all affected native
+and Docker cells. No candidate from that failed run was deployed to the shared VM.
 
 ## Verified references
 
