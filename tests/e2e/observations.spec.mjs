@@ -57,10 +57,15 @@ test('sync-only technician observes a shared hierarchy without creation or confi
   const crossSite = await page.request.post(target, { headers: { Origin: 'https://attacker.invalid',
     'Sec-Fetch-Site': 'cross-site' }, form: { ...form, action: 'refresh' }, maxRedirects: 0 });
   expect(crossSite.status()).toBe(403);
-  const missingToken = { ...form, action: 'refresh' };
-  delete missingToken._glpi_csrf_token;
-  const noCsrf = await page.request.post(target, { headers: sameOrigin, form: missingToken, maxRedirects: 0 });
-  expect(noCsrf.status()).toBe(403);
+  for (const headers of [
+    { Origin: origin, 'Sec-Fetch-Site': 'same-site' },
+    { Origin: origin, 'Sec-Fetch-Site': 'invalid' },
+    { Origin: 'https://attacker.invalid' },
+  ]) {
+    const rejectedOrigin = await page.request.post(target, { headers,
+      form: { ...form, action: 'refresh' }, maxRedirects: 0 });
+    expect(rejectedOrigin.status()).toBe(403);
+  }
   await refresh.click();
   expect(new URL(page.url()).pathname).toBe(target);
   const snapshot = page.locator('[data-devopsbridge-observation-snapshot]');
@@ -95,11 +100,8 @@ test('sync-only technician observes a shared hierarchy without creation or confi
     await viewer.goto(`${target}?tickets_id=6&connections_id=8`);
     await expect(viewer.locator('[data-devopsbridge-observation-snapshot]')).toBeVisible();
     await expect(viewer.getByRole('button', { name: 'Refresh Work Item status', exact: true })).toHaveCount(0);
-    // A native preference form supplies a valid session CSRF token without enabling ticket transfer.
-    await viewer.goto('/front/preference.php');
-    const csrf = await viewer.locator('form[method="post"] input[name="_glpi_csrf_token"]').first().inputValue();
     const unauthorizedRefresh = await viewer.request.post(target, { headers: sameOrigin,
-      form: { _glpi_csrf_token: csrf, tickets_id: '6', connections_id: '8', action: 'refresh' }, maxRedirects: 0 });
+      form: { tickets_id: '6', connections_id: '8', action: 'refresh' }, maxRedirects: 0 });
     expect(unauthorizedRefresh.status()).toBe(400);
   } finally {
     await scopedContext.close();
