@@ -667,7 +667,28 @@ $denied(static fn() => $renewal->preview($renewOperation));
 $allowed = true;
 $foreignActor = new WorkScope(0, 1, 900050, 2, $renewScope->projectGuid, $renewScope->connectionFingerprint);
 $denied(static fn() => (new GlpiPlugin\Devopsbridge\Persistence\NativeWorkAuthorization($foreignActor, $authorize, $reader))->preview($renewOperation));
+$foreignEntity = new WorkScope(1, 1, 900050, 1, $renewScope->projectGuid, $renewScope->connectionFingerprint);
+$denied(static fn() => (new GlpiPlugin\Devopsbridge\Persistence\NativeWorkAuthorization($foreignEntity, $authorize, $reader))->preview($renewOperation));
 $guardBeforeRenewal = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900050]])->current();
+$DB->update($linkSchema::GUARDS, ['organization' => 'foreign-org'], ['id' => $guardBeforeRenewal['id']]);
+$denied(static fn() => $renewal->preview($renewOperation));
+$DB->update($linkSchema::GUARDS, ['organization' => $guardBeforeRenewal['organization']], ['id' => $guardBeforeRenewal['id']]);
+$DB->update($linkSchema::GUARDS, ['roots_id' => (int) $guardBeforeRenewal['roots_id'] + 100000], ['id' => $guardBeforeRenewal['id']]);
+$denied(static fn() => $renewal->preview($renewOperation));
+$DB->update($linkSchema::GUARDS, ['roots_id' => $guardBeforeRenewal['roots_id']], ['id' => $guardBeforeRenewal['id']]);
+foreach (['parent_type', 'child_type'] as $typeColumn) {
+    $DB->update($connectionTable, [$typeColumn => 'Bug'], ['id' => 1]);
+    $connectionRecord->getFromDB(1);
+    $DB->update($connectionTable, ['metadata_fingerprint' => $connectionRecord->fingerprint()], ['id' => 1]);
+    $changedTypeScope = nativeWorkScope(900050);
+    $denied(static fn() => (new GlpiPlugin\Devopsbridge\Persistence\NativeWorkAuthorization($changedTypeScope, $authorize, $reader))->preview($renewOperation));
+    $DB->update($connectionTable, [$typeColumn => $typeColumn === 'parent_type' ? 'User Story' : 'Task'], ['id' => 1]);
+}
+$connectionRecord->getFromDB(1);
+$DB->update($connectionTable, ['metadata_fingerprint' => $connectionRecord->fingerprint()], ['id' => 1]);
+$DB->update(WorkSchema::NODES, ['last_code' => 'changed_after_preview'], ['id' => $renewChild->id]);
+$denied(static fn() => $renewal->renew($renewOperation, $review['digest'], 5));
+$DB->update(WorkSchema::NODES, ['last_code' => 'verifying_failed'], ['id' => $renewChild->id]);
 $DB->update($linkSchema::GUARDS, ['state' => 'review'], ['id' => $guardBeforeRenewal['id']]);
 $denied(static fn() => $renewal->preview($renewOperation));
 $DB->update($linkSchema::GUARDS, ['state' => 'linked'], ['id' => $guardBeforeRenewal['id']]);
@@ -710,5 +731,16 @@ $raceAfter = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' =>
 $check((int) $raceAfter['authorization_revision'] === 2
     && $raceAfter['authorization_fingerprint'] === nativeWorkScope(900051)->connectionFingerprint,
     'Concurrent review increments authorization once');
+$renewedOriginal = new NativeWorkStore(nativeWorkScope(900051), $authorize);
+$renewedParent = $renewedOriginal->claim($renewRaceId, str_repeat('f', 32), time());
+$check($renewedParent !== null && $renewedParent->sequence === 0 && $renewedParent->remoteId === 0,
+    'Explicitly renewed original creation retains its existing parent intent');
+$renewedOriginal->sending($renewedParent);
+$renewedOriginal->created($renewedParent, new CreatedWorkItem(802, 1));
+$renewedOriginal->complete($renewedParent, new RemoteWorkItem(802, 1, 'User Story', ['System.Title' => 'Synthetic renewal concurrency'], []));
+$completedOriginal = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $renewRaceId]])->current();
+$check((int) $completedOriginal['roots_id'] > 0 && $completedOriginal['connection_fingerprint'] === $raceAfter['connection_fingerprint']
+    && $completedOriginal['authorization_fingerprint'] === $raceAfter['authorization_fingerprint'],
+    'Renewed original parent completion binds its root without replacing either approval fingerprint');
 
 echo "PASS: $checks native encrypted outbox/association/batch/authorization checks (no Azure requests).\n";
