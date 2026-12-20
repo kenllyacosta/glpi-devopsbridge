@@ -101,3 +101,39 @@ Live Entra ID and broad Azure process compatibility remain separate unresolved g
 No remote Work Item writes, automatic ticket closure, provider comments, identity transfer,
 Service Hooks or scheduled jobs are introduced by this increment. Marketplace approval
 and stable release publication are not claimed.
+
+## Corrected visual runtime
+
+Source `fc6772ed4aaf070fed660856456d9d0e7ad1cc6b`, push CI 50686244833 and PR CI
+50686360680: all twenty jobs PASS. The independent clean Windows build matches:
+
+- Archive `c6afdab5a5752185077bb7a925318f621015e413258ba82032dd07a49761f64a`.
+- Runtime manifest `47241bc6de1422b8ee3ae19c06852465e977854ea0e4368d0bdf8944366118f1`.
+- Candidate artifact 17390670871 ZIP
+  `2f569520e52a52a22d04129886e745c6cfa00d8703d30d2ebcb92318e7116c27`.
+- Separate QA artifact 17389494888 ZIP
+  `74d7d03399c680465d7c1351781bb60028e7fd9e6cbddcda8ec95af211f3b14f`.
+
+`observation-fc6772e-upgrade-attempt-01.log`: PASS, coordinated private backup, whole
+directory replacement, native reinstall/activation and all 154 installed files exact.
+`observation-fc6772e-http-layout-attempt-01.log`: PASS, both HTTP and corrected translated
+layout scenarios / 16.4 seconds. The updated layout additionally requires internal table
+overflow, a nowrap title cell below 70px height and native muted caption classes.
+`observation-fc6772e-native-evidence.log`: PASS, all 126 cross-increment native/live
+read-only checks, 44 isolated native observation checks and exact 154-file verification
+repeated after installing the corrected visual runtime.
+
+Exporting the new screenshot for manual assistant inspection was blocked by automatic
+approval review because the image might contain sensitive ticket/user data. The images
+remain private on the VM. User approval for reviewing only the synthetic QA captures
+has been requested; no alternate image export was attempted. Automated layout acceptance
+is PASS; manual inspection of the corrected capture remains BLOCKED pending that decision.
+
+A safer numeric-only DOM color check subsequently measured caption contrast without
+exporting any image or ticket/user content: `observation-contrast-metrics-attempt-01.log`.
+The `text-muted` captions reach 3.337908303859216:1 in dark mode and 5.023921227238248:1
+in light mode. Dark mode **FAILS** the 4.5:1 normal-text threshold in
+[WCAG 2.2 SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+The follow-up uses GLPI's existing `text-body` class and adds measured contrast assertions
+for both captions in both themes. This new runtime still requires exact-archive UI/native
+verification; the previous geometry PASS does not override the contrast failure.

@@ -23,14 +23,14 @@
       <dt class="col-12 col-md-4">{{ __('Completed Tasks', 'devopsbridge') }}</dt><dd class="col-12 col-md-8" data-observed-progress>{{ snapshot.progress.completed }} / {{ snapshot.progress.total }}{% if snapshot.progress.percent is not null %} ({{ snapshot.progress.percent|round(1) }}%){% endif %}</dd>
       {% if snapshot.progress.work_percent is not null %}<dt class="col-12 col-md-4">{{ __('Work progress', 'devopsbridge') }}</dt><dd class="col-12 col-md-8">{{ snapshot.progress.work_percent|round(1) }}%</dd>{% endif %}
     </dl>
-    <div class="table-responsive"><table class="table table-striped text-nowrap"><caption class="text-muted">{{ __('Observed child Tasks', 'devopsbridge') }}</caption>
+    <div class="table-responsive"><table class="table table-striped text-nowrap"><caption class="text-body">{{ __('Observed child Tasks', 'devopsbridge') }}</caption>
       <thead><tr><th>ID</th><th>{{ __('Title') }}</th><th>{{ __('Status') }}</th><th>{{ __('Remaining work', 'devopsbridge') }}</th><th>{{ __('Completed work', 'devopsbridge') }}</th></tr></thead>
       <tbody>{% for child in snapshot.children %}<tr data-observed-child="{{ child.id }}"><td><a href="{{ child.url }}" target="_blank" rel="noopener noreferrer">{{ child.id }}</a></td><td>{{ child.title }}</td><td>{{ child.state }}</td><td>{{ child.remaining_work is null ? '—' : child.remaining_work }}</td><td>{{ child.completed_work is null ? '—' : child.completed_work }}</td></tr>{% endfor %}</tbody>
     </table></div>
   </div></section>
   {% else %}<p>{{ __('No saved observation is available for this association.', 'devopsbridge') }}</p>{% endif %}
   {% if history %}<section class="card"><div class="card-body table-responsive"><table class="table table-striped">
-    <caption class="text-muted">{{ __('Observation history', 'devopsbridge') }}</caption>
+    <caption class="text-body">{{ __('Observation history', 'devopsbridge') }}</caption>
     <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Result') }}</th><th>{{ __('Revision', 'devopsbridge') }}</th></tr></thead>
     <tbody>{% for row in history %}<tr><td>{{ row.time_label }}</td><td>{{ row.result == 'observed' ? __('Observed', 'devopsbridge') : (row.result == 'unchanged' ? __('Unchanged', 'devopsbridge') : __('Unknown', 'devopsbridge')) }}</td><td>{{ row.remote_revision }}</td></tr>{% endfor %}</tbody>
   </table></div></section>{% endif %}

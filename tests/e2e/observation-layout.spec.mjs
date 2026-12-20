@@ -48,7 +48,30 @@ test('retained observations use native aligned fields in Spanish dark and French
       const titleCell = snapshot.locator('[data-observed-child="2339"] td').nth(1);
       expect(await titleCell.evaluate(element => getComputedStyle(element).whiteSpace)).toBe('nowrap');
       expect((await titleCell.boundingBox()).height).toBeLessThan(70);
-      await expect(snapshot.locator('caption')).toHaveClass('text-muted');
+      await expect(snapshot.locator('caption')).toHaveClass('text-body');
+      const contrasts = await page.locator('[data-devopsbridge-observations] caption').evaluateAll(elements => elements.map(element => {
+        const rgba = value => {
+          if (!/^rgba?\(/.test(value)) throw new Error('Unsupported native CSS color');
+          return value.match(/[\d.]+/g).map(Number);
+        };
+        const mix = (foreground, background) => foreground.slice(0, 3)
+          .map((value, index) => value * (foreground[3] ?? 1) + background[index] * (1 - (foreground[3] ?? 1)));
+        const ancestry = [];
+        for (let node = element; node; node = node.parentElement) ancestry.push(node);
+        let background = [255, 255, 255];
+        for (const node of ancestry.reverse()) background = mix(rgba(getComputedStyle(node).backgroundColor), background);
+        const foreground = mix(rgba(getComputedStyle(element).color), background);
+        const luminance = color => color.map(value => {
+          value /= 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+        const first = luminance(foreground);
+        const second = luminance(background);
+        return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+      }));
+      expect(contrasts).toHaveLength(2);
+      for (const ratio of contrasts) expect(ratio).toBeGreaterThanOrEqual(4.5);
+      console.info(JSON.stringify({ palette, captionContrast: contrasts }));
       await page.screenshot({ path: `test-results/observation-${language}-mobile.png`, fullPage: true });
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
