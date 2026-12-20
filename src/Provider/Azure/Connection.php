@@ -30,4 +30,13 @@ final readonly class Connection
         }
         return 'https://dev.azure.com/' . rawurlencode($this->organization) . '/_apis/wit/workItems/' . $id;
     }
+
+    /** Human navigation is separate from REST and hierarchy-relation URLs. */
+    public function workItemWebUrl(int $id): string
+    {
+        if ($id < 1 || $id > 2147483647) {
+            throw new InvalidArgumentException('Invalid work item ID.');
+        }
+        return $this->projectUrl() . '/_workitems/edit/' . $id;
+    }
 }

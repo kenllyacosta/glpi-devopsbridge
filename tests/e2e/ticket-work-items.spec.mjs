@@ -33,6 +33,9 @@ test('ticket tab shows verified hierarchy without allowing a duplicate parent', 
   await expect(page.locator('[data-devopsbridge-ticket]')).toBeVisible();
   await expect(page.locator('[data-devopsbridge-operation="1"]')).toContainText('2329');
   await expect(page.locator('[data-devopsbridge-operation="1"]')).toContainText('2330');
+  const workLink = page.locator('[data-devopsbridge-operation="1"] tbody tr').first().getByRole('link');
+  await expect(workLink).toHaveAttribute('href', /^https:\/\/dev\.azure\.com\/kacosta\/[0-9a-f-]{36}\/_workitems\/edit\/2329$/);
+  await expect(workLink).toHaveAttribute('rel', 'noopener noreferrer');
   await page.goto(route + '?tickets_id=2&connections_id=8');
   await expect(page.getByRole('button', { name: 'Preview', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Process next item', exact: true })).toHaveCount(0);
