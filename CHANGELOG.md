@@ -2,6 +2,11 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added field-reconciliation foundations with explicit directional maps, confirmed baselines,
+  authority, revision and conflict holds. Added an isolated independent-process ticket-row
+  locking experiment to native and Docker CI. These foundations do not enable field writes;
+  native synchronization and its full acceptance remain pending.
+
 - Added a schema 0.1.8 candidate for opt-in manual Work Item observations: GET-only scoped
   reads, minimized encrypted snapshots, per-item revision ordering, process-derived Task
   progress, independent SYNC/HISTORY rights and atomic guard/snapshot/history/audit controls.

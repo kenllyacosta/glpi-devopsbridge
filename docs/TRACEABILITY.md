@@ -43,3 +43,9 @@ FieldRuleEngine/RoutingResolver and the synthetic CLI have 46 local policy check
 native rules/routing wiring, full live validation, polling/API and catalog CRUD remain open.
 The existing/shared-link increment is qualified separately; full US24 field synchronization
 and explicit owner reassignment remain open.
+
+Field synchronization prerequisites: `FieldReconciler` and associated typed maps/baselines
+have 88 local checks. `tests/native-ticket-locking.php` has 18 storage-only VM checks and
+is wired into native/four-cell Docker CI. See `FIELD_SYNCHRONIZATION_QA.md`. These checks
+do not qualify native field mutation or close R07/US10; per-ticket revision, policy UI,
+encrypted intent/baselines, revision-tested remote writes and live reconciliation remain open.
