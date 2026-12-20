@@ -12,11 +12,11 @@ This QA verifier requires Python 3.11+; Python is not a plugin runtime dependenc
 The 27-check/no-tool results below are historical iteration-01 evidence. The current
 suite has 432 PHP checks, including 56 gateway, 42 processor fault, 36 draft, 65 template
 and 40 rejected-retry checks,
-plus eight packaging tests. It uses
+plus ten packaging/installed-inventory tests. It uses
 PHPStan level 6 for domain/provider/configuration classes, PSR-12 for runtime PHP,
 six compatibility guard cases, pinned-core adapter analysis level 1, locked development tools,
 Composer advisory auditing and redacted Gitleaks scanning. Native outbox qualification
-has 33 checks, including independent competing processes, encrypted payloads and fencing.
+has 46 checks, including independent competing processes, encrypted payloads, fencing and audited rejected-child recovery.
 See WORK_ITEMS.md and the root WORK_ITEMS_QA.md for exact tested candidates and limitations.
 
 The NexTool comparison increment adds 46 field-rule/privacy/routing checks in
