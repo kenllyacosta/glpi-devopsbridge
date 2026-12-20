@@ -4,6 +4,66 @@ msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nMIME-Version: 1.0\nContent-T
 msgid "DevOps Bridge"
 msgstr ""
 
+msgid "Add optional example templates"
+msgstr ""
+
+msgid "All categories"
+msgstr ""
+
+msgid "All request types"
+msgstr ""
+
+msgid "Append template Tasks"
+msgstr ""
+
+msgid "Deactivate template"
+msgstr ""
+
+msgid "Example templates created or preserved."
+msgstr ""
+
+msgid "Import current child-type metadata before editing templates."
+msgstr ""
+
+msgid "Manage Task templates"
+msgstr ""
+
+msgid "New template for this connection"
+msgstr ""
+
+msgid "Operation status"
+msgstr ""
+
+msgid "Select a Task template"
+msgstr ""
+
+msgid "Task template deactivated."
+msgstr ""
+
+msgid "Task template saved."
+msgstr ""
+
+msgid "Task templates"
+msgstr ""
+
+msgid "Template changes were not saved. Check current metadata, scope, required fields and version."
+msgstr ""
+
+msgid "Template Tasks added. Review and edit them before approval."
+msgstr ""
+
+msgid "Templates add literal Tasks to an editable draft. They never approve a transfer or replace the parent."
+msgstr ""
+
+msgid "The template is bound to a previous project or child type. Create a new template after review."
+msgstr ""
+
+msgid "Task template"
+msgid_plural "Task templates"
+msgstr[0] ""
+msgstr[1] ""
+
+
 msgid "Connectivity settings"
 msgstr ""
 

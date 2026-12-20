@@ -41,6 +41,8 @@ $before = $DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)
 $coreUsers = countElementsInTable(User::getTable());
 $outboxBefore = $DB->tableExists(GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, false)
     ? iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']])) : [];
+$templatesBefore = $DB->tableExists(GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, false)
+    ? iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, 'ORDER' => ['id ASC']])) : [];
 for ($iteration = 0; $iteration < 2; ++$iteration) {
     if (!plugin_devopsbridge_install()) {
         throw new RuntimeException('Install failed');
@@ -48,6 +50,10 @@ for ($iteration = 0; $iteration < 2; ++$iteration) {
 }
 $after = array_column(iterator_to_array($DB->request(['FROM' => 'glpi_plugin_devopsbridge_connectionrecords'])), 'credential', 'id');
 $outboxAfter = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']]));
+$templatesAfter = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, 'ORDER' => ['id ASC']]));
+if ($templatesBefore !== [] && $templatesBefore !== $templatesAfter) {
+    throw new RuntimeException('Repeat install changed encrypted templates or their versions');
+}
 if ($outboxBefore !== [] && $outboxBefore !== $outboxAfter) {
     throw new RuntimeException('Repeat install changed durable work item state');
 }

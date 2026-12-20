@@ -52,6 +52,7 @@ try {
     exit;
 }
 $message = '';
+$redirect = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $quota = $_SESSION['devopsbridge_template_quota'] ?? ['reset' => 0, 'count' => 0];
     if ($quota['reset'] <= time()) {
@@ -69,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'examples') {
             NativeTemplateCatalog::examples($connectionId);
             Session::addMessageAfterRedirect(__('Example templates created or preserved.', 'devopsbridge'));
-            Html::redirect($target . '?connections_id=' . $connectionId);
+            $redirect = $target . '?connections_id=' . $connectionId;
         } elseif ($action === 'deactivate') {
             $version = filter_var($input['version'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($version === false) {
@@ -77,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             NativeTemplateCatalog::deactivate($id, $version);
             Session::addMessageAfterRedirect(__('Task template deactivated.', 'devopsbridge'));
-            Html::redirect($target . '?id=' . $id);
+            $redirect = $target . '?id=' . $id;
         } elseif (in_array($action, ['add_task', 'save'], true) || isset($input['remove_task'])) {
             $draft = WorkItemForm::rows($input['draft'] ?? null, 50);
             foreach (['name', 'itilcategories_id', 'request_type', 'is_active'] as $key) {
@@ -96,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($action === 'save') {
                 $saved = NativeTemplateCatalog::save($id, $input + ['draft' => $draft]);
                 Session::addMessageAfterRedirect(__('Task template saved.', 'devopsbridge'));
-                Html::redirect($target . '?id=' . $saved);
+                $redirect = $target . '?id=' . $saved;
             }
         } else {
             throw new InvalidArgumentException('Unknown template action.');
@@ -105,6 +106,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(400);
         $message = __('Template changes were not saved. Check current metadata, scope, required fields and version.', 'devopsbridge');
     }
+}
+// GLPI 12 throws its native RedirectException; it must reach the kernel unchanged.
+if ($redirect !== '') {
+    Html::redirect($redirect);
 }
 $connections = [0 => __('Select a connection', 'devopsbridge')];
 foreach (
