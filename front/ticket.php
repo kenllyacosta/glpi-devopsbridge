@@ -2,8 +2,10 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 use GlpiPlugin\Devopsbridge\Persistence\NativeWorkStore;
+use GlpiPlugin\Devopsbridge\Persistence\NativeTemplateCatalog;
 use GlpiPlugin\Devopsbridge\TicketTab;
 use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
+use GlpiPlugin\Devopsbridge\WorkItemForm;
 use GlpiPlugin\Devopsbridge\Work\WorkItemDraft;
 use GlpiPlugin\Devopsbridge\Work\WorkItemProcessor;
 
@@ -59,23 +61,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $scope = $policy->scope();
         $connection = $policy->connection();
         $action = $input['action'] ?? '';
-        if (in_array($action, ['add_task', 'preview'], true) || isset($input['remove_task'])) {
-            $rows = $input['draft'] ?? null;
-            if (!is_array($rows) || count($rows) < 1 || count($rows) > 51 || !array_is_list($rows)) {
-                throw new InvalidArgumentException('Invalid draft structure.');
-            }
-            foreach ($rows as $row) {
-                if (!is_array($row) || count($row) > 256) {
-                    throw new InvalidArgumentException('Invalid draft fields.');
+        if (in_array($action, ['add_task', 'preview', 'apply_template'], true) || isset($input['remove_task'])) {
+            $draft = WorkItemForm::rows($input['draft'] ?? null);
+            if ($action === 'apply_template') {
+                $templateId = filter_var($input['template_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($templateId === false) {
+                    throw new InvalidArgumentException('Select an accessible template.');
                 }
-                foreach ($row as $key => $value) {
-                    if (!is_string($key) || !is_string($value) || strlen($value) > 32768) {
-                        throw new InvalidArgumentException('Invalid draft value.');
-                    }
-                }
-            }
-            $draft = $rows;
-            if ($action === 'add_task' && count($draft) < 51) {
+                $draft = NativeTemplateCatalog::append($templateId, $policy, $draft);
+                $message = __('Template Tasks added. Review and edit them before approval.', 'devopsbridge');
+            } elseif ($action === 'add_task' && count($draft) < 51) {
                 $draft[] = [];
             } elseif (isset($input['remove_task'])) {
                 $remove = filter_var($input['remove_task'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);

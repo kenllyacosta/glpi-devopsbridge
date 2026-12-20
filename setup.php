@@ -15,6 +15,7 @@ function plugin_init_devopsbridge(): void
     Plugin::registerClass(ConnectionRecord::class);
     Plugin::registerClass(ProfileTab::class, ['addtabon' => 'Profile']);
     Plugin::registerClass(GlpiPlugin\Devopsbridge\TicketTab::class, ['addtabon' => 'Ticket']);
+    Plugin::registerClass(GlpiPlugin\Devopsbridge\TaskTemplateRecord::class);
     \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
         'devopsbridge',
         '#^/front/connections.php$#',
@@ -25,9 +26,15 @@ function plugin_init_devopsbridge(): void
         '#^/front/ticket.php$#',
         \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
     );
+    \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
+        'devopsbridge',
+        '#^/front/templates.php$#',
+        \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
+    );
     $PLUGIN_HOOKS[Hooks::SECURED_FIELDS]['devopsbridge'] = [
         'glpi_plugin_devopsbridge_connectionrecords.credential',
         'glpi_plugin_devopsbridge_worknodes.payload',
+        'glpi_plugin_devopsbridge_tasktemplaterecords.payload',
     ];
     if (Session::haveRight('config', UPDATE) && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['devopsbridge'] = 'front/config.php';

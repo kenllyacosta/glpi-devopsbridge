@@ -4,6 +4,66 @@ msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nLanguage: es_ES\nMIME-Versio
 msgid "DevOps Bridge"
 msgstr "DevOps Bridge"
 
+msgid "Add optional example templates"
+msgstr "Agregar plantillas de ejemplo opcionales"
+
+msgid "All categories"
+msgstr "Todas las categorías"
+
+msgid "All request types"
+msgstr "Todos los tipos de solicitud"
+
+msgid "Append template Tasks"
+msgstr "Agregar Tasks de la plantilla"
+
+msgid "Deactivate template"
+msgstr "Desactivar plantilla"
+
+msgid "Example templates created or preserved."
+msgstr "Plantillas de ejemplo creadas o conservadas."
+
+msgid "Import current child-type metadata before editing templates."
+msgstr "Importe los metadatos actuales del tipo hijo antes de editar plantillas."
+
+msgid "Manage Task templates"
+msgstr "Administrar plantillas de Tasks"
+
+msgid "New template for this connection"
+msgstr "Nueva plantilla para esta conexión"
+
+msgid "Operation status"
+msgstr "Estado de la operación"
+
+msgid "Select a Task template"
+msgstr "Seleccione una plantilla de Tasks"
+
+msgid "Task template deactivated."
+msgstr "Plantilla de Tasks desactivada."
+
+msgid "Task template saved."
+msgstr "Plantilla de Tasks guardada."
+
+msgid "Task templates"
+msgstr "Plantillas de Tasks"
+
+msgid "Template changes were not saved. Check current metadata, scope, required fields and version."
+msgstr "No se guardaron los cambios de la plantilla. Revise los metadatos actuales, el alcance, los campos obligatorios y la versión."
+
+msgid "Template Tasks added. Review and edit them before approval."
+msgstr "Tasks de la plantilla agregadas. Revíselas y edítelas antes de aprobar."
+
+msgid "Templates add literal Tasks to an editable draft. They never approve a transfer or replace the parent."
+msgstr "Las plantillas agregan Tasks literales a un borrador editable. No aprueban transferencias ni reemplazan el elemento padre."
+
+msgid "The template is bound to a previous project or child type. Create a new template after review."
+msgstr "La plantilla está vinculada a un proyecto o tipo hijo anterior. Cree una nueva plantilla después de revisarlo."
+
+msgid "Task template"
+msgid_plural "Task templates"
+msgstr[0] "Plantilla de Tasks"
+msgstr[1] "Plantillas de Tasks"
+
+
 msgid "Connectivity settings"
 msgstr "Configuración de conectividad"
 

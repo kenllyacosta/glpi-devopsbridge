@@ -41,13 +41,34 @@ $before = $DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)
 $coreUsers = countElementsInTable(User::getTable());
 $outboxBefore = $DB->tableExists(GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, false)
     ? iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']])) : [];
+$templatesBefore = $DB->tableExists(GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, false)
+    ? iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, 'ORDER' => ['id ASC']])) : [];
 for ($iteration = 0; $iteration < 2; ++$iteration) {
     if (!plugin_devopsbridge_install()) {
         throw new RuntimeException('Install failed');
     }
+    if ($iteration === 0 && $templatesBefore === []) {
+        $key = new GLPIKey();
+        if ($key->get() === null) {
+            throw new RuntimeException('Native key required for lifecycle preservation fixture');
+        }
+        $DB->insert(GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, [
+            'entities_id' => 0, 'connections_id' => 1, 'name' => 'Synthetic lifecycle template',
+            'project_guid' => '11111111-1111-4111-8111-111111111111', 'child_type' => 'Task',
+            'payload' => $key->encrypt('[{"System.Title":"Synthetic lifecycle Task"}]'),
+            'version' => 7, 'users_id' => 1, 'updated_at' => time(),
+        ]);
+        $templatesBefore = iterator_to_array($DB->request([
+            'FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, 'ORDER' => ['id ASC'],
+        ]));
+    }
 }
 $after = array_column(iterator_to_array($DB->request(['FROM' => 'glpi_plugin_devopsbridge_connectionrecords'])), 'credential', 'id');
 $outboxAfter = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']]));
+$templatesAfter = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE, 'ORDER' => ['id ASC']]));
+if ($templatesBefore !== [] && $templatesBefore !== $templatesAfter) {
+    throw new RuntimeException('Repeat install changed encrypted templates or their versions');
+}
 if ($outboxBefore !== [] && $outboxBefore !== $outboxAfter) {
     throw new RuntimeException('Repeat install changed durable work item state');
 }
@@ -57,7 +78,7 @@ foreach ($before as $key => $credential) {
     }
 }
 $values = Config::getConfigurationValues('plugin:devopsbridge');
-if (($values['schema_version'] ?? null) !== '0.1.3') {
+if (($values['schema_version'] ?? null) !== '0.1.4') {
     throw new RuntimeException('Schema marker missing');
 }
 global $DB;
@@ -73,7 +94,8 @@ if (array_key_exists('schema_version', Config::getConfigurationValues('plugin:de
 if ($DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)) {
     throw new RuntimeException('Connection table remains after uninstall');
 }
-foreach ([GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, GlpiPlugin\Devopsbridge\Persistence\WorkSchema::OPERATIONS] as $table) {
+foreach ([GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, GlpiPlugin\Devopsbridge\Persistence\WorkSchema::OPERATIONS,
+    GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE] as $table) {
     if ($DB->tableExists($table, false)) {
         throw new RuntimeException('Plugin outbox table remains after uninstall');
     }

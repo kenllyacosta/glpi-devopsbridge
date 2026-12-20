@@ -59,4 +59,15 @@ foreach (['System.AreaId', 'System.IterationId'] as $reference) {
 }
 $check(count(WorkItemDraft::approve($derived, [$row])) === 1);
 $reject(static fn() => WorkItemDraft::approve($derived, [$row + ['System.AreaId' => '1']]));
+foreach ([['picklistString', ['Approved', 'Other'], 'Approved', 'Approved'],
+    ['picklistInteger', ['1', '2', '3'], '2', 2], ['integer', ['1', '2'], '2', 2],
+    ['picklistDouble', [1, '1.5', 2], '2', 2.0], ['double', ['1.5'], '1.5', 1.5],
+    ['boolean', ['true', 'false'], 'false', false]] as [$type, $values, $raw, $expected]) {
+    $custom = $catalog;
+    $custom['selected_types']['User Story']['fields'][] = ['reference' => 'Custom.Choice', 'type' => $type,
+        'writable' => true, 'required' => false, 'default_value' => null, 'allowed_values' => $values];
+    $result = WorkItemDraft::approve($custom, [$row + ['Custom.Choice' => $raw]]);
+    $check($result[0]['fields']['Custom.Choice'] === $expected);
+    $reject(static fn() => WorkItemDraft::approve($custom, [$row + ['Custom.Choice' => 'Unlisted']]));
+}
 echo "PASS: $checks explicit draft/metadata/privacy checks (offline).\n";

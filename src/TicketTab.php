@@ -6,8 +6,8 @@ namespace GlpiPlugin\Devopsbridge;
 use CommonGLPI;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Devopsbridge\Persistence\WorkSchema;
+use GlpiPlugin\Devopsbridge\Persistence\NativeTemplateCatalog;
 use GlpiPlugin\Devopsbridge\Provider\Azure\Connection;
-use GlpiPlugin\Devopsbridge\Work\WorkItemFields;
 use RuntimeException;
 use Session;
 use Ticket;
@@ -77,39 +77,24 @@ final class TicketTab extends CommonGLPI
             $connections[(int) $row['id']] = $row['name'];
         }
         $forms = [];
+        $templateChoices = [0 => __('Select a Task template', 'devopsbridge')];
         $canCreate = false;
         if ($connectionId > 0) {
             try {
-                $connection = (new TicketWorkPolicy($ticketId, $connectionId))->connection();
+                $policy = new TicketWorkPolicy($ticketId, $connectionId);
+                $connection = $policy->connection();
                 $catalog = $connection->cachedMetadata();
+                if ($catalog === null) {
+                    throw new RuntimeException('Provider metadata expired.');
+                }
+                $templateChoices += NativeTemplateCatalog::choices($policy);
                 $canCreate = true;
                 $draft = $draft === [] ? [[]] : $draft;
                 foreach ($draft as $index => $values) {
                     $type = $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
-                    $controls = [];
-                    foreach ($catalog['selected_types'][$type]['fields'] as $field) {
-                        if (!($field['writable'] ?? false) || in_array($field['reference'], WorkItemFields::SERVER_CONTROLLED, true)) {
-                            continue;
-                        }
-                        if (
-                            !in_array($field['reference'], ['System.Title', 'System.Description', 'System.AssignedTo', 'System.Tags',
-                            'System.AreaPath', 'System.IterationPath', 'Microsoft.VSTS.Common.AcceptanceCriteria',
-                            'Microsoft.VSTS.Common.Priority', 'Microsoft.VSTS.Scheduling.StoryPoints', 'Microsoft.VSTS.Common.Activity',
-                            'Microsoft.VSTS.Scheduling.OriginalEstimate', 'Microsoft.VSTS.Scheduling.RemainingWork',
-                            'Microsoft.VSTS.Scheduling.CompletedWork'], true) && !($field['required'] ?? false)
-                        ) {
-                            continue;
-                        }
-                        $choices = ['' => ''];
-                        foreach ($field['allowed_values'] as $choice) {
-                            $choices[(string) $choice] = (string) $choice;
-                        }
-                        if ($field['type'] === 'boolean') {
-                            $choices = ['' => '', 'true' => __('Yes'), 'false' => __('No')];
-                        }
-                        $controls[] = $field + ['value' => $values[$field['reference']] ?? '', 'choices' => $choices];
-                    }
-                    $forms[] = ['type' => $type, 'controls' => $controls];
+                    $defaults = ['System.AreaPath' => $connection->fields['area_path'],
+                        'System.IterationPath' => $connection->fields['iteration_path']];
+                    $forms[] = ['type' => $type, 'controls' => WorkItemForm::controls($catalog, $type, $values + $defaults)];
                 }
             } catch (RuntimeException) {
                 $message = __('Ticket transfer is disabled, metadata has expired, or permission is missing.', 'devopsbridge')
@@ -163,6 +148,8 @@ final class TicketTab extends CommonGLPI
             'target' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php', 'ticket_id' => $ticketId,
             'connections' => $connections, 'connection_id' => $connectionId, 'forms' => $forms, 'can_create' => $canCreate,
             'preview' => $preview, 'message' => $message, 'operations' => $operations,
+            'task_templates' => $templateChoices, 'can_manage_templates' => Rights::allowed(Rights::CATALOG),
+            'templates_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/templates.php',
         ]);
     }
 }

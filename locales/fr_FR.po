@@ -4,6 +4,66 @@ msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nLanguage: fr_FR\nMIME-Versio
 msgid "DevOps Bridge"
 msgstr "DevOps Bridge"
 
+msgid "Add optional example templates"
+msgstr "Ajouter des modèles facultatifs"
+
+msgid "All categories"
+msgstr "Toutes les catégories"
+
+msgid "All request types"
+msgstr "Tous les types de demande"
+
+msgid "Append template Tasks"
+msgstr "Ajouter les Tasks du modèle"
+
+msgid "Deactivate template"
+msgstr "Désactiver le modèle"
+
+msgid "Example templates created or preserved."
+msgstr "Modèles créés ou conservés."
+
+msgid "Import current child-type metadata before editing templates."
+msgstr "Importez les métadonnées actuelles du type enfant avant de modifier les modèles."
+
+msgid "Manage Task templates"
+msgstr "Gérer les modèles de Tasks"
+
+msgid "New template for this connection"
+msgstr "Nouveau modèle pour cette connexion"
+
+msgid "Operation status"
+msgstr "État de l’opération"
+
+msgid "Select a Task template"
+msgstr "Sélectionnez un modèle de Tasks"
+
+msgid "Task template deactivated."
+msgstr "Modèle de Tasks désactivé."
+
+msgid "Task template saved."
+msgstr "Modèle de Tasks enregistré."
+
+msgid "Task templates"
+msgstr "Modèles de Tasks"
+
+msgid "Template changes were not saved. Check current metadata, scope, required fields and version."
+msgstr "Les modifications du modèle n’ont pas été enregistrées. Vérifiez les métadonnées actuelles, le périmètre, les champs obligatoires et la version."
+
+msgid "Template Tasks added. Review and edit them before approval."
+msgstr "Tasks du modèle ajoutées. Vérifiez-les et modifiez-les avant approbation."
+
+msgid "Templates add literal Tasks to an editable draft. They never approve a transfer or replace the parent."
+msgstr "Les modèles ajoutent des Tasks littérales à un brouillon modifiable. Ils n’approuvent aucun transfert et ne remplacent pas le parent."
+
+msgid "The template is bound to a previous project or child type. Create a new template after review."
+msgstr "Le modèle est lié à un ancien projet ou type enfant. Créez un nouveau modèle après vérification."
+
+msgid "Task template"
+msgid_plural "Task templates"
+msgstr[0] "Modèle de Tasks"
+msgstr[1] "Modèles de Tasks"
+
+
 msgid "Connectivity settings"
 msgstr "Paramètres de connectivité"
 
