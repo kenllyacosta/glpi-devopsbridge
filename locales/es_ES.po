@@ -436,3 +436,60 @@ msgstr "Renovar autorización"
 
 msgid "Authorization could not be renewed. Review permissions, connection and pending work."
 msgstr "No se pudo renovar la autorización. Revise los permisos, la conexión y el trabajo pendiente."
+
+msgid "Enable manual Work Item observation"
+msgstr "Habilitar observación manual de Work Items"
+
+msgid "Manual observation imports titles, states and work estimates from linked Work Items."
+msgstr "La observación manual importa títulos, estados y estimaciones de trabajo de los Work Items vinculados."
+
+msgid "Azure Work Item status"
+msgstr "Estado de Work Items en Azure"
+
+msgid "Read current titles, states and work estimates from linked Work Items."
+msgstr "Consultar títulos, estados y estimaciones actuales de los Work Items vinculados."
+
+msgid "Refresh Work Item status"
+msgstr "Actualizar estado de Work Items"
+
+msgid "Last observed (UTC)"
+msgstr "Última observación (UTC)"
+
+msgid "Completed Tasks"
+msgstr "Tasks completadas"
+
+msgid "Work progress"
+msgstr "Avance del trabajo"
+
+msgid "Observed child Tasks"
+msgstr "Tasks hijas observadas"
+
+msgid "Remaining work"
+msgstr "Trabajo restante"
+
+msgid "Completed work"
+msgstr "Trabajo completado"
+
+msgid "No saved observation is available for this association."
+msgstr "No hay observaciones guardadas para esta asociación."
+
+msgid "Observation history"
+msgstr "Historial de observaciones"
+
+msgid "Revision"
+msgstr "Revisión"
+
+msgid "Observed"
+msgstr "Observado"
+
+msgid "Unchanged"
+msgstr "Sin cambios"
+
+msgid "The saved observation requires review."
+msgstr "La observación guardada requiere revisión."
+
+msgid "Observation could not finish. Review permissions, connection, process and hierarchy."
+msgstr "No se pudo completar la observación. Revise los permisos, la conexión, el proceso y la jerarquía."
+
+msgid "Refreshing requires synchronization rights and an enabled, reviewed connection."
+msgstr "La actualización requiere permisos de sincronización y una conexión habilitada y revisada."

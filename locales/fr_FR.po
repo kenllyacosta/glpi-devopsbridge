@@ -436,3 +436,60 @@ msgstr "Renouveler l’autorisation"
 
 msgid "Authorization could not be renewed. Review permissions, connection and pending work."
 msgstr "L’autorisation n’a pas pu être renouvelée. Vérifiez les droits, la connexion et le travail en attente."
+
+msgid "Enable manual Work Item observation"
+msgstr "Activer l’observation manuelle des Work Items"
+
+msgid "Manual observation imports titles, states and work estimates from linked Work Items."
+msgstr "L’observation manuelle importe les titres, les états et les estimations de travail des Work Items liés."
+
+msgid "Azure Work Item status"
+msgstr "État des Work Items Azure"
+
+msgid "Read current titles, states and work estimates from linked Work Items."
+msgstr "Consulter les titres, les états et les estimations actuels des Work Items liés."
+
+msgid "Refresh Work Item status"
+msgstr "Actualiser l’état des Work Items"
+
+msgid "Last observed (UTC)"
+msgstr "Dernière observation (UTC)"
+
+msgid "Completed Tasks"
+msgstr "Tasks terminées"
+
+msgid "Work progress"
+msgstr "Progression du travail"
+
+msgid "Observed child Tasks"
+msgstr "Tasks enfants observées"
+
+msgid "Remaining work"
+msgstr "Travail restant"
+
+msgid "Completed work"
+msgstr "Travail terminé"
+
+msgid "No saved observation is available for this association."
+msgstr "Aucune observation enregistrée n’est disponible pour cette association."
+
+msgid "Observation history"
+msgstr "Historique des observations"
+
+msgid "Revision"
+msgstr "Révision"
+
+msgid "Observed"
+msgstr "Observé"
+
+msgid "Unchanged"
+msgstr "Inchangé"
+
+msgid "The saved observation requires review."
+msgstr "L’observation enregistrée doit être révisée."
+
+msgid "Observation could not finish. Review permissions, connection, process and hierarchy."
+msgstr "L’observation n’a pas pu être terminée. Vérifiez les droits, la connexion, le processus et la hiérarchie."
+
+msgid "Refreshing requires synchronization rights and an enabled, reviewed connection."
+msgstr "L’actualisation nécessite les droits de synchronisation et une connexion activée et vérifiée."

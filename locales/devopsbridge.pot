@@ -436,3 +436,60 @@ msgstr ""
 
 msgid "Authorization could not be renewed. Review permissions, connection and pending work."
 msgstr ""
+
+msgid "Enable manual Work Item observation"
+msgstr ""
+
+msgid "Manual observation imports titles, states and work estimates from linked Work Items."
+msgstr ""
+
+msgid "Azure Work Item status"
+msgstr ""
+
+msgid "Read current titles, states and work estimates from linked Work Items."
+msgstr ""
+
+msgid "Refresh Work Item status"
+msgstr ""
+
+msgid "Last observed (UTC)"
+msgstr ""
+
+msgid "Completed Tasks"
+msgstr ""
+
+msgid "Work progress"
+msgstr ""
+
+msgid "Observed child Tasks"
+msgstr ""
+
+msgid "Remaining work"
+msgstr ""
+
+msgid "Completed work"
+msgstr ""
+
+msgid "No saved observation is available for this association."
+msgstr ""
+
+msgid "Observation history"
+msgstr ""
+
+msgid "Revision"
+msgstr ""
+
+msgid "Observed"
+msgstr ""
+
+msgid "Unchanged"
+msgstr ""
+
+msgid "The saved observation requires review."
+msgstr ""
+
+msgid "Observation could not finish. Review permissions, connection, process and hierarchy."
+msgstr ""
+
+msgid "Refreshing requires synchronization rights and an enabled, reviewed connection."
+msgstr ""

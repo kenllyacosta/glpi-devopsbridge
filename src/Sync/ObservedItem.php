@@ -54,6 +54,36 @@ final readonly class ObservedItem
             + ['remaining_work' => $this->remainingWork, 'completed_work' => $this->completedWork];
     }
 
+    /** Decode only the plugin's minimized encrypted-cache schema, never arbitrary provider fields. */
+    public static function fromData(mixed $data): self
+    {
+        $keys = ['id', 'type', 'parent_id', 'revision', 'title', 'state', 'remaining_work', 'completed_work'];
+        if (
+            !is_array($data) || count($data) !== count($keys) || array_diff(array_keys($data), $keys) !== []
+            || !is_int($data['id']) || !is_int($data['revision']) || !is_string($data['type'])
+            || !is_string($data['title']) || !is_string($data['state'])
+            || ($data['parent_id'] !== null && !is_int($data['parent_id']))
+        ) {
+            throw new InvalidArgumentException('Invalid minimized observation record.');
+        }
+        $values = [];
+        foreach (['remaining_work', 'completed_work'] as $field) {
+            $value = $data[$field];
+            if ($value !== null && !is_int($value) && !is_float($value)) {
+                throw new InvalidArgumentException('Invalid saved observation estimate.');
+            }
+            $values[$field] = $value === null ? null : (float) $value;
+        }
+        return new self(
+            $data['id'],
+            $data['type'],
+            new WorkItemSnapshot($data['revision'], $data['title'], $data['state']),
+            $data['parent_id'],
+            $values['remaining_work'],
+            $values['completed_work']
+        );
+    }
+
     private static function estimate(RemoteWorkItem $item, string $field): ?float
     {
         $value = $item->fields[$field] ?? null;

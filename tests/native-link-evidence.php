@@ -19,7 +19,7 @@ $check = static function (bool $condition, string $label) use (&$checks): void {
     }
     ++$checks;
 };
-$check(in_array(Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '', ['0.1.5', '0.1.6', '0.1.7'], true), 'Expected schema');
+$check(in_array(Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '', ['0.1.5', '0.1.6', '0.1.7', '0.1.8'], true), 'Expected schema');
 $fixtureFile = '/var/tmp/devopsbridge-qa-link-fixture.json';
 $fixture = json_decode(file_get_contents($fixtureFile), true, 8, JSON_THROW_ON_ERROR);
 $check(($fixture['ticket'] ?? null) === 9 && ($fixture['user'] ?? null) === 10, 'Expected dedicated synthetic role');

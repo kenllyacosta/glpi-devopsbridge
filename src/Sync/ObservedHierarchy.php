@@ -19,7 +19,7 @@ final readonly class ObservedHierarchy
     public function __construct(public ObservedItem $parent, array $children, array $expectedChildren)
     {
         if (
-            count($children) > 200
+            $parent->parentId !== null || count($children) > 200
             || count($expectedChildren) > 200 || count(array_unique($expectedChildren, SORT_REGULAR)) !== count($expectedChildren)
         ) {
             throw new InvalidArgumentException('Invalid or incomplete observed hierarchy.');
@@ -100,6 +100,20 @@ final readonly class ObservedHierarchy
     {
         return ['parent' => $this->parent->data(),
             'children' => array_map(static fn(ObservedItem $item): array => $item->data(), $this->children)];
+    }
+
+    /** Reconstruct previously verified encrypted cache data; the native adapter must bind its root/entity again. */
+    public static function fromData(mixed $data): self
+    {
+        if (
+            !is_array($data) || count($data) !== 2 || !array_key_exists('parent', $data)
+            || !is_array($data['children'] ?? null) || !array_is_list($data['children']) || count($data['children']) > 200
+        ) {
+            throw new InvalidArgumentException('Invalid saved hierarchy observation.');
+        }
+        $parent = ObservedItem::fromData($data['parent']);
+        $children = array_map(ObservedItem::fromData(...), $data['children']);
+        return new self($parent, $children, array_map(static fn(ObservedItem $item): int => $item->id, $children));
     }
 
     private function ordered(ObservedItem $old, ObservedItem $new): void

@@ -31,6 +31,8 @@
         {{ fields.textField('parent_type', connection.parent_type, __('Parent work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
         {{ fields.textField('child_type', connection.child_type, __('Child work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
         {{ fields.dropdownArrayField('allow_ticket_transfer', connection.allow_ticket_transfer, {0: __('No'), 1: __('Yes')}, __('Allow approved ticket data transfers', 'devopsbridge'), options) }}
+        {{ fields.dropdownArrayField('sync_enabled', connection.sync_enabled, {0: __('No'), 1: __('Yes')}, __('Enable manual Work Item observation', 'devopsbridge'), options) }}
+        <p class="text-muted">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
         {{ fields.dropdownArrayField('auth_type', connection.auth_type, {'entra': 'Microsoft Entra ID', 'pat': 'PAT'}, __('Authentication'), options) }}
         {{ fields.textField('tenant_id', connection.tenant_id, __('Tenant ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
         {{ fields.textField('client_id', connection.client_id, __('Client ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}

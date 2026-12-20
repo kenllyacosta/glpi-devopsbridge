@@ -41,6 +41,11 @@ foreach ([['credential' => 'synthetic-unsaved'], ['credential' => ['invalid']], 
 $validated = ConnectionSettings::validate($base + ['credential' => 'not-returned', 'is_recursive' => 1]);
 verifyConnection($validated['entities_id'] === 0 && $validated['is_active'] === 0);
 verifyConnection(!isset($validated['credential']) && !isset($validated['is_recursive']));
+verifyConnection($validated['sync_enabled'] === 0);
+verifyConnection(ConnectionSettings::validate($base + ['sync_enabled' => '1'])['sync_enabled'] === 1);
+foreach ([2, -1, true, 'true', ['1']] as $invalidObservationFlag) {
+    invalidConnection(fn () => ConnectionSettings::validate($base + ['sync_enabled' => $invalidObservationFlag]));
+}
 foreach ([['entities_id' => -1], ['entities_id' => true], ['entities_id' => 'all'], ['entities_id' => null],
     ['auth_type' => 'basic'], ['name' => ' '], ['name' => ['invalid']], ['is_active' => true],
     ['project' => '../other'], ['organization' => 'http://localhost'], ['team' => "x\n"], ['name' => str_repeat('a', 256)]] as $invalid) {

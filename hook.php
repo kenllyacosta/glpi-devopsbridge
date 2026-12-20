@@ -34,6 +34,7 @@ function plugin_devopsbridge_install(): bool
     $migration->addField($table, 'parent_type', 'string', ['value' => 'User Story']);
     $migration->addField($table, 'child_type', 'string', ['value' => 'Task']);
     $migration->addField($table, 'allow_ticket_transfer', 'bool');
+    $migration->addField($table, 'sync_enabled', 'bool');
     foreach (array_keys(GlpiPlugin\Devopsbridge\Rights::labels()) as $right) {
         $migration->addRight($right, READ, ['config' => UPDATE]);
     }
@@ -43,6 +44,7 @@ function plugin_devopsbridge_install(): bool
     GlpiPlugin\Devopsbridge\Persistence\WorkAuthorizationSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkSchema::install();
+    GlpiPlugin\Devopsbridge\Persistence\ObservationSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
     GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::backfillRoots();
     global $GLPI_CACHE;
@@ -51,7 +53,7 @@ function plugin_devopsbridge_install(): bool
     if (!(new Glpi\Cache\CacheManager())->resetCompiledTemplates()) {
         return false;
     }
-    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.7']);
+    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.8']);
     return true;
 }
 
@@ -60,6 +62,8 @@ function plugin_devopsbridge_uninstall(): bool
     global $DB;
     $migration = new Migration(PLUGIN_DEVOPSBRIDGE_VERSION);
     $workTables = [
+        GlpiPlugin\Devopsbridge\Persistence\ObservationSchema::HISTORY,
+        GlpiPlugin\Devopsbridge\Persistence\ObservationSchema::SNAPSHOTS,
         GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,
         GlpiPlugin\Devopsbridge\Persistence\LinkSchema::ROOTS,
         GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE,

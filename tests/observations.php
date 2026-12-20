@@ -6,6 +6,7 @@ require dirname(__DIR__) . '/tools/bootstrap.php';
 use GlpiPlugin\Devopsbridge\Links\WorkItemSnapshot;
 use GlpiPlugin\Devopsbridge\Sync\ObservedHierarchy;
 use GlpiPlugin\Devopsbridge\Sync\ObservedItem;
+use GlpiPlugin\Devopsbridge\Sync\ProcessStates;
 use GlpiPlugin\Devopsbridge\Work\RemoteWorkItem;
 
 $checks = 0;
@@ -90,4 +91,39 @@ $denied(static fn() => ObservedItem::fromRemote($remote, 4));
 $denied(static fn() => ObservedItem::fromRemote(new RemoteWorkItem(2, 6, 'Task', [
     'System.Title' => 'Synthetic', 'Microsoft.VSTS.Scheduling.RemainingWork' => '2'], [1], [], 'En cours'), 1));
 $check(!str_contains(print_r($observed, true), 'Synthetic title'));
+$roundTrip = json_decode(json_encode($before->data(), JSON_THROW_ON_ERROR), true, 32, JSON_THROW_ON_ERROR);
+$check(ObservedHierarchy::fromData($roundTrip)->data() === $before->data());
+$check(!ObservedHierarchy::fromData($roundTrip)->succeeds($before));
+foreach (['id', 'revision', 'parent_id', 'remaining_work', 'completed_work', 'type', 'title', 'state'] as $field) {
+    $invalid = $observed->data();
+    $invalid[$field] = is_string($invalid[$field]) ? [] : 'untrusted';
+    $denied(static fn() => ObservedItem::fromData($invalid));
+}
+$invalid = $observed->data();
+$invalid['System.Description'] = 'PRIVATE-UNEXPECTED';
+$denied(static fn() => ObservedItem::fromData($invalid));
+foreach ([null, [], ['parent' => $parent->data(), 'children' => 'invalid'],
+    ['parent' => $parent->data(), 'children' => [], 'extra' => 'PRIVATE'],
+    ['parent' => $parent->data(), 'children' => [null]]] as $invalid) {
+    $denied(static fn() => ObservedHierarchy::fromData($invalid));
+}
+$denied(static fn() => new ObservedHierarchy($item(2, 1, 'En cours', 1), [], []));
+$catalog = ['selected_types' => ['User Story' => ['states' => [['name' => 'En cours', 'category' => 'InProgress']]],
+    'Task' => ['states' => [['name' => 'En cours', 'category' => 'InProgress'], ['name' => 'Livré', 'category' => 'Completed']]]]];
+$process = ProcessStates::fromCatalog($catalog, 'User Story', 'Task');
+$process->validate($before);
+$check($before->progress($process->completedStates())['percent'] === 50.0);
+$check(ProcessStates::fromData($process->data())->data() === $process->data());
+$denied(static fn() => $process->validate(new ObservedHierarchy($item(1, 11, 'Unknown'), [$first], [2])));
+$denied(static fn() => ProcessStates::fromCatalog($catalog, 'Missing', 'Task'));
+foreach ([null, [], ['Task' => ['states' => ['New'], 'completed' => ['Done']]],
+    ['Task' => ['states' => ['New', 'New'], 'completed' => []]],
+    ['Task' => ['states' => [], 'completed' => []]],
+    ['Task' => ['states' => ['New'], 'completed' => [], 'extra' => true]],
+    ['Task' => ['states' => [false], 'completed' => []]]] as $invalid) {
+    $denied(static fn() => ProcessStates::fromData($invalid));
+}
+$ambiguous = $catalog;
+$ambiguous['selected_types']['Task']['states'][] = ['name' => 'Livré', 'category' => 'InProgress'];
+$denied(static fn() => ProcessStates::fromCatalog($ambiguous, 'User Story', 'Task'));
 echo "PASS: $checks minimized/revision-ordered observation checks (offline; no sync adapter or provider calls).\n";

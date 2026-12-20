@@ -12,7 +12,7 @@ This iteration provides native lifecycle hooks, an administrative configuration 
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-656 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+692 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
 The ticket tab now provides a manually authored, editable preview, explicit transfer
@@ -39,8 +39,9 @@ ownership; see [batch behavior](docs/WORK_ITEM_BATCHES.md).
 Explicit authorization renewal preserves original approvals after credential/metadata
 changes; its exact-artifact native, browser and sandbox hierarchy checks passed. See
 [authorization renewal](docs/WORK_AUTHORIZATION.md).
-Synchronization observation foundations have offline reader/privacy/revision tests;
-native synchronization policy, persistence and UI are not enabled yet.
+A schema 0.1.8 candidate adds opt-in manual observation with separate SYNC rights,
+encrypted versioned snapshots and actual Azure child progress. Its native storage and
+HTTP role/entity qualification are pending; this candidate is not deployed or accepted.
 Synchronization and later roadmap modules remain pending; see
 [association controls](docs/WORK_ITEM_LINKS.md).
 

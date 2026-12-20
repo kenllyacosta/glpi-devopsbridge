@@ -36,10 +36,11 @@ function plugin_init_devopsbridge(): void
         'glpi_plugin_devopsbridge_worknodes.payload',
         'glpi_plugin_devopsbridge_tasktemplaterecords.payload',
         'glpi_plugin_devopsbridge_remoteroots.payload',
+        'glpi_plugin_devopsbridge_observations.payload',
     ];
     \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
         'devopsbridge',
-        '#^/front/(links|authorization).php$#',
+        '#^/front/(links|authorization|observe)\.php$#',
         \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
     );
     if (Session::haveRight('config', UPDATE) && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {
