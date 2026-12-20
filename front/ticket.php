@@ -112,16 +112,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $store->enqueue($approved);
             unset($_SESSION['devopsbridge_drafts'][$token]);
             $message = __('Approved operation saved. Process each item below.', 'devopsbridge');
-        } elseif (in_array($action, ['advance', 'reconcile'], true)) {
+        } elseif (in_array($action, ['advance', 'reconcile', 'retry_rejected'], true)) {
             $operation = filter_var($input['operations_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($operation === false) {
                 throw new InvalidArgumentException('Invalid operation.');
             }
             $store = new NativeWorkStore($scope, $policy->authorize(...));
-            $processor = new WorkItemProcessor($store, $connection->gatewayForTicket($policy), $policy->authorize(...));
-            $result = $action === 'advance' ? $processor->advance($operation) : $processor->reconcile($operation);
-            $message = __('Operation result', 'devopsbridge') . ': ' . TicketTab::statusLabel($result->status)
-                . ($result->code === '' ? '' : ' (' . $result->code . ')');
+            if ($action === 'retry_rejected') {
+                $node = filter_var($input['nodes_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($node === false || ($input['confirmed_retry'] ?? '') !== '1') {
+                    throw new InvalidArgumentException('Explicit retry confirmation is required.');
+                }
+                $store->retryRejected($operation, $node);
+                $message = __('Rejected item ready. Process the same approved fields below.', 'devopsbridge');
+            } else {
+                $processor = new WorkItemProcessor($store, $connection->gatewayForTicket($policy), $policy->authorize(...));
+                $result = $action === 'advance' ? $processor->advance($operation) : $processor->reconcile($operation);
+                $message = __('Operation result', 'devopsbridge') . ': ' . TicketTab::statusLabel($result->status)
+                    . ($result->code === '' ? '' : ' (' . $result->code . ')');
+            }
         } else {
             throw new InvalidArgumentException('Unknown action.');
         }

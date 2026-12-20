@@ -4,6 +4,16 @@ msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nLanguage: fr_FR\nMIME-Versio
 msgid "DevOps Bridge"
 msgstr "DevOps Bridge"
 
+msgid "Rejected item ready. Process the same approved fields below."
+msgstr "Élément rejeté prêt. Traitez ci-dessous les mêmes champs approuvés."
+
+msgid "Retry the same approved fields for this rejected item."
+msgstr "Réessayer les mêmes champs approuvés pour cet élément rejeté."
+
+msgid "Retry rejected item"
+msgstr "Réessayer l’élément rejeté"
+
+
 msgid "Add optional example templates"
 msgstr "Ajouter des modèles facultatifs"
 

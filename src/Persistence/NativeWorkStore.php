@@ -12,9 +12,12 @@ use GlpiPlugin\Devopsbridge\Work\CreatedWorkItem;
 use GlpiPlugin\Devopsbridge\Work\LeaseLostException;
 use GlpiPlugin\Devopsbridge\Work\NodeState;
 use GlpiPlugin\Devopsbridge\Work\RemoteWorkItem;
+use GlpiPlugin\Devopsbridge\Work\RejectedRetry;
 use GlpiPlugin\Devopsbridge\Work\WorkNode;
 use InvalidArgumentException;
+use Log;
 use RuntimeException;
+use Ticket;
 use Throwable;
 
 /** No generic CRUD/search exposure. Every operation is bound to an authorized scope. */
@@ -185,6 +188,58 @@ final class NativeWorkStore implements WorkStoreInterface
             'lease_owner' => '', 'lease_until' => 0, 'retry_at' => time() + $retryAfter],
             ['state' => ['validating', 'sending', 'verifying', 'reconciling']]
         );
+    }
+
+    /** Re-arm one definitely rejected node; no provider call or approved-payload change. */
+    public function retryRejected(int $operationId, int $nodeId): void
+    {
+        $this->operation($operationId);
+        global $DB;
+        $row = $DB->request(['FROM' => WorkSchema::NODES,
+            'WHERE' => ['id' => $nodeId, 'operations_id' => $operationId]])->current();
+        $now = time();
+        if (
+            !$row || !RejectedRetry::eligible(
+                $row['state'],
+                (int) $row['remote_id'],
+                (int) $row['attempts'],
+                (int) $row['retry_at'],
+                $row['last_code'],
+                $now
+            ) || $row['lease_owner'] !== '' || (int) $row['lease_until'] !== 0
+        ) {
+            throw new RuntimeException('Only an eligible definitely rejected node can be retried.');
+        }
+        $DB->beginTransaction();
+        try {
+            ($this->authorize)();
+            $DB->update(
+                WorkSchema::NODES,
+                ['state' => 'ready', 'fence' => (int) $row['fence'] + 1, 'updated_at' => $now],
+                ['id' => $nodeId, 'operations_id' => $operationId, 'state' => 'blocked', 'remote_id' => 0,
+                    'fence' => $row['fence'], 'attempts' => $row['attempts'], 'retry_at' => $row['retry_at'],
+                'lease_owner' => '',
+                'lease_until' => 0]
+            );
+            if ($DB->getAffectedRows() !== 1) {
+                throw new RuntimeException('The operation changed; reload before retrying.');
+            }
+            if (
+                Log::$use_queue || !Log::history(
+                    $this->scope->ticketId,
+                    Ticket::class,
+                    [0, '', 'DevOps Bridge: rejected node ' . $nodeId . ' re-armed in operation ' . $operationId],
+                    '',
+                    Log::HISTORY_LOG_SIMPLE_MESSAGE
+                )
+            ) {
+                throw new RuntimeException('Retry audit could not be recorded.');
+            }
+            $DB->commit();
+        } catch (Throwable $error) {
+            $DB->rollBack();
+            throw $error;
+        }
     }
 
     private function change(WorkNode $node, array $values, array $where): void

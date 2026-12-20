@@ -62,6 +62,15 @@
     <div class="table-responsive"><table class="table"><thead><tr><th>{{ __('Type') }}</th><th>{{ __('ID') }}</th><th>{{ __('Operation status', 'devopsbridge') }}</th><th>{{ __('Pending error', 'devopsbridge') }}</th></tr></thead>
       <tbody>{% for node in operation.nodes %}<tr><td>{{ node.type }}</td><td>{% if node.url %}<a href="{{ node.url }}" target="_blank" rel="noopener noreferrer">{{ node.remote_id }}</a>{% elseif node.remote_id %}{{ node.remote_id }}{% else %}—{% endif %}</td><td>{{ node.state_label }}</td><td>{{ node.last_code }}</td></tr>{% endfor %}</tbody>
     </table></div>
+    {% if operation.can_process %}{% for node in operation.nodes %}{% if node.retryable %}
+      <form method="post" action="{{ target }}" class="card-body border-top">
+        <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ operation.connection }}">
+        <input type="hidden" name="operations_id" value="{{ operation.id }}"><input type="hidden" name="nodes_id" value="{{ node.id }}">
+        <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="confirmed_retry" value="1" required>
+          <span class="form-check-label">{{ __('Retry the same approved fields for this rejected item.', 'devopsbridge') }} ({{ node.type }}, #{{ node.sequence }})</span></label>
+        <button type="submit" name="action" value="retry_rejected" class="btn btn-outline-warning">{{ __('Retry rejected item', 'devopsbridge') }}</button>
+      </form>
+    {% endif %}{% endfor %}{% endif %}
     {% if operation.can_process %}<form method="post" action="{{ target }}" class="card-footer d-flex flex-wrap gap-2">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ operation.connection }}"><input type="hidden" name="operations_id" value="{{ operation.id }}">
       {% if operation.pending %}<button type="submit" name="action" value="advance" class="btn btn-primary">{{ __('Process next item', 'devopsbridge') }}</button>{% endif %}

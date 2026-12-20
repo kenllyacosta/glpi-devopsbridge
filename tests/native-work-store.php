@@ -164,4 +164,52 @@ $approvedStore->sending($newNode);
 $check($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $newNode->id]])->current()['state'] === 'sending',
     'Only the new lease owner can mark sending');
 
+// Explicit retry preserves the approved child, its correlation, and the verified parent.
+$recoveryStore = new NativeWorkStore(new WorkScope(0, 1, 900006, 1, $scope->projectGuid, $scope->connectionFingerprint), $authorize);
+$recoveryOperation = $recoveryStore->enqueue($approved);
+$historyBeforeRetry = count($DB->request(['FROM' => 'glpi_logs', 'WHERE' => ['itemtype' => Ticket::class, 'items_id' => 900006]]));
+$recoveryParent = $recoveryStore->claim($recoveryOperation, str_repeat('d', 32), time());
+$recoveryStore->sending($recoveryParent);
+$recoveryStore->created($recoveryParent, new CreatedWorkItem(200, 1));
+$recoveryStore->complete($recoveryParent, new RemoteWorkItem(200, 1, 'User Story', [], [], [$recoveryParent->correlation]));
+$rejectedChild = $recoveryStore->claim($recoveryOperation, str_repeat('e', 32), time());
+$recoveryStore->failed($rejectedChild, 'validating_failed', false);
+$rejectedRow = $DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $rejectedChild->id]])->current();
+$allowed = false;
+$denied(static fn() => $recoveryStore->retryRejected($recoveryOperation, $rejectedChild->id));
+$allowed = true;
+$denied(static fn() => $foreign->retryRejected($recoveryOperation, $rejectedChild->id));
+$denied(static fn() => $recoveryStore->retryRejected($recoveryOperation, $recoveryParent->id));
+$denied(static fn() => $recoveryStore->retryRejected($recoveryOperation, 0));
+$denied(static fn() => $store->retryRejected($operation, $child->id));
+$originalQueue = Log::$use_queue;
+try {
+    Log::$use_queue = true;
+    $denied(static fn() => $recoveryStore->retryRejected($recoveryOperation, $rejectedChild->id));
+} finally {
+    Log::$use_queue = $originalQueue;
+}
+$check($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $rejectedChild->id]])->current() === $rejectedRow,
+    'Retry audit failure rolls back state/fence and preserves encrypted intent');
+$recoveryStore->retryRejected($recoveryOperation, $rejectedChild->id);
+$ready = $DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $rejectedChild->id]])->current();
+$check($ready['state'] === 'ready' && $ready['payload'] === $rejectedRow['payload']
+    && $ready['correlation'] === $rejectedRow['correlation'] && $ready['attempts'] === $rejectedRow['attempts']
+    && (int) $ready['fence'] > (int) $rejectedRow['fence'], 'Explicit retry preserves intent and advances fencing');
+$denied(static fn() => $recoveryStore->retryRejected($recoveryOperation, $rejectedChild->id));
+$retriedChild = $recoveryStore->claim($recoveryOperation, str_repeat('f', 32), time());
+$check($retriedChild->parentId === 200 && $retriedChild->correlation === $rejectedChild->correlation
+    && $retriedChild->fields === $rejectedChild->fields, 'Retried child uses the same parent and approved fields');
+$recoveryStore->sending($retriedChild);
+$recoveryStore->created($retriedChild, new CreatedWorkItem(201, 1));
+$recoveryStore->complete($retriedChild, new RemoteWorkItem(201, 1, 'Task', [], [200], [$retriedChild->correlation]));
+$check(count($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $recoveryOperation]])) === 2,
+    'Retry creates no extra local parent or child node');
+$parentAfterRetry = $DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $recoveryParent->id]])->current();
+$check($parentAfterRetry['state'] === 'completed' && (int) $parentAfterRetry['remote_id'] === 200, 'Successful parent unchanged');
+$history = iterator_to_array($DB->request(['FROM' => 'glpi_logs',
+    'WHERE' => ['itemtype' => Ticket::class, 'items_id' => 900006]]));
+$check(count($history) === $historyBeforeRetry + 1 && !str_contains(json_encode($history), 'SYNTHETIC PRIVATE PAYLOAD'),
+    'One minimal native retry audit');
+
 echo "PASS: $checks native encrypted outbox checks (no Azure requests).\n";
