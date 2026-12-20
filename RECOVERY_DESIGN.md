@@ -20,7 +20,9 @@ validate the same paths and database before invoking native maintenance commands
    regular files and that the main key fingerprint remains unchanged throughout.
 2. Save a private logical clone database dump, matching clone key, plugin archive and
    runtime manifest. Never upload database/key/proof files as CI or GitHub artifacts.
-3. Seed only the reserved synthetic Task-template row if missing. Require populated
+3. Seed only the reserved synthetic Task-template row if missing. Save a second matching
+   clone database/key pair after seeding for the exact proof restoration, retaining the
+   original pre-test pair for final cleanup. Require populated
    ciphertexts across connections, nodes, templates, canonical roots and observations,
    and verify all five native secured-field registrations.
 4. Save normalized plaintext digests, per-row ciphertext digests, row counts and an
@@ -34,8 +36,11 @@ validate the same paths and database before invoking native maintenance commands
    all nonciphertext plugin fields stayed identical. Native encrypted-cache readers
    must still read the retained hierarchy. Credential-envelope changes must not silently
    renew existing approvals or turn on transfer/observation policies.
-7. Restore the matching pre-rotation clone database/key/archive into the same isolated
-   boundary and verify exact canonical restoration. Keep the clone without outbound
+7. Restore the matching seeded pre-rotation clone database/key/archive into the same
+   isolated boundary and run the proof's `restored` phase, which requires the original
+   key, every ciphertext and normalized field, cache and prior catalog binding exactly.
+   Restore the original pre-test pair for cleanup and compare canonical logical dumps.
+   Keep the clone without outbound
    execution. Restoration never proves a post-backup remote operation did not commit.
 8. Repeat in supported Docker database/location cells with an equivalent explicit
    isolated database/key guard before considering the complete recovery story accepted.

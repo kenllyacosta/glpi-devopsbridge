@@ -18,7 +18,7 @@ if (!$plugin->getFromDBByCrit(['directory' => 'devopsbridge']) || (int) $plugin-
     throw new RuntimeException('Active candidate required for native secured-field hooks');
 }
 $mode = $argv[1] ?? '';
-if (!in_array($mode, ['before', 'after'], true)) throw new RuntimeException('Explicit proof phase required');
+if (!in_array($mode, ['before', 'after', 'restored'], true)) throw new RuntimeException('Explicit proof phase required');
 $key = new GLPIKey();
 if ($key->get() === null) throw new RuntimeException('Readable native clone key required');
 $fields = [
@@ -64,8 +64,31 @@ foreach (['glpi_plugin_devopsbridge_workoperations', 'glpi_plugin_devopsbridge_t
     'glpi_plugin_devopsbridge_observationhistories'] as $table) {
     $normalized[$table] = iterator_to_array($DB->request(['FROM' => $table, 'ORDER' => ['id ASC']]));
 }
+// Storage fixture only: this does not substitute for tracked-session HTTP authorization tests.
+$_SESSION['glpiID'] = 1;
+$_SESSION['glpiactiveentities'] = [0];
+$_SESSION['glpiactiveprofile']['interface'] = 'central';
+$_SESSION['glpiactiveprofile'][GlpiPlugin\Devopsbridge\Rights::VIEW] = READ;
+$connection = new GlpiPlugin\Devopsbridge\ConnectionRecord();
+if (!$connection->getFromDB(900099) || $connection->fields['name'] !== 'Synthetic observation boundary fixture') {
+    throw new RuntimeException('Expected synthetic observation credential');
+}
+$catalogValid = $connection->cachedMetadata() !== null;
+if ($catalogValid !== ($mode !== 'after')) throw new RuntimeException('Rotation must invalidate prior credential-bound catalog approval');
+$guard = $DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,
+    'WHERE' => ['connections_id' => 900099, 'tickets_id' => 901000, 'entities_id' => 0, 'state' => 'linked']])->current();
+if (!$guard) throw new RuntimeException('Expected synthetic retained observation');
+$scope = new GlpiPlugin\Devopsbridge\Persistence\WorkScope(0, 900099, 901000, 1,
+    '33333333-3333-4333-8333-333333333333', str_repeat('0', 64));
+$store = new GlpiPlugin\Devopsbridge\Persistence\NativeObservationStore($scope, static function () use ($DB): void {
+    if ($DB->dbdefault !== 'devopsbridge_catalog_lifecycle') throw new RuntimeException('Clone storage boundary');
+});
+$cache = $store->current((int) $guard['roots_id']);
+if (!$cache || $cache['observation']->parent->id !== 600100) throw new RuntimeException('Native retained cache must remain readable');
 $proof = ['key_fingerprint' => hash('sha256', $key->get()),
     'normalized_digest' => hash('sha256', json_encode($normalized, JSON_THROW_ON_ERROR)),
+    'cache_digest' => hash('sha256', json_encode([$cache['observation']->data(), $cache['process']->data(),
+        $cache['version'], $cache['checked_at']], JSON_THROW_ON_ERROR)),
     'ciphertexts' => $ciphertexts, 'counts' => $counts];
 $proofFile = '/var/tmp/devopsbridge-native-key-rotation-proof.json';
 if ($mode === 'before') {
@@ -76,10 +99,16 @@ if ($mode === 'before') {
     exit(0);
 }
 $previous = json_decode(file_get_contents($proofFile), true, 32, JSON_THROW_ON_ERROR);
+if ($mode === 'restored') {
+    if ($proof !== $previous) throw new RuntimeException('Matching database/key restoration must recover original ciphertexts and evidence exactly');
+    echo "PASS: exact database/key/ciphertext/approval/cache restoration; original catalog valid; no remote calls.\n";
+    exit(0);
+}
 if (hash_equals($previous['key_fingerprint'], $proof['key_fingerprint'])
     || !hash_equals($previous['normalized_digest'], $proof['normalized_digest'])
+    || !hash_equals($previous['cache_digest'], $proof['cache_digest'])
     || $previous['counts'] !== $proof['counts']) throw new RuntimeException('Key rotation or plaintext/immutable evidence preservation failed');
-$checks = 3;
+$checks = 4;
 foreach ($previous['ciphertexts'] as $table => $rows) {
     foreach ($rows as $id => $digest) {
         if (!isset($ciphertexts[$table][$id]) || hash_equals($digest, $ciphertexts[$table][$id])) {
