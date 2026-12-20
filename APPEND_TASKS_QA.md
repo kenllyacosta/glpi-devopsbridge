@@ -16,6 +16,18 @@ manifest/SBOM and archive hashes before replacing the entire plugin directory. N
 installation/activation and independent verification of all 134 installed files passed.
 The previous code and a protected database/key backup remain outside web/plugin paths.
 
+Final report/test revision `c33d4e3112b789991aaa0218a56a9f11400111fb` passed all twenty
+push/PR checks (runs 50674462315 and 50674487732). Its documentation-inclusive archive
+SHA-256 is `c9a29a7743764b8d7b5512e67873ed267f25121bbc8d4d5c8575ea9f28412e7f`, ZIP
+`5694c50a389db2216303f809be4bd7fd72d85f4577ec9b9133ec6dc64fe1a764`, with the unchanged
+runtime manifest above. The VM replaced the whole directory, installed/activated, verified
+all 134 final files and passed the 35+27 read-only checks again; HTTP remained 200.
+The identical runtime carries the earlier browser evidence. Two verification-command
+failures were retained: reversed verifier arguments stopped staging before deactivation;
+then the www-data verifier could not traverse the private source directory after successful
+installation. Copying the verifier to protected root:www-data storage resolved access.
+The successful verification log is `append-ci-c33d4e3-verification-attempt-03.log`.
+
 ## Results
 
 | Gate | Observed result |

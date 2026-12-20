@@ -39,7 +39,7 @@ function plugin_init_devopsbridge(): void
     ];
     \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
         'devopsbridge',
-        '#^/front/links.php$#',
+        '#^/front/(links|authorization).php$#',
         \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
     );
     if (Session::haveRight('config', UPDATE) && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {

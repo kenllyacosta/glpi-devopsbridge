@@ -67,6 +67,9 @@ jobs:
         with:
           node-version: '24'
       - run: node --check public/js/connections.js
+      - name: Validate browser test syntax
+        shell: bash
+        run: find tests -name '*.mjs' -print0 | xargs -0 -n1 node --check
       - run: node --test tests/package.test.mjs
       - name: Build unqualified candidate (no publication)
         run: node tools/package.mjs
@@ -103,6 +106,21 @@ jobs:
         with:
           name: devopsbridge-unqualified-candidate
           path: dist/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Prepare separate commit-bound QA sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/devopsbridge-qa-sources"
+          git archive --format=tar --prefix=devopsbridge-qa/ HEAD tests tools package.json package-lock.json playwright.config.mjs | gzip -n > "$RUNNER_TEMP/devopsbridge-qa-sources/devopsbridge-qa-source.tar.gz"
+          git rev-parse HEAD > "$RUNNER_TEMP/devopsbridge-qa-sources/QA-SOURCE-REVISION"
+          cd "$RUNNER_TEMP/devopsbridge-qa-sources"
+          sha256sum devopsbridge-qa-source.tar.gz > QA-SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: devopsbridge-qa-sources
+          path: ${{ runner.temp }}/devopsbridge-qa-sources/
           retention-days: 7
           if-no-files-found: error
   native-lifecycle:

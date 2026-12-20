@@ -40,6 +40,7 @@ function plugin_devopsbridge_install(): bool
     $migration->executeMigration();
     GlpiPlugin\Devopsbridge\Persistence\WorkSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::install();
+    GlpiPlugin\Devopsbridge\Persistence\WorkAuthorizationSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
@@ -50,7 +51,7 @@ function plugin_devopsbridge_install(): bool
     if (!(new Glpi\Cache\CacheManager())->resetCompiledTemplates()) {
         return false;
     }
-    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.6']);
+    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.7']);
     return true;
 }
 

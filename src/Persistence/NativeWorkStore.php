@@ -62,7 +62,8 @@ final class NativeWorkStore implements WorkStoreInterface
         global $DB;
         $DB->beginTransaction();
         try {
-            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + ['kind' => 'create', 'create_guard' => 'create',
+            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + $this->initialAuthorization() + [
+                'kind' => 'create', 'create_guard' => 'create',
                 'intent_hash' => $digest, 'created_at' => time()]);
             $id = (int) $DB->insertId();
             (new NativeLinkStore($this->scope, $this->authorize))->reserveCreation($id);
@@ -84,7 +85,7 @@ final class NativeWorkStore implements WorkStoreInterface
             }
             // The unique ticket/connection constraint serializes double clicks, including concurrent actors.
             $rows = iterator_to_array($DB->request(['FROM' => WorkSchema::OPERATIONS,
-                'WHERE' => $this->scope->criteria() + ['kind' => 'create']]));
+                'WHERE' => $this->scope->authorized() + ['kind' => 'create']]));
             $existing = reset($rows);
             if (!$existing || !hash_equals($existing['intent_hash'], $digest)) {
                 throw new RuntimeException('An existing operation requires review; its approved intent cannot be replaced.');
@@ -173,7 +174,8 @@ final class NativeWorkStore implements WorkStoreInterface
                     throw new RuntimeException('The approved child type changed.');
                 }
             }
-            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + ['kind' => 'append', 'create_guard' => null,
+            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + $this->initialAuthorization() + [
+                'kind' => 'append', 'create_guard' => null,
                 'roots_id' => $parent->rootId, 'approval_key' => $approvalKey, 'intent_hash' => $digest, 'created_at' => time()]);
             $id = (int) $DB->insertId();
             $DB->insert(WorkSchema::NODES, ['operations_id' => $id, 'sequence' => 0, 'type' => $parent->identity->type,
@@ -212,7 +214,7 @@ final class NativeWorkStore implements WorkStoreInterface
     {
         global $DB;
         $row = $DB->request(['FROM' => WorkSchema::OPERATIONS,
-            'WHERE' => $this->scope->criteria() + ['kind' => 'append', 'approval_key' => $key]])->current();
+            'WHERE' => $this->scope->authorized() + ['kind' => 'append', 'approval_key' => $key]])->current();
         if (!$row) {
             return null;
         }
@@ -336,7 +338,7 @@ final class NativeWorkStore implements WorkStoreInterface
                 'lease_until' => 0, 'last_code' => ''], ['state' => ['verifying', 'reconciling'], 'remote_id' => $item->id]);
             if ($node->sequence === 0) {
                 $rootId = (new NativeLinkStore($this->scope, $this->authorize))->completeCreation($node->operationId, $item);
-                $DB->update(WorkSchema::OPERATIONS, ['roots_id' => $rootId], $this->scope->criteria() + ['id' => $node->operationId]);
+                $DB->update(WorkSchema::OPERATIONS, ['roots_id' => $rootId], $this->scope->identity() + ['id' => $node->operationId]);
             }
             $DB->commit();
         } catch (Throwable $error) {
@@ -432,9 +434,17 @@ final class NativeWorkStore implements WorkStoreInterface
             ($this->authorize)();
         }
         global $DB;
-        if ($id < 1 || count($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => $this->scope->criteria() + ['id' => $id]])) !== 1) {
+        $criteria = $authorize ? $this->scope->authorized() : $this->scope->identity();
+        if ($id < 1 || count($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => $criteria + ['id' => $id]])) !== 1) {
             throw new RuntimeException('Work operation is not accessible.');
         }
+    }
+
+    /** @return array<string, int|string> */
+    private function initialAuthorization(): array
+    {
+        return ['authorization_fingerprint' => $this->scope->connectionFingerprint, 'authorization_revision' => 1,
+            'authorization_users_id' => $this->scope->userId, 'authorization_reviewed_at' => time()];
     }
 
     private function key(): GLPIKey

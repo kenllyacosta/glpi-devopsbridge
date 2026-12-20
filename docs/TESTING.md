@@ -1,5 +1,12 @@
 # Testing and quality gates
 
+CI also emits a separate `devopsbridge-qa-sources` artifact after its prerequisite gates.
+It contains only Git-tracked tests/tools and Node test manifests, with archive SHA-256
+and the source commit ID. Verify both and extract only canonical regular files/directories
+under `devopsbridge-qa/` into a fresh private laboratory directory. Never extract this QA
+transport into GLPI's plugin or web directories. It is not part of the installable package
+or evidence that live external tests passed. Session/credential files stay outside it.
+
 The native-input-limit E2E case submits more than 1,100 fields to the authorized VM's PHP parser. It must
 reject the truncated save and preserve the template name/version, then accept a complete
 legitimate edit. Run this case only in the disposable lab. GLPI's verified startup-error

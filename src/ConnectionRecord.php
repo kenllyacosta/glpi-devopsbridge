@@ -221,7 +221,7 @@ final class ConnectionRecord extends CommonDBTM
         );
     }
 
-    public function readerForTicket(TicketLinkPolicy $policy): \GlpiPlugin\Devopsbridge\Contract\WorkItemReaderInterface
+    public function readerForTicket(TicketLinkPolicy|TicketWorkPolicy $policy): \GlpiPlugin\Devopsbridge\Contract\WorkItemReaderInterface
     {
         $authorized = $policy->connection();
         if ((int) $authorized->fields['id'] !== (int) ($this->fields['id'] ?? 0)) {

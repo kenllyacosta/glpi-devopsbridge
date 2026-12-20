@@ -64,9 +64,9 @@ privados ni se transfiere automáticamente la autoridad sobre sus campos.
 Solo elimina la asociación activa local: conserva la historia, las Tasks y las evidencias.
 Funciona sin credenciales operativas; un envío en curso o incierto bloquea la acción.
 Una creación anterior no puede continuar contra otra historia después de desvincularla.
-Agregar nuevas Tasks a una historia existente y sincronizar siguen pendientes en este hito.
+La sincronización de campos sigue pendiente; las Tasks adicionales se describen abajo.
 
-## Tasks adicionales: candidato de desarrollo
+## Tasks adicionales sobre una historia existente
 
 El candidato con esquema 0.1.6 agrega **Agregar Tasks al Work Item vinculado** cuando la
 historia está vinculada y las operaciones anteriores terminaron. Se requiere permiso para
@@ -78,5 +78,17 @@ las nuevas relaciones nativas de Azure.
 
 Una operación pendiente o incierta debe resolverse antes de aprobar otro lote. Los IDs y
 campos aprobados permanecen guardados; desvincular retiene las Tasks pendientes sin
-redirigirlas hacia otra historia. La calificación final del editor, la VM y Azure sigue
-pendiente para este candidato; no es una versión estable.
+redirigirlas hacia otra historia. Las pruebas del editor, la VM y la jerarquía real en
+Azure pasaron para el artefacto documentado en APPEND_TASKS_QA.md. No es una versión estable.
+
+## Renovar autorización: candidato de desarrollo
+
+Si cambian las credenciales o los metadatos, una operación aprobada anteriormente queda
+retenida. El técnico original puede abrir **Revisar autorización pendiente**, comprobar
+los IDs conocidos y los campos pendientes, y confirmar **Renovar autorización** para la
+conexión actual. Se conservan el autor, la aprobación original, las correlaciones y los
+datos enviados. La renovación no crea Work Items: procesar, reintentar un rechazo seguro
+y reconciliar un resultado incierto siguen siendo acciones separadas. Nunca cree otra
+historia para recuperar una operación incierta. El esquema 0.1.7 pasó las pruebas nativas,
+de navegador y de jerarquía real registradas en AUTHORIZATION_RENEWAL_QA.md. La versión
+estable sigue en HOLD por los demás hitos.

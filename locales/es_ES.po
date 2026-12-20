@@ -421,3 +421,18 @@ msgstr "Agregar Tasks al Work Item vinculado"
 
 msgid "Existing parent"
 msgstr "Historia padre existente"
+
+msgid "Review pending authorization"
+msgstr "Revisar autorización pendiente"
+
+msgid "Renewal preserves approved fields and known IDs. Processing and reconciliation remain separate actions."
+msgstr "La renovación conserva los campos aprobados y los IDs conocidos. El procesamiento y la reconciliación requieren acciones separadas."
+
+msgid "I approve continuing this saved work with the current connection."
+msgstr "Apruebo continuar este trabajo guardado con la conexión actual."
+
+msgid "Renew authorization"
+msgstr "Renovar autorización"
+
+msgid "Authorization could not be renewed. Review permissions, connection and pending work."
+msgstr "No se pudo renovar la autorización. Revise los permisos, la conexión y el trabajo pendiente."

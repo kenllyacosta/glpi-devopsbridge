@@ -19,7 +19,7 @@ $check = static function (bool $ok, string $label) use (&$checks): void {
     }
     ++$checks;
 };
-$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.6', 'Expected batch schema');
+$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.7', 'Expected batch schema');
 $path = '/var/tmp/devopsbridge-qa-append-results.json';
 $check(is_file($path) && filesize($path) < 4096, 'Protected completed-append marker required');
 $result = json_decode(file_get_contents($path), true, 8, JSON_THROW_ON_ERROR);
@@ -35,7 +35,8 @@ $check($operation && $operation['create_guard'] === null && strlen($operation['a
 $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
     'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'kind' => 'create']])) === 1, 'One original parent creation remains');
 $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
-    'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'kind' => 'append']])) === 1, 'Repeated confirmation did not create another batch');
+    'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'kind' => 'append',
+        'approval_key' => $operation['approval_key']]])) === 1, 'Repeated confirmation did not create another batch for this approval');
 $root = $DB->request(['FROM' => LinkSchema::ROOTS, 'WHERE' => [
     'id' => $operation['roots_id'], 'remote_id' => 2338, 'entities_id' => 0, 'owner_tickets_id' => 6,
     'provider' => 'azure', 'organization' => 'kacosta', 'project_guid' => 'f38077f7-8b38-456c-b3f2-1c2fded79c65',

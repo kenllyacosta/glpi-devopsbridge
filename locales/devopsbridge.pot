@@ -421,3 +421,18 @@ msgstr ""
 
 msgid "Existing parent"
 msgstr ""
+
+msgid "Review pending authorization"
+msgstr ""
+
+msgid "Renewal preserves approved fields and known IDs. Processing and reconciliation remain separate actions."
+msgstr ""
+
+msgid "I approve continuing this saved work with the current connection."
+msgstr ""
+
+msgid "Renew authorization"
+msgstr ""
+
+msgid "Authorization could not be renewed. Review permissions, connection and pending work."
+msgstr ""

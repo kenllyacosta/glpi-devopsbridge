@@ -1,0 +1,33 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+<div class="container-xl" data-devopsbridge-authorization>
+  <h2>{{ __('Review pending authorization', 'devopsbridge') }}</h2>
+  <a class="btn btn-outline-secondary mb-3" href="{{ ticket_url }}">{{ __('Back to ticket integration', 'devopsbridge') }}</a>
+  <p>{{ __('Renewal preserves approved fields and known IDs. Processing and reconciliation remain separate actions.', 'devopsbridge') }}</p>
+  {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
+  {% if preview %}
+  <section class="card mb-3" data-devopsbridge-authorization-preview><div class="card-body">
+    <p class="text-break">{{ preview.organization }} / {{ preview.project }} — #{{ operation_id }}</p>
+    {% for node in preview.nodes %}
+    <section class="mb-3"><h3>{{ node.type }}{% if node.remote_id %} #{{ node.remote_id }}{% endif %}</h3>
+      <p>{{ node.state_label }}</p>
+      <dl class="row">{% for field, value in node.fields %}
+        <dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break"><pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre></dd>
+      {% endfor %}</dl>
+    </section>
+    {% endfor %}
+    <form method="post" action="{{ target }}">
+      <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
+      <input type="hidden" name="operations_id" value="{{ operation_id }}"><input type="hidden" name="approval" value="{{ preview.nonce }}">
+      <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="confirmed_authorization" value="1" required>
+        <span class="form-check-label">{{ __('I approve continuing this saved work with the current connection.', 'devopsbridge') }}</span></label>
+      <button class="btn btn-primary" type="submit" name="action" value="confirm">{{ __('Renew authorization', 'devopsbridge') }}</button>
+    </form>
+  </div></section>
+  {% else %}
+  <form method="post" action="{{ target }}" class="card"><div class="card-body">
+    <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
+    <input type="hidden" name="operations_id" value="{{ operation_id }}">
+    <button class="btn btn-primary" type="submit" name="action" value="preview">{{ __('Review pending authorization', 'devopsbridge') }}</button>
+  </div></form>
+  {% endif %}
+</div>
