@@ -4,6 +4,9 @@ msgstr "Project-Id-Version: devopsbridge 0.1.0-dev\nLanguage: es_ES\nMIME-Versio
 msgid "DevOps Bridge"
 msgstr "DevOps Bridge"
 
+msgid "Submission incomplete. Return to the form, reduce the number of Tasks and try again."
+msgstr "El envío está incompleto. Vuelva al formulario, reduzca el número de Tasks e inténtelo de nuevo."
+
 msgid "Rejected item ready. Process the same approved fields below."
 msgstr "Elemento rechazado listo. Procese a continuación los mismos campos aprobados."
 

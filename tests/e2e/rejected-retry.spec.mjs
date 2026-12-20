@@ -65,7 +65,7 @@ test('rejected child is explicitly retried under the same verified parent', asyn
     const retry = technician.locator('form').filter({ has: technician.locator('button[value="retry_rejected"]') });
     const operation = await retry.locator('[name="operations_id"]').inputValue();
     const node = await retry.locator('[name="nodes_id"]').inputValue();
-    const body = { tickets_id: '8', connections_id: '8', operations_id: operation, nodes_id: node, action: 'retry_rejected' };
+    const body = { tickets_id: '8', connections_id: '8', operations_id: operation, nodes_id: node, action: 'retry_rejected', _devopsbridge_end: '1' };
     expect((await technician.request.post(route, { form: body, headers: { Origin: baseURL, 'Sec-Fetch-Site': 'same-origin' } })).status()).toBe(400);
     expect((await technician.request.post(route, { form: { ...body, confirmed_retry: '1' },
       headers: { Origin: 'https://attacker.invalid', 'Sec-Fetch-Site': 'cross-site' }, maxRedirects: 0 })).status()).toBe(403);

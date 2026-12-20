@@ -34,6 +34,7 @@
       <button class="btn btn-outline-secondary" type="submit" name="action" value="add_task" formnovalidate>{{ __('Add task', 'devopsbridge') }}</button>
       <button class="btn btn-primary" type="submit" name="action" value="preview">{{ __('Preview', 'devopsbridge') }}</button>
     </div>
+    <input type="hidden" name="_devopsbridge_end" value="1">
   </form>
   {% endif %}
   {% if preview %}
@@ -52,6 +53,7 @@
         <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="approved_transfer" value="1" required>
           <span class="form-check-label">{{ __('I approve transferring exactly this information to the selected project.', 'devopsbridge') }}</span></label>
         <button type="submit" name="action" value="confirm" class="btn btn-primary">{{ __('Save approved operation', 'devopsbridge') }}</button>
+        <input type="hidden" name="_devopsbridge_end" value="1">
       </form>
     </div>
   </section>
@@ -69,12 +71,14 @@
         <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="confirmed_retry" value="1" required>
           <span class="form-check-label">{{ __('Retry the same approved fields for this rejected item.', 'devopsbridge') }} ({{ node.type }}, #{{ node.sequence }})</span></label>
         <button type="submit" name="action" value="retry_rejected" class="btn btn-outline-warning">{{ __('Retry rejected item', 'devopsbridge') }}</button>
+        <input type="hidden" name="_devopsbridge_end" value="1">
       </form>
     {% endif %}{% endfor %}{% endif %}
     {% if operation.can_process %}<form method="post" action="{{ target }}" class="card-footer d-flex flex-wrap gap-2">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ operation.connection }}"><input type="hidden" name="operations_id" value="{{ operation.id }}">
       {% if operation.pending %}<button type="submit" name="action" value="advance" class="btn btn-primary">{{ __('Process next item', 'devopsbridge') }}</button>{% endif %}
       {% if operation.uncertain %}<button type="submit" name="action" value="reconcile" class="btn btn-outline-secondary">{{ __('Reconcile uncertain result', 'devopsbridge') }}</button>{% endif %}
+      <input type="hidden" name="_devopsbridge_end" value="1">
     </form>{% endif %}
   </section>
   {% endfor %}

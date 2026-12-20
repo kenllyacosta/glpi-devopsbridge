@@ -8,6 +8,8 @@ use GlpiPlugin\Devopsbridge\Persistence\TemplateSchema;
 use GlpiPlugin\Devopsbridge\Rights;
 use GlpiPlugin\Devopsbridge\TaskTemplateRecord;
 use GlpiPlugin\Devopsbridge\WorkItemForm;
+use GlpiPlugin\Devopsbridge\Configuration\FormCompleteness;
+use GlpiPlugin\Devopsbridge\Configuration\IncompleteFormException;
 
 if (!defined('GLPI_ROOT')) {
     http_response_code(404);
@@ -66,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ++$quota['count'];
     $_SESSION['devopsbridge_template_quota'] = $quota;
     try {
+        FormCompleteness::assertComplete($input);
         $action = $input['action'] ?? '';
         if ($action === 'examples') {
             NativeTemplateCatalog::examples($connectionId);
@@ -102,6 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             throw new InvalidArgumentException('Unknown template action.');
         }
+    } catch (IncompleteFormException) {
+        http_response_code(400);
+        $message = __('Submission incomplete. Return to the form, reduce the number of Tasks and try again.', 'devopsbridge');
     } catch (Throwable) {
         http_response_code(400);
         $message = __('Template changes were not saved. Check current metadata, scope, required fields and version.', 'devopsbridge');

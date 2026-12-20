@@ -2,12 +2,16 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Reject incomplete ticket/template forms before approval or mutation, including ordinary
+  PHP input truncation; mark each POST form after all editable fields. Native truncation
+  qualification is pending. Authentication, native CSRF and domain validation remain required.
+
 - Redirected successful ticket mutations to GET so browser refresh cannot process the
   next pending child. Draft preview remains editable and requires explicit approval.
 
 - Added an explicit confirmed retry for definitely rejected items, with bounded attempts,
   backoff, fresh permissions, fenced atomic transition and minimal native audit. Uncertain
-  results and known remote IDs cannot be re-armed. Native qualification is pending.
+  results and known remote IDs cannot be re-armed. Native/live recovery qualification passed.
 - Qualified literal Task templates against the exact CI archive on GLPI 12.0.3, including
   scoped permissions, stale edits, native audit, mobile/translations/themes and live hierarchy.
 - Fixed the template controller to let native GLPI redirect exceptions reach the kernel.
@@ -17,7 +21,7 @@
 - Added six optional examples, idempotent example installation and editable draft application.
 - Added 65 template/scope/privacy checks and official picklist/numeric allowed-value handling.
 - Shared native field rendering preserves explicitly authored/custom values and renders
-  boolean preview values unambiguously. Native template qualification is still in progress.
+  boolean preview values unambiguously. Native template qualification passed in the isolated lab.
 
 - Added the native ticket tab with aligned editable fields, child addition/removal,
   encrypted short-lived previews, explicit approval and immutable queued operations.

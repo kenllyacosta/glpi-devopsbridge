@@ -98,7 +98,7 @@ test('editable preview, explicit approval and real parent/child creation from na
     await page.screenshot({ path: 'test-results/ticket-preview-mobile.png', fullPage: true });
     await page.setViewportSize({ width: 1440, height: 1000 });
     const invalid = await page.request.post(route, { headers, form: { tickets_id: ticket, connections_id: '8', action: 'confirm',
-      approval: '00000000000000000000000000000000', approved_transfer: '1' } });
+      approval: '00000000000000000000000000000000', approved_transfer: '1', _devopsbridge_end: '1' } });
     expect(invalid.status()).toBe(400);
     await preview.locator('[name="approved_transfer"]').check();
     await preview.getByRole('button', { name: 'Save approved operation', exact: true }).click();

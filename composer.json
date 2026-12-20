@@ -9,7 +9,7 @@
   "config": {"allow-plugins": false, "sort-packages": true},
   "autoload": {"psr-4": {"GlpiPlugin\\Devopsbridge\\": "src/"}},
   "scripts": {
-    "test": ["@php tests/run.php", "@php tests/config-form.php", "@php tests/prerequisites.php", "@php tests/preflight.php", "@php tests/connections.php", "@php tests/metadata.php", "@php tests/work-items.php", "@php tests/work-processor.php", "@php tests/work-draft.php", "@php tests/task-templates.php", "@php tests/rejected-retry.php"],
+    "test": ["@php tests/run.php", "@php tests/config-form.php", "@php tests/prerequisites.php", "@php tests/preflight.php", "@php tests/connections.php", "@php tests/metadata.php", "@php tests/work-items.php", "@php tests/work-processor.php", "@php tests/work-draft.php", "@php tests/task-templates.php", "@php tests/rejected-retry.php", "@php tests/form-completeness.php"],
     "qa": ["@test", "@analyse", "@style"],
     "analyse": "@php vendor/phpstan/phpstan/phpstan analyse --configuration=phpstan.neon --no-progress",
     "analyse:native": "@php tools/analyse-native.php",
