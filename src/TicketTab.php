@@ -8,6 +8,7 @@ use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Devopsbridge\Persistence\WorkSchema;
 use GlpiPlugin\Devopsbridge\Persistence\NativeTemplateCatalog;
 use GlpiPlugin\Devopsbridge\Provider\Azure\Connection;
+use GlpiPlugin\Devopsbridge\Work\RejectedRetry;
 use RuntimeException;
 use Session;
 use Ticket;
@@ -123,10 +124,18 @@ final class TicketTab extends CommonGLPI
             }
             $nodes = [];
             foreach (
-                $DB->request(['SELECT' => ['id', 'sequence', 'type', 'state', 'remote_id', 'last_code'],
+                $DB->request(['SELECT' => ['id', 'sequence', 'type', 'state', 'remote_id', 'last_code', 'attempts', 'retry_at'],
                 'FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $operation['id']], 'ORDER' => ['sequence ASC']]) as $node
             ) {
                 $nodes[] = $node + ['state_label' => self::statusLabel($node['state']),
+                    'retryable' => RejectedRetry::eligible(
+                        $node['state'],
+                        (int) $node['remote_id'],
+                        (int) $node['attempts'],
+                        (int) $node['retry_at'],
+                        $node['last_code'],
+                        time()
+                    ),
                     'url' => $url !== null && (int) $node['remote_id'] > 0
                     ? $url->workItemUrl((int) $node['remote_id']) : null];
             }

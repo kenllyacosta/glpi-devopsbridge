@@ -2,6 +2,16 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Redirected successful ticket mutations to GET so browser refresh cannot process the
+  next pending child. Draft preview remains editable and requires explicit approval.
+
+- Added an explicit confirmed retry for definitely rejected items, with bounded attempts,
+  backoff, fresh permissions, fenced atomic transition and minimal native audit. Uncertain
+  results and known remote IDs cannot be re-armed. Native qualification is pending.
+- Qualified literal Task templates against the exact CI archive on GLPI 12.0.3, including
+  scoped permissions, stale edits, native audit, mobile/translations/themes and live hierarchy.
+- Fixed the template controller to let native GLPI redirect exceptions reach the kernel.
+
 - Added the initial literal Task-template editor/catalog with connection/entity/project,
   category/request filters, encrypted definitions, CAS versions and native scoped history.
 - Added six optional examples, idempotent example installation and editable draft application.

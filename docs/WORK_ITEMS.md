@@ -63,9 +63,18 @@ does not authorize another send. Simplified-interface users do not see the tab.
 
 ## Current limitations and remaining acceptance
 
+Definitely rejected nodes have a separately confirmed retry action. It re-arms the same
+encrypted fields and correlation under fresh ticket/actor/connection authorization, with
+native atomic history and a new fencing generation. It makes no remote call. The operator
+then processes the node again, including remote validateOnly. Backoff and the twenty-claim
+budget remain enforced. Successful parents/children are unchanged. An uncertain outcome,
+known remote ID, unclassified failure or active lease can never use this action. Changing
+approved content or credential/process identity still requires a future reviewed workflow.
+
 - Processing is one explicitly requested node at a time; unattended cron is not implemented.
-- Existing-item linking/unlinking, adding Tasks to an existing approved operation, reusable
-  templates and editing/reapproving blocked immutable intent remain pending.
+- Existing-item linking/unlinking, adding Tasks to an existing approved operation and
+  editing/reapproving blocked immutable intent remain pending. Literal reusable templates
+  are available and qualified separately; see TASK_TEMPLATES.md.
 - Credential/process identity changes hold existing operations. An explicit, audited
   reapproval/recovery workflow is still required before declaring stable rotation/recovery.
 - Metadata expires after one hour. An administrator must refresh it before further sends.

@@ -57,9 +57,12 @@ Generic native model writes are disabled; the catalog service owns authorized mu
 Uninstall removes the local template table and its object history, retaining native ticket
 history and all remote work items. Disable preserves local data.
 
-## Acceptance still required
+## Increment acceptance
 
-Native encrypted CRUD/history/version-conflict checks, metadata/key failures, native
-install/update/uninstall, role/entity/CSRF negatives, matching-template selection/editing,
-final artifact/UI/language/theme checks and real child creation from an approved template.
-The local domain tests do not stand in for these integration results.
+The exact cc75efc CI archive was installed on GLPI 12.0.3 in the disposable VM. Native
+encrypted CRUD/history/version conflicts, repeated installation/uninstallation, role/entity/
+CSRF negatives, matching-template selection/editing, mobile/language/theme checks and
+real child creation passed. Synthetic ticket 6 produced parent 2338 and children 2339/2340;
+expanded REST reads verified actual hierarchy and the ticket remained open. Historical
+failures and precise runtime/archive hashes are retained in the repository QA report.
+These results do not qualify bidirectional synchronization or the complete 1.0 product.

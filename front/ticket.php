@@ -39,6 +39,7 @@ try {
 $draft = [];
 $preview = null;
 $message = '';
+$redirect = false;
 foreach ($_SESSION['devopsbridge_drafts'] ?? [] as $token => $entry) {
     if (($entry['expires'] ?? 0) < time()) {
         unset($_SESSION['devopsbridge_drafts'][$token]);
@@ -112,16 +113,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $store->enqueue($approved);
             unset($_SESSION['devopsbridge_drafts'][$token]);
             $message = __('Approved operation saved. Process each item below.', 'devopsbridge');
-        } elseif (in_array($action, ['advance', 'reconcile'], true)) {
+            $redirect = true;
+        } elseif (in_array($action, ['advance', 'reconcile', 'retry_rejected'], true)) {
             $operation = filter_var($input['operations_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($operation === false) {
                 throw new InvalidArgumentException('Invalid operation.');
             }
             $store = new NativeWorkStore($scope, $policy->authorize(...));
-            $processor = new WorkItemProcessor($store, $connection->gatewayForTicket($policy), $policy->authorize(...));
-            $result = $action === 'advance' ? $processor->advance($operation) : $processor->reconcile($operation);
-            $message = __('Operation result', 'devopsbridge') . ': ' . TicketTab::statusLabel($result->status)
-                . ($result->code === '' ? '' : ' (' . $result->code . ')');
+            if ($action === 'retry_rejected') {
+                $node = filter_var($input['nodes_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($node === false || ($input['confirmed_retry'] ?? '') !== '1') {
+                    throw new InvalidArgumentException('Explicit retry confirmation is required.');
+                }
+                $store->retryRejected($operation, $node);
+                $message = __('Rejected item ready. Process the same approved fields below.', 'devopsbridge');
+                $redirect = true;
+            } else {
+                $processor = new WorkItemProcessor($store, $connection->gatewayForTicket($policy), $policy->authorize(...));
+                $result = $action === 'advance' ? $processor->advance($operation) : $processor->reconcile($operation);
+                $message = __('Operation result', 'devopsbridge') . ': ' . TicketTab::statusLabel($result->status)
+                    . ($result->code === '' ? '' : ' (' . $result->code . ')');
+                $redirect = true;
+            }
         } else {
             throw new InvalidArgumentException('Unknown action.');
         }
@@ -130,6 +143,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = __('The operation could not proceed. Review permissions, connection policy and required fields.', 'devopsbridge')
             . ' ' . __('Reconcile uncertain results before retrying.', 'devopsbridge');
     }
+}
+// Do not let a browser refresh repeat confirm/process/reconcile/retry POST actions.
+// Native redirects throw and must remain outside the operation exception handler.
+if ($redirect) {
+    global $CFG_GLPI;
+    Session::addMessageAfterRedirect($message);
+    Html::redirect(($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php?tickets_id='
+        . $ticketId . '&connections_id=' . $connectionId);
 }
 Html::header(__('DevOps Bridge', 'devopsbridge'), $_SERVER['PHP_SELF'], 'helpdesk', 'ticket');
 TicketTab::render($ticketId, $connectionId, $draft, $preview, $message);
