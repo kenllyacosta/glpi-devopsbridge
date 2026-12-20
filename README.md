@@ -40,8 +40,11 @@ Explicit authorization renewal preserves original approvals after credential/met
 changes; its exact-artifact native, browser and sandbox hierarchy checks passed. See
 [authorization renewal](docs/WORK_AUTHORIZATION.md).
 A schema 0.1.8 candidate adds opt-in manual observation with separate SYNC rights,
-encrypted versioned snapshots and actual Azure child progress. Its native storage and
-HTTP role/entity qualification are pending; this candidate is not deployed or accepted.
+encrypted versioned snapshots and actual Azure child progress. Native storage, exact VM
+installation, HTTP roles/entities, independent sandbox reads and Spanish/French native
+theme/mobile alignment passed for the runtime documented in
+[observation qualification](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/OBSERVATIONS_QA.md).
+The documented final archive still requires its final verification; stable remains HOLD.
 Synchronization and later roadmap modules remain pending; see
 [association controls](docs/WORK_ITEM_LINKS.md).
 

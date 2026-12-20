@@ -43,6 +43,12 @@ test('retained observations use native aligned fields in Spanish dark and French
       const box = await dropdown.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(390);
+      const table = snapshot.locator('.table-responsive');
+      expect(await table.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+      const titleCell = snapshot.locator('[data-observed-child="2339"] td').nth(1);
+      expect(await titleCell.evaluate(element => getComputedStyle(element).whiteSpace)).toBe('nowrap');
+      expect((await titleCell.boundingBox()).height).toBeLessThan(70);
+      await expect(snapshot.locator('caption')).toHaveClass('text-muted');
       await page.screenshot({ path: `test-results/observation-${language}-mobile.png`, fullPage: true });
       await page.setViewportSize({ width: 1440, height: 1000 });
     }

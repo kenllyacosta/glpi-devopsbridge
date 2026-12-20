@@ -50,6 +50,11 @@ Log: `observation-native-full-lifecycle-attempt-01.log`.
   no-ops. The request correctly redirected after an authorized observation. The test now
   verifies cross-site, same-site, invalid Fetch Metadata and cross-origin fallback rejection
   and an independent same-origin SYNC-right denial. No legacy token code was added.
+- Although the first geometry check passed, visual inspection of the Spanish dark mobile
+  screenshot found excessively narrow, broken title lines and low-contrast table captions.
+  The follow-up uses native nowrap/responsive-table and muted-caption classes. This runtime
+  change invalidates the earlier runtime's visual acceptance; the corrected exact archive,
+  layout and affected regressions must pass again before qualification is closed.
 
 ## Remaining acceptance
 
@@ -57,9 +62,39 @@ The actual tracked sync-only role is profile/user 11, assigned synthetic ticket 
 Its VIEW/SYNC grants do not include CREATE/LINK/UNLINK/HISTORY/configuration/catalog.
 An original queue digest was saved privately before HTTP observations.
 
-HTTP refresh, native-origin permission negatives, entity isolation, shared-root privacy,
-independent Azure hierarchy reads, no-operation-mutation proof, screenshots and native
-Spanish/French light/dark/mobile alignment: **NOT RUN** at this report revision.
+HTTP source `c34f29d`, SHA-256
+`d6f54d7caa38582fcedc3da325d340a69d834d5535a454f75f74a7a40525873a`:
+`observation-http-attempt-02.log`, **PASS**, one scenario / 13.5 seconds. It verifies:
+
+- SYNC-only reference technician refreshes existing parent 2338 and exactly its five
+  real children 2339/2340/2345/2346/2347; no CREATE or configuration grant.
+- Native cross-site/same-site/invalid Fetch Metadata and foreign-Origin fallback rejection.
+- Foreign-entity reads/writes denied; VIEW-only creator reads the same authorized cache
+  but cannot refresh through a native same-origin request.
+- Creation queue completion is not remote Task completion (observed 0 / 5).
+- GET reload retains the same observation; HISTORY remains hidden without its right.
+- Desktop/mobile screenshots and no page overflow; original sync/transfer flags restored.
+
+`observation-independent-attempt-01.log`: **PASS**, 40 independent native/GET-only Azure
+checks, all 154 installed files reverified. It checks the original queue digest, dedicated
+profile rights, encrypted retained cache, source ownership, actual parent/child revisions,
+real relations, open tickets, restored configuration and authorized default-account state.
+
+`observation-layout-attempt-01.log`: **PASS**, one scenario / 4.2 seconds, source `d6b6872`,
+script SHA-256 `fabdc906c381813c5a5bbfc043b2b5befb3d6d9c28268204c2e76b4e097228cc`.
+Spanish dark and French light headings, aligned native value columns, responsive table,
+390px viewport, dropdown width above 200px and bounds within viewport. Four screenshots
+are retained privately. This is geometry/translation acceptance, not a full accessibility audit.
+
+`observation-regression-attempt-01.log`: **PASS**, 16 existing browser scenarios / 39.5
+seconds covering configuration, PAT controls, separate rights, entities, native PHP input
+truncation, templates, original hierarchy and existing-parent draft alignment.
+No live-creation scenario was selected. No existing stateful create/renewal case was rerun.
+
+`observation-cross-increment-regression.log`: **PASS**, 27 existing associations + 35
+appended-child + 24 renewal + 40 observation independent native/live read checks (126 total).
+No remote mutation is performed by these probes; original approvals/queue remain unchanged.
+
 Final documented archive reinstallation and complete regression: **NOT RUN**.
 Live Entra ID and broad Azure process compatibility remain separate unresolved gates.
 

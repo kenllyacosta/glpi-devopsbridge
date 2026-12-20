@@ -5,7 +5,9 @@
 - Added a schema 0.1.8 candidate for opt-in manual Work Item observations: GET-only scoped
   reads, minimized encrypted snapshots, per-item revision ordering, process-derived Task
   progress, independent SYNC/HISTORY rights and atomic guard/snapshot/history/audit controls.
-  Native and browser qualification is pending; bidirectional synchronization remains open.
+  Native, VM, browser roles/entities, independent live reads and native theme/mobile
+  qualification passed for the recorded runtime; final documented archive verification
+  remains pending. Bidirectional synchronization remains open. See OBSERVATIONS_QA.md.
 
 - Added a schema 0.1.7 candidate for explicit authorization renewal after credential or
   metadata changes. It preserves original approvals and node evidence, uses GET-only
