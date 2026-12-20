@@ -13,9 +13,16 @@ reinstalación, desactivación y desinstalación en una VM con GLPI 12.0.3. Cons
    con credenciales cifradas. Use HTTPS para credenciales reales y consulte CONFIGURATION.md.
 5. En el laboratorio, desactivar y verificar que se conserva el marcador de configuración.
    Reactivar y conservar los datos. Antes de desinstalar en un laboratorio dedicado, respalde
-   la base de datos y la clave de GLPI: la desinstalación elimina la tabla de conexiones,
+   la base de datos y la clave de GLPI: la desinstalación elimina las tablas de conexiones y operaciones,
    el marcador y los límites HTTP del plugin.
 6. Reinstalar y registrar evidencias. No se eliminan Work Items remotos.
+
+La instalación usa el esquema 0.1.3 y limpia las plantillas Twig compiladas mediante la
+API nativa de GLPI. Al actualizar código de desarrollo con la misma versión, ejecute la
+reinstalación nativa con `php bin/console plugin:install devopsbridge --force --username=<administrador>`
+y después `php bin/console plugin:activate devopsbridge`. Copiar archivos sobre el plugin
+activo no ejecuta los hooks de instalación. `php bin/console cache:clear` permite resolver
+una caché antigua durante el diagnóstico en una instancia autorizada.
 
 Se requieren pruebas tanto en VM tradicional como en Docker. El informe de esta iteración
 registra las pruebas todavía pendientes; no confundir un lint correcto con instalación PASS.

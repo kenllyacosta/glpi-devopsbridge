@@ -189,3 +189,111 @@ msgstr "Desconocido"
 
 msgid "Metadata import failed. Check work item read permissions and HTTP limits."
 msgstr "La importación falló. Revise los permisos de lectura de elementos de trabajo y los límites HTTP."
+
+msgid "Add task"
+msgstr "Agregar Task"
+
+msgid "Connection"
+msgstr "Conexión"
+
+msgid "Approved operation saved. Process each item below."
+msgstr "Operación aprobada guardada. Procese cada elemento a continuación."
+
+msgid "Ask an administrator to review the connection."
+msgstr "Solicite a un administrador que revise la conexión."
+
+msgid "Azure DevOps may apply process defaults and rules. The server validates every item before creation."
+msgstr "Azure DevOps puede aplicar valores predeterminados y reglas del proceso. El servidor valida cada elemento antes de crearlo."
+
+msgid "I approve transferring exactly this information to the selected project."
+msgstr "Apruebo transferir exactamente esta información al proyecto seleccionado."
+
+msgid "Open connection"
+msgstr "Abrir conexión"
+
+msgid "Operation result"
+msgstr "Resultado de la operación"
+
+msgid "Parent"
+msgstr "Elemento padre"
+
+msgid "Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse."
+msgstr "Relación padre: el ID verificado del elemento padre, mediante System.LinkTypes.Hierarchy-Reverse."
+
+msgid "Pending error"
+msgstr "Error pendiente"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Process next item"
+msgstr "Procesar siguiente elemento"
+
+msgid "Reconcile uncertain result"
+msgstr "Reconciliar resultado incierto"
+
+msgid "Reconcile uncertain results before retrying."
+msgstr "Reconcilie los resultados inciertos antes de reintentar."
+
+msgid "Remove task"
+msgstr "Quitar Task"
+
+msgid "Review the exact fields before approval"
+msgstr "Revise los campos exactos antes de aprobar"
+
+msgid "Save approved operation"
+msgstr "Guardar operación aprobada"
+
+msgid "Saved operation"
+msgstr "Operación guardada"
+
+msgid "Select a connection"
+msgstr "Seleccione una conexión"
+
+msgid "Task"
+msgstr "Task"
+
+msgid "The operation could not proceed. Review permissions, connection policy and required fields."
+msgstr "La operación no pudo continuar. Revise los permisos, la política de conexión y los campos obligatorios."
+
+msgid "This ticket already has a saved operation for this connection."
+msgstr "Este ticket ya tiene una operación guardada para esta conexión."
+
+msgid "Ticket transfer is disabled, metadata has expired, or permission is missing."
+msgstr "La transferencia está deshabilitada, los metadatos han caducado o falta un permiso."
+
+msgid "Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically."
+msgstr "Redacte solo información autorizada para transferir. No se copian automáticamente descripciones de tickets, datos de clientes ni adjuntos."
+
+msgid "Ready"
+msgstr "Listo"
+
+msgid "Validating"
+msgstr "Validando"
+
+msgid "Sending"
+msgstr "Enviando"
+
+msgid "Verifying"
+msgstr "Verificando"
+
+msgid "Completed"
+msgstr "Completado"
+
+msgid "Blocked"
+msgstr "Bloqueado"
+
+msgid "Uncertain"
+msgstr "Incierto"
+
+msgid "Reconciling"
+msgstr "Reconciliando"
+
+msgid "No pending item"
+msgstr "No hay elementos pendientes"
+
+msgid "Lease changed"
+msgstr "El bloqueo cambió"
+
+msgid "Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval."
+msgstr "Las conexiones se limitan a una entidad. Las transferencias requieren una política habilitada y aprobación explícita."

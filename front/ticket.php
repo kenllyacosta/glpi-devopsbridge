@@ -1,0 +1,141 @@
+<?php
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+use GlpiPlugin\Devopsbridge\Persistence\NativeWorkStore;
+use GlpiPlugin\Devopsbridge\TicketTab;
+use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
+use GlpiPlugin\Devopsbridge\Work\WorkItemDraft;
+use GlpiPlugin\Devopsbridge\Work\WorkItemProcessor;
+
+if (!defined('GLPI_ROOT')) {
+    http_response_code(404);
+    exit;
+}
+Session::checkCentralAccess();
+Session::checkRight(GlpiPlugin\Devopsbridge\Rights::VIEW, READ);
+if (!Plugin::isPluginActive('devopsbridge')) {
+    http_response_code(404);
+    exit;
+}
+if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576) {
+    http_response_code(413);
+    exit;
+}
+$input = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
+$ticketId = filter_var($input['tickets_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$connectionId = filter_var($input['connections_id'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+if ($ticketId === false || $connectionId === false) {
+    http_response_code(400);
+    exit;
+}
+try {
+    TicketTab::ticket($ticketId);
+} catch (RuntimeException) {
+    http_response_code(403);
+    exit;
+}
+$draft = [];
+$preview = null;
+$message = '';
+foreach ($_SESSION['devopsbridge_drafts'] ?? [] as $token => $entry) {
+    if (($entry['expires'] ?? 0) < time()) {
+        unset($_SESSION['devopsbridge_drafts'][$token]);
+    }
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $quota = $_SESSION['devopsbridge_ticket_quota'] ?? ['reset' => 0, 'count' => 0];
+    if ($quota['reset'] <= time()) {
+        $quota = ['reset' => time() + 60, 'count' => 0];
+    }
+    if ($quota['count'] >= 20) {
+        http_response_code(429);
+        header('Retry-After: ' . max(1, $quota['reset'] - time()));
+        exit;
+    }
+    ++$quota['count'];
+    $_SESSION['devopsbridge_ticket_quota'] = $quota;
+    try {
+        $policy = new TicketWorkPolicy($ticketId, $connectionId);
+        $scope = $policy->scope();
+        $connection = $policy->connection();
+        $action = $input['action'] ?? '';
+        if (in_array($action, ['add_task', 'preview'], true) || isset($input['remove_task'])) {
+            $rows = $input['draft'] ?? null;
+            if (!is_array($rows) || count($rows) < 1 || count($rows) > 51 || !array_is_list($rows)) {
+                throw new InvalidArgumentException('Invalid draft structure.');
+            }
+            foreach ($rows as $row) {
+                if (!is_array($row) || count($row) > 256) {
+                    throw new InvalidArgumentException('Invalid draft fields.');
+                }
+                foreach ($row as $key => $value) {
+                    if (!is_string($key) || !is_string($value) || strlen($value) > 32768) {
+                        throw new InvalidArgumentException('Invalid draft value.');
+                    }
+                }
+            }
+            $draft = $rows;
+            if ($action === 'add_task' && count($draft) < 51) {
+                $draft[] = [];
+            } elseif (isset($input['remove_task'])) {
+                $remove = filter_var($input['remove_task'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                if ($remove !== false && isset($draft[$remove])) {
+                    array_splice($draft, $remove, 1);
+                }
+            } elseif ($action === 'preview') {
+                $approved = WorkItemDraft::approve($connection->cachedMetadata(), $draft);
+                $nonce = bin2hex(random_bytes(16));
+                $key = new GLPIKey();
+                if ($key->get() === null) {
+                    throw new RuntimeException('Encryption is unavailable.');
+                }
+                $cipher = $key->encrypt(json_encode($approved, JSON_THROW_ON_ERROR));
+                // Bound, encrypted, short-lived server-side approval; no hidden client payload is trusted.
+                $_SESSION['devopsbridge_drafts'] = array_slice($_SESSION['devopsbridge_drafts'] ?? [], -1, null, true);
+                $_SESSION['devopsbridge_drafts'][$nonce] = ['expires' => time() + 600, 'scope' => $scope->criteria(), 'payload' => $cipher];
+                $preview = ['nonce' => $nonce, 'items' => $approved];
+            }
+        } elseif ($action === 'confirm') {
+            $token = $input['approval'] ?? '';
+            if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/D', $token) || ($input['approved_transfer'] ?? '') !== '1') {
+                throw new RuntimeException('Explicit transfer approval is required.');
+            }
+            $entry = $_SESSION['devopsbridge_drafts'][$token] ?? null;
+            if (!is_array($entry) || $entry['scope'] !== $scope->criteria() || $entry['expires'] < time()) {
+                throw new RuntimeException('Approval is no longer valid.');
+            }
+            $key = new GLPIKey();
+            if ($key->get() === null) {
+                throw new RuntimeException('Encryption is unavailable.');
+            }
+            $plain = $key->decrypt($entry['payload']);
+            if (!is_string($plain) || hash_equals($plain, $entry['payload'])) {
+                throw new RuntimeException('Approval decryption failed.');
+            }
+            $approved = json_decode($plain, true, 32, JSON_THROW_ON_ERROR);
+            $store = new NativeWorkStore($scope, $policy->authorize(...));
+            $store->enqueue($approved);
+            unset($_SESSION['devopsbridge_drafts'][$token]);
+            $message = __('Approved operation saved. Process each item below.', 'devopsbridge');
+        } elseif (in_array($action, ['advance', 'reconcile'], true)) {
+            $operation = filter_var($input['operations_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($operation === false) {
+                throw new InvalidArgumentException('Invalid operation.');
+            }
+            $store = new NativeWorkStore($scope, $policy->authorize(...));
+            $processor = new WorkItemProcessor($store, $connection->gatewayForTicket($policy), $policy->authorize(...));
+            $result = $action === 'advance' ? $processor->advance($operation) : $processor->reconcile($operation);
+            $message = __('Operation result', 'devopsbridge') . ': ' . TicketTab::statusLabel($result->status)
+                . ($result->code === '' ? '' : ' (' . $result->code . ')');
+        } else {
+            throw new InvalidArgumentException('Unknown action.');
+        }
+    } catch (Throwable) {
+        http_response_code(400);
+        $message = __('The operation could not proceed. Review permissions, connection policy and required fields.', 'devopsbridge')
+            . ' ' . __('Reconcile uncertain results before retrying.', 'devopsbridge');
+    }
+}
+Html::header(__('DevOps Bridge', 'devopsbridge'), $_SERVER['PHP_SELF'], 'helpdesk', 'ticket');
+TicketTab::render($ticketId, $connectionId, $draft, $preview, $message);
+Html::footer();

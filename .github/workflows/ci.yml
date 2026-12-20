@@ -168,5 +168,16 @@ jobs:
         env:
           GLPI_ANALYSIS_ROOT: /var/www/devopsbridge-lab/glpi
         run: composer install --no-interaction --prefer-dist && php tools/analyse-native.php
+      - name: Native encrypted outbox, idempotency, independent contenders and fencing
+        shell: bash
+        run: |
+          set -euo pipefail
+          core=/var/www/devopsbridge-lab/glpi
+          sudo install -d -o root -g www-data -m 750 "$core/tests/config"
+          sudo install -d -o www-data -g www-data -m 750 "$core/tests/files"
+          sudo install -o root -g www-data -m 640 "$core/config/config_db.php" "$core/tests/config/config_db.php"
+          sudo install -o root -g www-data -m 640 "$core/config/glpicrypt.key" "$core/tests/config/glpicrypt.key"
+          sudo install -o root -g www-data -m 640 tests/native-work-store.php /var/tmp/devopsbridge-native-work-store.php
+          sudo -u www-data env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT="$core" GLPI_CONFIG_DIR="$core/tests/config" GLPI_VAR_DIR="$core/tests/files" DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_ci php /var/tmp/devopsbridge-native-work-store.php
   # Azure, E2E CI and external Marketplace acceptance
   # remain release gates. Candidate artifacts do not attest stable readiness.

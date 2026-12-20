@@ -39,19 +39,25 @@ if (!plugin_devopsbridge_check_prerequisites()) {
 $before = $DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)
     ? array_column(iterator_to_array($DB->request(['FROM' => 'glpi_plugin_devopsbridge_connectionrecords'])), 'credential', 'id') : [];
 $coreUsers = countElementsInTable(User::getTable());
+$outboxBefore = $DB->tableExists(GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, false)
+    ? iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']])) : [];
 for ($iteration = 0; $iteration < 2; ++$iteration) {
     if (!plugin_devopsbridge_install()) {
         throw new RuntimeException('Install failed');
     }
 }
 $after = array_column(iterator_to_array($DB->request(['FROM' => 'glpi_plugin_devopsbridge_connectionrecords'])), 'credential', 'id');
+$outboxAfter = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, 'ORDER' => ['id ASC']]));
+if ($outboxBefore !== [] && $outboxBefore !== $outboxAfter) {
+    throw new RuntimeException('Repeat install changed durable work item state');
+}
 foreach ($before as $key => $credential) {
     if (($after[$key] ?? null) !== $credential) {
         throw new RuntimeException('Upgrade changed an existing encrypted credential');
     }
 }
 $values = Config::getConfigurationValues('plugin:devopsbridge');
-if (($values['schema_version'] ?? null) !== '0.1.2') {
+if (($values['schema_version'] ?? null) !== '0.1.3') {
     throw new RuntimeException('Schema marker missing');
 }
 global $DB;
@@ -66,6 +72,11 @@ if (array_key_exists('schema_version', Config::getConfigurationValues('plugin:de
 }
 if ($DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)) {
     throw new RuntimeException('Connection table remains after uninstall');
+}
+foreach ([GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, GlpiPlugin\Devopsbridge\Persistence\WorkSchema::OPERATIONS] as $table) {
+    if ($DB->tableExists($table, false)) {
+        throw new RuntimeException('Plugin outbox table remains after uninstall');
+    }
 }
 if (!plugin_devopsbridge_install() || countElementsInTable(User::getTable()) !== $coreUsers) {
     throw new RuntimeException('Reinstall failed or affected native users');

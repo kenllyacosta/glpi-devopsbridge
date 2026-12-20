@@ -5,17 +5,22 @@ Technical directory: `devopsbridge`. Namespace: `GlpiPlugin\Devopsbridge`.
 License: GPL-3.0-or-later. Current development version: **0.1.0-dev**.
 
 **Development scaffold: HOLD for production and publication.** No stable release,
-Marketplace approval, live Azure creation or installation certification is claimed.
+Marketplace approval or full-product certification is claimed.
 The proposed name remains provisional pending catalog confirmation.
 
 This iteration provides native lifecycle hooks, an administrative configuration tab,
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-193 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+315 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
-Ticket actions, remote writes, synchronization and webhooks remain pending.
+The ticket tab now provides a manually authored, editable preview, explicit transfer
+approval, durable encrypted intent and sequential parent/child creation with verified
+`System.LinkTypes.Hierarchy-Reverse` relations. Uncertain results require read-only
+reconciliation; completed parents are never recreated after child failures. Native VM
+tests have exercised real sandbox creation through both the processor and the web form.
+Templates, existing-item linking, synchronization and later roadmap modules remain pending.
 
 GLPI remains authoritative for service management and change approval. Azure DevOps
 remains authoritative for engineering execution. No ticket is closed automatically.
@@ -44,6 +49,7 @@ See [installation](docs/INSTALLATION.md), [architecture](docs/ARCHITECTURE.md),
 [research](docs/RESEARCH.md), [backlog](docs/BACKLOG.md),
 [traceability](docs/TRACEABILITY.md), [Marketplace matrix](docs/MARKETPLACE.md),
 and [native VM qualification](docs/VM_QA_REPORT.md).
+See [work-item creation and current limitations](docs/WORK_ITEMS.md) for this increment.
 
 The [quality gates](docs/QUALITY_GATES.md) adapt the inspected ScheduledSend practices
 from the first iteration. The native configuration uses aligned GLPI controls and an
@@ -52,8 +58,8 @@ historical and retained in [the original report](docs/ITERATION_01_REPORT.md).
 
 The [NexTool comparison](docs/COMPARISON_NEXTTOOL.md) adds safe field-rule and classification-
 routing foundations with 46 local checks. Run `php tools/simulate-preview.php` from the
-checkout for a synthetic, network-free preview. Native ticket/rule/catalog screens and
-live Azure validation remain pending; see [preflight scope](docs/PREFLIGHT.md).
+checkout for a synthetic, network-free preview. Native field-rule/routing editors,
+shared links, polling/API and catalog CRUD remain open; see [preflight scope](docs/PREFLIGHT.md).
 
 Español: [instalación](docs/es/INSTALLATION.md) · [uso](docs/es/USER_GUIDE.md).
 

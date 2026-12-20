@@ -6,11 +6,13 @@ namespace GlpiPlugin\Devopsbridge\Authentication;
 use GlpiPlugin\Devopsbridge\Contract\AuthenticationProviderInterface;
 use InvalidArgumentException;
 
-/** Lab only: short-lived Entra access token or explicitly selected limited PAT. */
+/** Opaque header adapter; acquisition and encrypted persistence are separate. */
 final class EnvironmentToken implements AuthenticationProviderInterface
 {
-    public function __construct(private readonly string $mode, private readonly string $token)
-    {
+    public function __construct(
+        private readonly string $mode,
+        #[\SensitiveParameter] private readonly string $token,
+    ) {
         if (!in_array($mode, ['entra', 'pat'], true) || $token === '' || preg_match('/[\r\n]/', $token)) {
             throw new InvalidArgumentException('Invalid authentication configuration.');
         }

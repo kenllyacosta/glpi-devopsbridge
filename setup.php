@@ -14,12 +14,21 @@ function plugin_init_devopsbridge(): void
     Plugin::registerClass(ConfigTab::class, ['addtabon' => 'Config']);
     Plugin::registerClass(ConnectionRecord::class);
     Plugin::registerClass(ProfileTab::class, ['addtabon' => 'Profile']);
+    Plugin::registerClass(GlpiPlugin\Devopsbridge\TicketTab::class, ['addtabon' => 'Ticket']);
     \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
         'devopsbridge',
         '#^/front/connections.php$#',
         \Glpi\Http\Firewall::STRATEGY_ADMIN_ACCESS
     );
-    $PLUGIN_HOOKS[Hooks::SECURED_FIELDS]['devopsbridge'] = ['glpi_plugin_devopsbridge_connectionrecords.credential'];
+    \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
+        'devopsbridge',
+        '#^/front/ticket.php$#',
+        \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
+    );
+    $PLUGIN_HOOKS[Hooks::SECURED_FIELDS]['devopsbridge'] = [
+        'glpi_plugin_devopsbridge_connectionrecords.credential',
+        'glpi_plugin_devopsbridge_worknodes.payload',
+    ];
     if (Session::haveRight('config', UPDATE) && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['devopsbridge'] = 'front/config.php';
         $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['devopsbridge'] = 'js/connections.js';

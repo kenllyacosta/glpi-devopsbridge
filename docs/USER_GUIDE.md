@@ -1,10 +1,14 @@
 # User guide
 
-Current build: administrators can save bounded HTTP defaults in the plugin configuration tab in a disposable GLPI
-installation. A CLI operator can test project-read connectivity as described in AZURE_DEVOPS.md.
-There are no live ticket actions yet; do not expect this build to create work items.
+Administrators can configure entity-scoped connections, encrypted Entra/PAT credentials,
+HTTP limits, explicit work-item types, metadata imports and transfer permission. Native
+profiles separate configuration, catalog, view and creation rights.
 
-Planned technician workflow for 0.2:
+The ticket tab now supports an editable parent/Tasks draft, exact preview, explicit
+approval and sequential, verified remote creation. See [the current workflow and safety
+limits](WORK_ITEMS.md). This development build remains HOLD for production/publication.
+
+Full target workflow (items beyond WORK_ITEMS.md remain planned):
 
 1. Open an authorized ticket → DevOps Bridge and select an active entity-authorized connection.
 2. Choose Create User Story, Create with Tasks, or link an existing story after scoped validation.

@@ -65,8 +65,9 @@ configure a trusted TLS endpoint or securely provision lab credentials through S
 live-service qualification. Never paste credentials into issues, chat or screenshots.
 
 Connections currently store project names/IDs as explicitly entered; discovery caches the
-canonical project ID. Dedicated stable ID binding, multiple-entity grants, sync policy and
-per-ticket transfer approvals remain pending.
+canonical project ID, which the write gateway and durable operation verify/use. Dedicated
+connection identity lifecycle, multiple-entity grants and sync policy remain pending.
+Per-ticket transfer approvals are implemented for the initial create flow; see WORK_ITEMS.md.
 Project names can change; persist canonical IDs after discovery. Never accept an arbitrary
 base URL as the organization. Connections are denied to all entities until explicitly granted.
 

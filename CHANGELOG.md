@@ -2,6 +2,19 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added the native ticket tab with aligned editable fields, child addition/removal,
+  encrypted short-lived previews, explicit approval and immutable queued operations.
+- Added schema 0.1.3 encrypted work-item outbox, unique ticket/connection intents,
+  fenced leases, exact approved correlations and uncertain-result reconciliation.
+- Added bounded Azure validateOnly/create/query/get operations with canonical project
+  verification and real child hierarchy checks, without blind POST retries.
+- Added fresh native ticket/profile/entity/group authorization before remote writes.
+- Qualified synthetic sandbox parent/child creation and repeat invocation, including
+  creation through the actual native form. Full 1.0 qualification remains HOLD.
+- Avoided PHP 8.5 curl_close deprecation and preferred supported string protocol limits.
+- Invalidated compiled Twig with native CacheManager during installation so fixed
+  archive timestamps cannot leave previous form templates active after an update.
+
 - Added authenticated discovery and scoped caching of project work-item types, field
   constraints/defaults/allowed values and states, preserving unknown derived fields safely.
 - Added eight separate native profile permissions and default-deny ticket transfer policy.
@@ -19,7 +32,7 @@
 - Native lifecycle scaffold and restricted administrative information tab.
 - Azure project connectivity CLI POC and child hierarchy preview generation.
 - Offline validation suite, baseline CI and product planning documentation.
-- Live lifecycle, Azure integration and E2E qualification remain pending.
+- Full-product lifecycle, provider/process matrix and E2E qualification remain pending.
 - Adopted revision-bound ScheduledSend-style quality gates, locked PHPStan/PHPCS tools,
   redacted secret scanning and reproducible candidate packaging with SHA-256/SBOM.
 - Added an aligned native HTTP settings form, configuration shortcut and original SVG mark.

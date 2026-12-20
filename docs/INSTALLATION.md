@@ -19,23 +19,33 @@ disable/reactivation and uninstall/reinstall passed on a GLPI 12.0.3 VM; see
    encrypted Entra/PAT credentials. See CONFIGURATION.md. Real credentials require
    a trusted HTTPS deployment; the HTTP VM is for synthetic form qualification.
 5. Disable the plugin and verify the local schema marker remains. Re-enable it.
-6. Back up before uninstalling in a dedicated disposable lab. Verify the connection table,
+6. Back up before uninstalling in a dedicated disposable lab. Verify the connection/outbox tables,
    plugin schema marker and HTTP defaults are removed,
    GLPI data is intact and no remote calls are made. Reinstall to verify repeatability.
 
-The current lifecycle writes `schema_version=0.1.2` in the native
+The current lifecycle writes `schema_version=0.1.3` in the native
 `plugin:devopsbridge` config context and creates `glpi_plugin_devopsbridge_connectionrecords`
-idempotently, adds metadata/type/transfer fields and initializes separate profile rights.
+idempotently, adds metadata/type/transfer fields, initializes separate profile rights and
+creates `workoperations`/`worknodes` for encrypted approved operations.
 Saving the global form also stores the three HTTP defaults. Updates preserve
 existing connections and credentials. Deactivation preserves data. Uninstall drops the plugin
-connection table and removes its settings; no remote items are deleted. The earlier VM
+connection/outbox tables and removes its settings; no remote items are deleted. The earlier VM
 report describes the previous scaffold, not acceptance of this new schema.
 
 For the lifecycle function harness, set `GLPI_ROOT` to the disposable installation and
 `DEVOPSBRIDGE_DISPOSABLE_LAB=YES`, then run `php tests/glpi-lifecycle.php` from a matching
-CLI environment. It boots GLPI's `testing` environment and requires its dedicated, already
-installed testing database (`tests/config` by default). This exercises lifecycle functions, not UI discovery/activation.
+CLI environment. It boots GLPI's normal kernel with explicit `GLPI_CONFIG_DIR=<root>/tests/config`
+and `GLPI_VAR_DIR=<root>/tests/files` overrides and a dedicated, already installed database
+bound by `DEVOPSBRIDGE_TEST_DATABASE`. It rejects the main lab database. The release archive's
+development-only testing controllers are not required. This tests lifecycle functions, not UI activation.
 Do not point it at a production GLPI database.
+
+For an authorized development refresh with the same version, use the native CLI
+`php bin/console plugin:install devopsbridge --force --username=<administrator>` followed by
+`php bin/console plugin:activate devopsbridge`. Installation invalidates compiled Twig using
+GLPI's native CacheManager, because reproducible archives have fixed file timestamps.
+Simply copying files over an active development version does not run installation hooks.
+The native `php bin/console cache:clear` command is available when diagnosing stale templates.
 
 VM and Docker are equal supported deployment targets of the design. No container-only
 paths or assumptions may enter plugin application logic. Use TESTING.md for the required matrix.

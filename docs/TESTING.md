@@ -1,10 +1,13 @@
 # Testing and quality gates
 
 The 27-check/no-tool results below are historical iteration-01 evidence. The current
-baseline has 40 logic checks, 11 isolated configuration checks, eight packaging tests,
+suite has 315 PHP checks, including 56 gateway, 42 processor fault and 24 draft checks,
+plus eight packaging tests. It uses
 PHPStan level 6 for domain/provider/configuration classes, PSR-12 for runtime PHP,
 six compatibility guard cases, pinned-core adapter analysis level 1, locked development tools,
-Composer advisory auditing and redacted Gitleaks scanning.
+Composer advisory auditing and redacted Gitleaks scanning. Native outbox qualification
+has 33 checks, including independent competing processes, encrypted payloads and fencing.
+See WORK_ITEMS.md and the root WORK_ITEMS_QA.md for exact tested candidates and limitations.
 
 The NexTool comparison increment adds 46 field-rule/privacy/routing checks in
 `tests/preflight.php` and a synthetic composed CLI preview. These are local domain
@@ -55,16 +58,16 @@ This ignored runtime is not a product dependency or release file.
 | GLPI lifecycle | 12.0.3 + subsequently qualified patches; fresh install/upgrade/reinstall/disable/uninstall | Native 12.0.3 fresh/repeat/disable/uninstall PASS; future schema migrations not qualified |
 | Runtime | PHP 8.3/8.4/8.5; MariaDB 10.11 and MySQL 8.0 | PHP 8.3 + MariaDB 10.11 VM PASS; remaining native combinations NOT RUN |
 | Deployment | VM Apache/Nginx and Docker; standard plugin and Marketplace paths | Apache VM and both plugin locations PASS; Nginx/Docker NOT RUN |
-| Azure auth | Entra service principal, rotation/revocation, limited PAT fallback | NOT RUN |
-| Metadata | Agile, Scrum, CMMI, Basic and custom required fields/states | NOT RUN |
-| Hierarchy | parent ID persistence; each Task relation API/Boards UI; append/link/unlink | NOT RUN |
-| Faults | parent/child timeouts after commit; 429 Retry-After; concurrency/crash/lease expiry; ambiguous correlation | NOT RUN |
+| Azure auth | Entra service principal, rotation/revocation, limited PAT fallback | Real sandbox PAT read/create PASS; live Entra/rotation matrix pending |
+| Metadata | Agile, Scrum, CMMI, Basic and custom required fields/states | One real User Story/Task project PASS; full process matrix pending |
+| Hierarchy | parent ID persistence; each Task relation API/Boards UI; append/link/unlink | Initial API and native-form creation PASS; Boards visual/append/link/unlink pending |
+| Faults | parent/child timeouts after commit; 429 Retry-After; concurrency/crash/lease expiry; ambiguous correlation | Synthetic processor faults and native contention/fencing PASS; complete live recovery matrix pending |
 | Sync | per-field authority, revisions/conflicts, private comments, loop prevention, no ticket auto-close | NOT RUN |
 | Events | auth/scope/limits, duplicates/replay/order; polling convergence | NOT RUN |
 | Change gates | approval/window/environment/run/revocation, unavailable dependency denies | NOT RUN |
 | Zabbix | optional absence, host scope, collect data, bounded expiry/cleanup | NOT RUN |
 | Security | negative RBAC/IDOR/entity tests, CSRF/XSS/SQLi/SSRF/path traversal, retention, secret rotation | Native config RBAC/CSRF/invalid input PASS; source scan/audits PASS; full future-feature matrix open |
-| E2E | configuration, preview/template edits, remote hierarchy/progress, denied profiles/entities | Five native config/theme/language/responsive/keyboard/security tests PASS; Azure/ticket workflows NOT RUN |
+| E2E | configuration, preview/template edits, remote hierarchy/progress, denied profiles/entities | Initial native config/connection/ticket creation checks PASS; final-candidate rerun and complete workflow matrix required |
 | Release | PHPStan, GLPI coding standards, audit, secret scan, SBOM, archive | Domain/native adapter PHPStan, PSR-12, audits, Gitleaks, schema validation and packaging tests PASS; catalog and full release review open |
 
 `tests/glpi-lifecycle.php` is the original guarded testing-environment harness and remains

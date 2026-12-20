@@ -1,0 +1,96 @@
+<?php
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+namespace GlpiPlugin\Devopsbridge\Work;
+
+use GlpiPlugin\Devopsbridge\Provider\Azure\Correlation;
+use InvalidArgumentException;
+
+/** Explicitly authored values only. No ticket body, requester data or attachments are copied. */
+final class WorkItemDraft
+{
+    /** @param array<string, mixed> $catalog
+     * @param array<array-key, mixed> $rows Untrusted form rows, validated below.
+     * @return list<array{type:string, fields:array<string, scalar>, correlation:string}>
+     */
+    public static function approve(array $catalog, #[\SensitiveParameter] array $rows): array
+    {
+        if (!array_is_list($rows) || count($rows) < 1 || count($rows) > 51) {
+            throw new InvalidArgumentException('Invalid draft size.');
+        }
+        $approved = [];
+        foreach ($rows as $index => $row) {
+            if (!is_array($row) || array_is_list($row)) {
+                throw new InvalidArgumentException('Invalid draft field structure.');
+            }
+            $type = $index === 0 ? ($catalog['parent_type'] ?? '') : ($catalog['child_type'] ?? '');
+            if (!is_string($type) || $type === '' || !isset($catalog['selected_types'][$type]['fields'])) {
+                throw new InvalidArgumentException('The configured work item type is unavailable.');
+            }
+            $definitions = array_column($catalog['selected_types'][$type]['fields'], null, 'reference');
+            if (!($definitions['System.Tags']['writable'] ?? false)) {
+                throw new InvalidArgumentException('The project must support writable correlation tags.');
+            }
+            $fields = [];
+            foreach ($row as $reference => $raw) {
+                $definition = $definitions[$reference] ?? null;
+                if (
+                    !is_string($reference) || !is_array($definition) || !($definition['writable'] ?? false)
+                    || in_array($reference, WorkItemFields::SERVER_CONTROLLED, true) || !is_string($raw) || strlen($raw) > 32768
+                ) {
+                    throw new InvalidArgumentException('An unsupported field or value was submitted.');
+                }
+                if ($raw === '') {
+                    continue;
+                }
+                $value = match ($definition['type']) {
+                    'integer' => filter_var($raw, FILTER_VALIDATE_INT),
+                    'double' => filter_var($raw, FILTER_VALIDATE_FLOAT),
+                    'boolean' => match ($raw) {
+                        'true', '1' => true, 'false', '0' => false, default => null
+                    },
+                    'string', 'html', 'plainText', 'treePath', 'identity', 'dateTime', 'guid' => $raw,
+                    default => null,
+                };
+                if (
+                    $value === null || ($value === false && $definition['type'] !== 'boolean')
+                    || (is_float($value) && !is_finite($value))
+                ) {
+                    throw new InvalidArgumentException('A field value does not match its discovered type.');
+                }
+                $allowed = $definition['allowed_values'] ?? [];
+                if ($allowed !== [] && !in_array($value, $allowed, true)) {
+                    throw new InvalidArgumentException('A field value is outside the discovered allowed values.');
+                }
+                $fields[$reference] = $value;
+            }
+            if (
+                !is_string($fields['System.Title'] ?? null) || trim($fields['System.Title']) === ''
+                || mb_strlen($fields['System.Title']) > 255
+            ) {
+                throw new InvalidArgumentException('Every work item requires an explicit title.');
+            }
+            // Server-required fields with defaults are left to native Azure process rules.
+            // validateOnly is still authoritative; metadata alone cannot evaluate conditional rules.
+            foreach ($definitions as $reference => $definition) {
+                if (
+                    ($definition['writable'] ?? false) && ($definition['required'] ?? false)
+                    && !in_array($reference, WorkItemFields::SERVER_CONTROLLED, true)
+                    && $reference !== 'System.Tags' && ($definition['default_value'] ?? null) === null
+                    && !isset($fields[$reference])
+                ) {
+                    // Area/iteration/state have provider defaults that metadata may omit.
+                    if (!in_array($reference, ['System.AreaPath', 'System.IterationPath', 'System.State', 'System.Reason'], true)) {
+                        throw new InvalidArgumentException('A required field has no approved value.');
+                    }
+                }
+            }
+            $correlation = Correlation::generate();
+            $approved[] = ['type' => $type, 'fields' => Correlation::apply($fields, $correlation), 'correlation' => $correlation];
+        }
+        if (strlen(json_encode($approved, JSON_THROW_ON_ERROR)) > 524288) {
+            throw new InvalidArgumentException('The approved draft exceeds its budget.');
+        }
+        return $approved;
+    }
+}

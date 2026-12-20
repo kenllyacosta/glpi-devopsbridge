@@ -34,6 +34,12 @@ Capacity and live-service access are unknown; do not interpret S26 as a promised
 
 ## Sprint completion policy
 
+The initial ticket creation increment now has a native tab, editable/approved draft,
+encrypted durable intent, fencing/reconciliation and real sandbox parent/child evidence.
+US06–08 remain partially accepted: existing-item links, reusable templates, blocked-intent
+reapproval and complete recovery/rotation qualification are still open. See WORK_ITEMS.md.
+No roadmap version is accepted solely from this demonstration; later epics remain committed.
+
 Each sprint produces reviewable code, tests, updated traceability and a demonstration
 in a disposable environment. Failed or unavailable mandatory checks keep the story open.
 Reserve time for review, security fixes and dependency updates rather than filling all

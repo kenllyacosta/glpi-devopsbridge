@@ -1,9 +1,10 @@
 # Backup and recovery
 
-Current scaffold stores only a schema marker in native GLPI configuration. Follow GLPI's
+Schema 0.1.3 stores native configuration, entity-scoped connections with encrypted
+credentials, immutable work operations and encrypted node payloads/remote IDs. Follow GLPI's
 normal backup procedures even for plugin installation tests. Disable does not delete data.
 
-Before future migrations, back up the GLPI database, plugin version/configuration, and the
+Before migrations, back up the GLPI database, plugin version/configuration, and the
 GLPI encryption key/configuration using separate access-controlled storage. A database
 without its matching key is not a recoverable credential backup. Protect backup secrets
 and never include them in a release archive, issue or CI artifact.
