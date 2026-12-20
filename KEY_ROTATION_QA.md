@@ -1,5 +1,6 @@
 # Native key rotation and matching recovery — in progress
 
+Normal-rotation and matching-restore rehearsals: **PASS** for the listed exact revisions.
 Stable decision: **HOLD**. This evidence does not accept interrupted recovery or
 post-restore outbound quarantine and does not complete the product roadmap.
 
@@ -36,7 +37,8 @@ main-sandbox verification uses GET only. No remote Work Item was created or modi
 
 The expanded probe and harness now target isolated CI and four Docker engine/location
 cells, with cron disabled, loopback-only HTTP and no browser execution during rotation.
-Those new native rotation/recovery cells are **NOT RUN** at this report revision.
+The first implementation required the corrections preserved below. The corrected native
+rotation/recovery cells now PASS for the exact source recorded in the completed matrix.
 Source `42e1497` passed ten baseline CI jobs; that baseline did not run rotation automatically.
 
 The first integrated source `1a21900`, CI 50688706405, failed the native rotation step:
@@ -66,8 +68,42 @@ and expands that one known implied charset. Raw backups remain the restoration i
 Six Python tests cover quoted ENUM/SET values, preservation of rows/directives/line ends,
 idempotence, real schema/data/counter differences, private output, overwrite refusal and
 unrelated/symlink refusal. Full native/Docker repetition of the corrected comparison
-is still pending. This is canonical logical comparison, not a claim that raw MySQL
+passed in the completed matrix below. This is canonical logical comparison, not a claim that raw MySQL
 dump text is unchanged after the first restore.
+
+## Completed normal-rotation and matching-restore matrix
+
+Source `0aee60c9a379ca6282965bdddd5bc7eaf426df35`,
+[CI 50690696798](https://github.com/kenllyacosta/glpi-devopsbridge/actions/runs/50690696798):
+all ten jobs PASS. Each native environment runs the 150 existing outbox/authorization,
+44 observation and 39 key-rotation checks, plus seeded exact proof restoration and
+original database/key cleanup. Six Python canonicalization tests also PASS in the PHP matrix.
+
+| Environment | PHP / database | Rotation and matching restoration |
+|---|---|---|
+| Native CI | PHP 8.3.38 / MariaDB 10.11.20 | PASS; no redundant charset expansion |
+| Docker plugins | PHP 8.5.14 / MySQL 8.4.13 | PASS; 1514 original / 0 restored expansions |
+| Docker marketplace | PHP 8.5.14 / MySQL 8.4.13 | PASS; 1514 original / 0 restored expansions |
+| Docker plugins | PHP 8.5.14 / MariaDB 10.11.20 | PASS; no redundant charset expansion |
+| Docker marketplace | PHP 8.5.14 / MariaDB 10.11.20 | PASS; no redundant charset expansion |
+
+These initial CI cells use the fc6772e runtime; the integration with the qualified
+observation/contrast runtime from main must pass again before merging this increment.
+
+The traditional VM independently runs all six Python tests, including POSIX symlink and
+private-file checks. `key-rotation-mysql-canonical-local-attempt-01.log`: the actual failed
+MySQL raw backups become byte-identical under the narrow documented rule; independent
+SHA-256 checks confirm both raw backups remain unchanged.
+
+`key-rotation-mysql-plugins-local-attempt-02.log`: complete local Docker repetition PASS,
+using the final documented observation archive
+`c9bdb21db81d9db658e9243197e3a7008fd5317ca080e18874500b6b6d035897`, runtime manifest
+`c3b0e0d0c47aca2f392a7f8e448824cf2babf98ed54428426444354c526919c8`.
+It passes lifecycle, 150 + 44 + 39 native checks, both restorations, native browser
+configuration/assets/PAT controls and all 154 installed-file verification. The harness
+removes only its freshly created project containers/volumes after completion. Its private
+evidence is under `.qa-tmp/container-mysql-plugins-wpzBNr0u/evidence` in the VM QA checkout;
+raw SQL and keys are in a separate private directory and are not uploaded.
 
 Native GLPI key generation writes the key before migrating database values. The normal
 success and matching-restore rehearsals do not prove interrupted-rotation atomicity.
