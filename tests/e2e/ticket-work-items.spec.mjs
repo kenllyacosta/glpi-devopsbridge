@@ -87,8 +87,14 @@ test('editable preview, explicit approval and real parent/child creation from na
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const label = page.locator('[data-devopsbridge-ticket] > form').first().getByText('Connection', { exact: true });
     await expect(label).toBeVisible({ timeout: 5000 });
-    const connectionLabel = await label.boundingBox({ timeout: 5000 });
-    expect(connectionLabel.height).toBeLessThan(35);
+    const connectionLabel = await label.evaluate(element => {
+      const style = getComputedStyle(element);
+      return { width: element.getBoundingClientRect().width, lineHeight: parseFloat(style.lineHeight),
+        textHeight: element.getBoundingClientRect().height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+          - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth) };
+    });
+    expect(connectionLabel.width).toBeGreaterThan(200);
+    expect(connectionLabel.textHeight).toBeLessThanOrEqual(connectionLabel.lineHeight + 1);
     await page.screenshot({ path: 'test-results/ticket-preview-mobile.png', fullPage: true });
     await page.setViewportSize({ width: 1440, height: 1000 });
     const invalid = await page.request.post(route, { headers, form: { tickets_id: ticket, connections_id: '8', action: 'confirm',
