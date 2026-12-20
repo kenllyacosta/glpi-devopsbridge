@@ -10,10 +10,10 @@ Source requirement IDs refer to sections 1–22 of the project specification.
 | R03 source-of-truth boundaries | US10, US14 | ARCHITECTURE ADR-002 | no auto-close; authority conflicts | DESIGN |
 | R04 modular contracts | US01, US04 | src/Contract, src/Provider/Azure | unit contract tests | PARTIAL |
 | R05 multiple connections/discovery | US03–05 | read-only CLI project POC; CONFIGURATION.md | live auth, all metadata/process types, scoped CRUD | PARTIAL; live NOT RUN |
-| R06 ticket → parent/Tasks | US06–08 | WorkItemPreview.php; ADR-003/004 | preview edit, remote hierarchy, partial retry/concurrency | 40 logic checks cover preview/settings subset; no live creation |
-| R06.4 hierarchy | US07 | official Hierarchy-Reverse preview | expanded relations GET and Boards UI | preview PASS; remote NOT RUN |
+| R06 ticket → parent/Tasks | US06–08 | TicketTab, TicketWorkPolicy, WorkItemDraft, WorkItemProcessor; WORK_ITEMS.md | preview edit, remote hierarchy, partial retry/concurrency | Initial native UI + real sandbox creation PASS; complete story scope still PARTIAL |
+| R06.4 hierarchy | US07 | Azure WorkItemGateway and read-back verification | expanded relations GET and Boards UI | REST hierarchy PASS; separate Boards visual check pending |
 | R06.5 process compatibility | US05, US06 | ADR-004 | Agile/Scrum/CMMI/Basic/custom | DESIGN |
-| R06.6 idempotency | US07, US08 | ADR-003 | timeout after commit, crashes, lease expiry, parallel clicks | DESIGN; deterministic preview is not idempotency proof |
+| R06.6 idempotency | US07, US08 | NativeWorkStore, WorkItemProcessor; WORK_ITEMS.md | timeout after commit, crashes, lease expiry, parallel clicks | Unit faults, native contenders/fencing and repeated live invocation PASS; full recovery/reapproval still pending |
 | R07 synchronization | US10 | ADR-002, CONFIGURATION.md | conflicts, private comments, loop prevention | DESIGN |
 | R08 webhooks/automatic actions | US11, US12 | WEBHOOKS.md | forged/duplicate/replay/order/rate and offline polling | DESIGN |
 | R09 Repos/Pipelines | US13 | AZURE_DEVOPS.md | native links, artifact privacy | DESIGN |
@@ -25,11 +25,11 @@ Source requirement IDs refer to sections 1–22 of the project specification.
 | R15 lifecycle/storage | US02 | native Config marker/defaults; ADR planned tables | install/upgrade/disable/uninstall, backup restore | VM lifecycle PASS; exact database snapshot restore PASS; future migrations/application recovery pending |
 | R16 catalog/package | US19 | devopsbridge.xml draft, MARKETPLACE.md | official parser/review, URLs, package/checksum | HOLD |
 | R17 QA | US18 | logic/adapter/prerequisite/package/native probes, Playwright, TESTING.md | full unit/integration/E2E/security matrix | Implemented scaffold VM checks PASS; provider/full product matrix pending |
-| R18 CI/CD | US18, US19 | .github/workflows/ci.yml | GitHub CI execution; artifacts/SBOM | PARTIAL; workflow NOT RUN |
+| R18 CI/CD | US18, US19 | .github/workflows/ci.yml | GitHub CI execution; artifacts/SBOM | Baseline run 50639768619 PASS; new outbox CI increment requires its own run |
 | R19 documentation | All | root policies + docs/ + docs/es/ | installation rehearsal; editorial review | Initial docs present; future features explicitly planned |
 | R20 planning | US01 | BACKLOG.md, this matrix | scope/dependency review | Initial planning complete |
 | R21 stable acceptance | US20 | RELEASE_CHECKLIST.md, VM_QA_REPORT.md | all mandatory gates PASS, GO decision | HOLD |
-| R22 first iteration | US01–08 | scaffold + research + native VM + POC preview | live lifecycle/connectivity/create | Native scaffold PASS; Azure connection/create still NOT RUN |
+| R22 first iteration | US01–08 | scaffold + research + native VM + durable ticket flow | live lifecycle/connectivity/create | Native initial lifecycle/connectivity/create PASS; complete product remains HOLD |
 
 Evidence must identify source revision, tool version, environment, command, timestamp,
 redacted result and artifact location. No simulated tests may be labeled integration PASS.

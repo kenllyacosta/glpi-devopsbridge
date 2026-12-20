@@ -17,8 +17,26 @@ Si falta User Story, el plugin informa y no sustituye el tipo automáticamente. 
 transferencias aprobadas de datos de tickets permanecen desactivadas de forma predeterminada.
 
 La configuración general permite guardar tiempos de conexión/solicitud y el límite de
-respuesta mediante controles nativos alineados. Esta versión todavía no crea User Stories ni Tasks desde tickets. Incluye una POC por CLI
-que consulta el proyecto y un generador de vista previa probado sin conexión.
+respuesta mediante controles nativos alineados. Ya se pueden crear historias y Tasks
+desde la pestaña **DevOps Bridge** del ticket en el entorno de pruebas.
+
+1. El administrador debe activar **Permitir transferencias aprobadas de datos de tickets**
+   e importar los metadatos del proyecto. Los técnicos necesitan permisos de visualización
+   y creación del plugin, además de lectura y actualización sobre el ticket.
+2. Abra la pestaña del ticket, seleccione una conexión de la misma entidad y ábrala.
+3. Redacte el título y la información autorizada. Agregue, edite o quite Tasks.
+4. Pulse **Vista previa** y revise todos los campos. No se copian automáticamente los
+   datos del ticket ni sus adjuntos. El contenido y los criterios los redacta el técnico.
+5. Marque la aprobación de transferencia y guarde la operación. Todavía no se crea nada
+   en Azure DevOps en este paso.
+6. Pulse **Procesar siguiente elemento** para la historia y para cada Task. La relación
+   padre se verifica mediante la API, antes de permitir el siguiente elemento.
+7. Si aparece un resultado incierto, use **Reconciliar resultado incierto**. No repita
+   manualmente la creación en Azure: una respuesta perdida puede haber creado el elemento.
+
+Las plantillas, la vinculación de historias existentes, la sincronización y los demás
+módulos siguen pendientes. El ticket nunca se cierra automáticamente. Consulte las
+[limitaciones actuales](../WORK_ITEMS.md) antes de usar este incremento de desarrollo.
 
 Para probar la conexión, un operador debe suministrar al proceso las variables
 `DEVOPSBRIDGE_ORG`, `DEVOPSBRIDGE_PROJECT`, `DEVOPSBRIDGE_AUTH` (`entra` o `pat`) y
@@ -26,8 +44,6 @@ Para probar la conexión, un operador debe suministrar al proceso las variables
 y un proyecto de laboratorio autorizado. No guardar tokens en comandos, archivos versionados
 ni capturas. La POC solo consulta; no crea ni modifica elementos.
 
-El flujo previsto para 0.2 permite elegir una conexión autorizada desde el ticket, redactar
-la historia y sus criterios, seleccionar una plantilla opcional, editar las Tasks y confirmar
-una vista previa. Se creará primero la historia y después las Tasks con jerarquía real.
-Los errores parciales conservarán la historia y las Tasks correctas; los resultados inciertos
-se reconciliarán antes de reintentar. El ticket de GLPI no se cerrará automáticamente.
+Las operaciones ya aprobadas son inmutables. Un cambio de credenciales o del proceso
+las deja en revisión; el flujo de reaprobación y recuperación todavía está pendiente.
+No se ha publicado una versión estable ni recibido aprobación de GLPI Marketplace.

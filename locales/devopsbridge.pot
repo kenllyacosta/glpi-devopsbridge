@@ -189,3 +189,111 @@ msgstr ""
 
 msgid "Metadata import failed. Check work item read permissions and HTTP limits."
 msgstr ""
+
+msgid "Add task"
+msgstr ""
+
+msgid "Connection"
+msgstr ""
+
+msgid "Approved operation saved. Process each item below."
+msgstr ""
+
+msgid "Ask an administrator to review the connection."
+msgstr ""
+
+msgid "Azure DevOps may apply process defaults and rules. The server validates every item before creation."
+msgstr ""
+
+msgid "I approve transferring exactly this information to the selected project."
+msgstr ""
+
+msgid "Open connection"
+msgstr ""
+
+msgid "Operation result"
+msgstr ""
+
+msgid "Parent"
+msgstr ""
+
+msgid "Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse."
+msgstr ""
+
+msgid "Pending error"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Process next item"
+msgstr ""
+
+msgid "Reconcile uncertain result"
+msgstr ""
+
+msgid "Reconcile uncertain results before retrying."
+msgstr ""
+
+msgid "Remove task"
+msgstr ""
+
+msgid "Review the exact fields before approval"
+msgstr ""
+
+msgid "Save approved operation"
+msgstr ""
+
+msgid "Saved operation"
+msgstr ""
+
+msgid "Select a connection"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "The operation could not proceed. Review permissions, connection policy and required fields."
+msgstr ""
+
+msgid "This ticket already has a saved operation for this connection."
+msgstr ""
+
+msgid "Ticket transfer is disabled, metadata has expired, or permission is missing."
+msgstr ""
+
+msgid "Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically."
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Validating"
+msgstr ""
+
+msgid "Sending"
+msgstr ""
+
+msgid "Verifying"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "Uncertain"
+msgstr ""
+
+msgid "Reconciling"
+msgstr ""
+
+msgid "No pending item"
+msgstr ""
+
+msgid "Lease changed"
+msgstr ""
+
+msgid "Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval."
+msgstr ""

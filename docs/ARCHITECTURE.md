@@ -144,10 +144,12 @@ All names start `glpi_plugin_devopsbridge_`; use GLPI key sign/charset/collation
 | synchistories | operation/event reference, direction, outcome, redacted diff, expiry |
 | deployments | change, approved environment, pipeline/run/version, window, evidence links, revoked state |
 
-Tables are a design, not installed yet. Versioned migrations must support rerun after
-interruption and preserve data on disable. Uninstall policy will require backup and explicit
-local deletion semantics; remote items are never deleted. The scaffold removes only its
-schema marker and HTTP defaults; the new mapping/routing services persist no data.
+The table above lists logical design names. Installed schema 0.1.3 currently contains
+`connectionrecords`, `workoperations` and `worknodes`; other tables remain planned.
+Versioned installation is additive/repeatable and preserves data on disable. Uninstall
+removes these plugin-owned tables/configuration/rights, never remote items. Back up first.
+Mapping/routing services still persist no data. See WORK_ITEMS.md for the implemented
+interactive processor, encrypted intent, fencing, scope revalidation and recovery limits.
 
 ## Stable scope and future work
 

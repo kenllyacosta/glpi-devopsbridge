@@ -200,6 +200,29 @@ final class ConnectionRecord extends CommonDBTM
         ) {
             throw new RuntimeException('Connection is inactive or inaccessible.');
         }
+        return $this->credentialAuthentication();
+    }
+
+    public function gatewayForTicket(TicketWorkPolicy $policy): \GlpiPlugin\Devopsbridge\Contract\WorkItemGatewayInterface
+    {
+        $authorized = $policy->connection();
+        if ((int) $authorized->fields['id'] !== (int) ($this->fields['id'] ?? 0)) {
+            throw new RuntimeException('Connection does not match ticket authorization.');
+        }
+        $catalog = $authorized->cachedMetadata();
+        if ($catalog === null) {
+            throw new RuntimeException('Provider metadata needs review.');
+        }
+        return new \GlpiPlugin\Devopsbridge\Provider\Azure\WorkItemGateway(
+            new Connection($authorized->fields['organization'], $catalog['project']['id']),
+            $catalog['project']['name'],
+            $authorized->credentialAuthentication(),
+            limits: Config::getConfigurationValues('plugin:devopsbridge'),
+        );
+    }
+
+    private function credentialAuthentication(): AuthenticationProviderInterface
+    {
         $key = new GLPIKey();
         if ($key->get() === null) {
             throw new RuntimeException('GLPI encryption key is unavailable.');

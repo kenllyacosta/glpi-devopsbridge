@@ -1,0 +1,168 @@
+<?php
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+namespace GlpiPlugin\Devopsbridge;
+
+use CommonGLPI;
+use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Devopsbridge\Persistence\WorkSchema;
+use GlpiPlugin\Devopsbridge\Provider\Azure\Connection;
+use GlpiPlugin\Devopsbridge\Work\WorkItemFields;
+use RuntimeException;
+use Session;
+use Ticket;
+
+final class TicketTab extends CommonGLPI
+{
+    public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
+    {
+        return $item instanceof Ticket && Rights::allowed(Rights::VIEW) && $item->can($item->getID(), READ)
+            ? self::createTabEntry(__('DevOps Bridge', 'devopsbridge'), icon: 'ti ti-git-branch') : '';
+    }
+
+    public static function displayTabContentForItem(CommonGLPI $item, $tabnum = 1, $withtemplate = 0)
+    {
+        if (!$item instanceof Ticket) {
+            return false;
+        }
+        self::render((int) $item->getID());
+        return true;
+    }
+
+    public static function ticket(int $id): Ticket
+    {
+        Session::checkValidSessionId();
+        $ticket = new Ticket();
+        if (!Rights::allowed(Rights::VIEW) || $id < 1 || !$ticket->can($id, READ)) {
+            throw new RuntimeException('Ticket integration is not accessible.');
+        }
+        return $ticket;
+    }
+
+    public static function statusLabel(string $state): string
+    {
+        return match ($state) {
+            'ready' => __('Ready', 'devopsbridge'),
+            'validating' => __('Validating', 'devopsbridge'),
+            'sending' => __('Sending', 'devopsbridge'),
+            'verifying' => __('Verifying', 'devopsbridge'),
+            'completed' => __('Completed', 'devopsbridge'),
+            'blocked' => __('Blocked', 'devopsbridge'),
+            'uncertain' => __('Uncertain', 'devopsbridge'),
+            'reconciling' => __('Reconciling', 'devopsbridge'),
+            'idle' => __('No pending item', 'devopsbridge'),
+            'lease_lost' => __('Lease changed', 'devopsbridge'),
+            default => __('Unknown', 'devopsbridge'),
+        };
+    }
+
+    /** @param list<array<string, string>> $draft
+     * @param array<string, mixed>|null $preview
+     */
+    public static function render(
+        int $ticketId,
+        int $connectionId = 0,
+        array $draft = [],
+        ?array $preview = null,
+        string $message = '',
+    ): void {
+        $ticket = self::ticket($ticketId);
+        $entityId = (int) $ticket->fields['entities_id'];
+        global $DB, $CFG_GLPI;
+        $connections = [0 => __('Select a connection', 'devopsbridge')];
+        foreach (
+            $DB->request(['SELECT' => ['id', 'name'], 'FROM' => ConnectionRecord::getTable(),
+            'WHERE' => ['entities_id' => $entityId, 'is_active' => 1], 'ORDER' => ['name ASC']]) as $row
+        ) {
+            $connections[(int) $row['id']] = $row['name'];
+        }
+        $forms = [];
+        $canCreate = false;
+        if ($connectionId > 0) {
+            try {
+                $connection = (new TicketWorkPolicy($ticketId, $connectionId))->connection();
+                $catalog = $connection->cachedMetadata();
+                $canCreate = true;
+                $draft = $draft === [] ? [[]] : $draft;
+                foreach ($draft as $index => $values) {
+                    $type = $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
+                    $controls = [];
+                    foreach ($catalog['selected_types'][$type]['fields'] as $field) {
+                        if (!($field['writable'] ?? false) || in_array($field['reference'], WorkItemFields::SERVER_CONTROLLED, true)) {
+                            continue;
+                        }
+                        if (
+                            !in_array($field['reference'], ['System.Title', 'System.Description', 'System.AssignedTo', 'System.Tags',
+                            'System.AreaPath', 'System.IterationPath', 'Microsoft.VSTS.Common.AcceptanceCriteria',
+                            'Microsoft.VSTS.Common.Priority', 'Microsoft.VSTS.Scheduling.StoryPoints', 'Microsoft.VSTS.Common.Activity',
+                            'Microsoft.VSTS.Scheduling.OriginalEstimate', 'Microsoft.VSTS.Scheduling.RemainingWork',
+                            'Microsoft.VSTS.Scheduling.CompletedWork'], true) && !($field['required'] ?? false)
+                        ) {
+                            continue;
+                        }
+                        $choices = ['' => ''];
+                        foreach ($field['allowed_values'] as $choice) {
+                            $choices[(string) $choice] = (string) $choice;
+                        }
+                        if ($field['type'] === 'boolean') {
+                            $choices = ['' => '', 'true' => __('Yes'), 'false' => __('No')];
+                        }
+                        $controls[] = $field + ['value' => $values[$field['reference']] ?? '', 'choices' => $choices];
+                    }
+                    $forms[] = ['type' => $type, 'controls' => $controls];
+                }
+            } catch (RuntimeException) {
+                $message = __('Ticket transfer is disabled, metadata has expired, or permission is missing.', 'devopsbridge')
+                    . ' ' . __('Ask an administrator to review the connection.', 'devopsbridge');
+            }
+        }
+        $operations = [];
+        $existingForConnection = false;
+        foreach (
+            $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['tickets_id' => $ticketId, 'entities_id' => $entityId],
+            'ORDER' => ['id DESC'], 'LIMIT' => 100]) as $operation
+        ) {
+            $existingForConnection = $existingForConnection || (int) $operation['connections_id'] === $connectionId;
+            $record = new ConnectionRecord();
+            $url = null;
+            if ($record->getFromDB((int) $operation['connections_id']) && (int) $record->fields['entities_id'] === $entityId) {
+                $metadata = $record->cachedMetadata();
+                if (
+                    $metadata !== null && hash_equals(
+                        $operation['connection_fingerprint'],
+                        hash('sha256', $record->fingerprint() . ':' . $metadata['snapshot'])
+                    )
+                ) {
+                    $url = new Connection($record->fields['organization'], $operation['project_guid']);
+                }
+            }
+            $nodes = [];
+            foreach (
+                $DB->request(['SELECT' => ['id', 'sequence', 'type', 'state', 'remote_id', 'last_code'],
+                'FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $operation['id']], 'ORDER' => ['sequence ASC']]) as $node
+            ) {
+                $nodes[] = $node + ['state_label' => self::statusLabel($node['state']),
+                    'url' => $url !== null && (int) $node['remote_id'] > 0
+                    ? $url->workItemUrl((int) $node['remote_id']) : null];
+            }
+            $operations[] = ['id' => (int) $operation['id'], 'connection' => (int) $operation['connections_id'], 'nodes' => $nodes,
+                'can_process' => Rights::allowed(Rights::CREATE) && (int) $operation['users_id'] === (int) Session::getLoginUserID(),
+                'pending' => count(array_filter($nodes, static fn($node) => in_array(
+                    $node['state'],
+                    ['ready', 'validating', 'sending', 'verifying', 'reconciling'],
+                    true
+                ))) > 0,
+                'uncertain' => count(array_filter($nodes, static fn($node) => $node['state'] === 'uncertain')) > 0];
+        }
+        if ($existingForConnection) {
+            $canCreate = false;
+            $forms = [];
+            $message = $message === '' ? __('This ticket already has a saved operation for this connection.', 'devopsbridge') : $message;
+        }
+        TemplateRenderer::getInstance()->display('@devopsbridge/ticket.html.twig', [
+            'target' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php', 'ticket_id' => $ticketId,
+            'connections' => $connections, 'connection_id' => $connectionId, 'forms' => $forms, 'can_create' => $canCreate,
+            'preview' => $preview, 'message' => $message, 'operations' => $operations,
+        ]);
+    }
+}

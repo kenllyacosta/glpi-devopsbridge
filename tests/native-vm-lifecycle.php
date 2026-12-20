@@ -25,6 +25,12 @@ if (!isset($states[$expectedState]) || !$plugin->getFromDBByCrit(['directory' =>
     throw new RuntimeException('Unexpected native plugin state');
 }
 $values = Config::getConfigurationValues('plugin:devopsbridge');
+global $DB;
+foreach (['glpi_plugin_devopsbridge_workoperations', 'glpi_plugin_devopsbridge_worknodes'] as $table) {
+    if ($DB->tableExists($table, false) !== ($phase !== 'removed')) {
+        throw new RuntimeException('Unexpected outbox table lifecycle state');
+    }
+}
 if ($phase === 'removed') {
     foreach (['schema_version', 'connect_timeout', 'request_timeout', 'response_limit_kib'] as $key) {
         if (array_key_exists($key, $values)) {
@@ -32,7 +38,7 @@ if ($phase === 'removed') {
         }
     }
 } elseif (in_array($phase, ['fresh', 'seed', 'preserved'], true)) {
-    if (($values['schema_version'] ?? null) !== '0.1.2') {
+    if (($values['schema_version'] ?? null) !== '0.1.3') {
         throw new RuntimeException('Schema marker missing');
     }
     if ($phase === 'fresh') {
