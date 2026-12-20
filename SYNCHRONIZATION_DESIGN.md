@@ -4,7 +4,8 @@ Status: domain, GET-only reader, collector, native policy/persistence and UI imp
 as a schema 0.1.8 candidate (138 observation-specific offline checks; 692 total).
 Native storage, exact VM runtime, HTTP roles/entities/native-origin protection, independent
 sandbox reads and translated theme/mobile alignment passed for manual observations.
-Final documented archive verification and field synchronization acceptance remain pending.
+The documented exact archive and its identical tested runtime passed VM verification;
+see OBSERVATIONS_QA.md. Field synchronization acceptance remains pending.
 Preserve the original creation/recovery
 and existing-root controls. Do not treat a provider GET or an updated snapshot as
 bidirectional synchronization acceptance.

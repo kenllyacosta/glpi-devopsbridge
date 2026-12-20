@@ -1,5 +1,6 @@
-# Manual observation qualification — in progress
+# Manual Work Item observation qualification
 
+Bounded experimental manual observation runtime: **PASS** for the exact tested archive.
 Stable decision: **HOLD**. Schema 0.1.8 adds manual inbound observation only.
 It does not complete the synchronization milestone or qualify a stable release.
 
@@ -95,7 +96,10 @@ No live-creation scenario was selected. No existing stateful create/renewal case
 appended-child + 24 renewal + 40 observation independent native/live read checks (126 total).
 No remote mutation is performed by these probes; original approvals/queue remain unchanged.
 
-Final documented archive reinstallation and complete regression: **NOT RUN**.
+Final documented archive reinstallation: **PASS**, recorded below. The 16 original browser
+regressions passed before the local caption-only changes; both affected observation UI
+scenarios and all 126 cross-increment reads passed on the final runtime. No unrelated
+feature requalification or full product acceptance is inferred from this increment.
 Live Entra ID and broad Azure process compatibility remain separate unresolved gates.
 
 No remote Work Item writes, automatic ticket closure, provider comments, identity transfer,
@@ -165,3 +169,25 @@ and optional manual review of the corrected captures remain separate open items.
 `observation-c9c4cd5-native-evidence.log`: all 126 cross-increment native/Azure read
 checks and exact 154-file verification PASS again. No provider write or creation-case
 replay occurs. The documented final archive must be verified separately after doc changes.
+
+## Final documented archive
+
+Source `39f692369d3846effde1045f896dea9d2b28e8e4`, push CI 50690100994 and PR CI
+50690105609: all twenty jobs PASS. Runtime manifest remains the qualified
+`c3b0e0d0c47aca2f392a7f8e448824cf2babf98ed54428426444354c526919c8`.
+
+- Final archive `c9bdb21db81d9db658e9243197e3a7008fd5317ca080e18874500b6b6d035897`.
+- CI artifact 17391614741 ZIP
+  `03e85d4e37123d935c44f0a96abdffec4efa30899ceb214b4f678072e88a854c`.
+
+Independent clean Windows build matches the archive exactly. A fresh coordinated private
+backup preceded whole-directory replacement and native forced reinstall/activation.
+`observation-39f6923-final-archive-attempt-01.log`: all 154 installed files exact and
+40 independent native/Azure observation checks PASS after final installation. Runtime
+files are byte-identical to the tested c9c4cd5 UI/contrast and 126-read qualification;
+only documentation changed. No runtime overlay was used.
+
+The subsequent root-only report/design update is excluded by the package allowlist and
+must reproduce this same archive. Capture-export approval remains pending; no corrected
+image was exported through an alternate route. Numeric-only geometry/contrast inspection
+was used instead. Full accessibility and all later roadmap gates remain open.
