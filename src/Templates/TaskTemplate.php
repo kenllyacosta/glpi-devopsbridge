@@ -87,6 +87,17 @@ final readonly class TaskTemplate
         return array_merge($draft, $this->tasks);
     }
 
+    /** @param list<array<string, string>> $draft
+     * @return list<array<string, string>>
+     */
+    public function appendTasksTo(#[\SensitiveParameter] array $draft): array
+    {
+        if (count($draft) + count($this->tasks) > 50) {
+            throw new InvalidArgumentException('At most fifty children are permitted in one Task batch.');
+        }
+        return array_merge($draft, $this->tasks);
+    }
+
     /** @return array<string, mixed> */
     public function __debugInfo(): array
     {

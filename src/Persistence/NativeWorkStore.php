@@ -7,6 +7,7 @@ use Closure;
 use GLPIKey;
 use Glpi\Exception\Database\StatementException;
 use GlpiPlugin\Devopsbridge\Contract\WorkStoreInterface;
+use GlpiPlugin\Devopsbridge\Links\ExistingParent;
 use GlpiPlugin\Devopsbridge\Provider\Azure\Correlation;
 use GlpiPlugin\Devopsbridge\Work\CreatedWorkItem;
 use GlpiPlugin\Devopsbridge\Work\LeaseLostException;
@@ -61,7 +62,8 @@ final class NativeWorkStore implements WorkStoreInterface
         global $DB;
         $DB->beginTransaction();
         try {
-            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + ['intent_hash' => $digest, 'created_at' => time()]);
+            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + ['kind' => 'create', 'create_guard' => 'create',
+                'intent_hash' => $digest, 'created_at' => time()]);
             $id = (int) $DB->insertId();
             (new NativeLinkStore($this->scope, $this->authorize))->reserveCreation($id);
             foreach ($approved as $sequence => $entry) {
@@ -81,7 +83,8 @@ final class NativeWorkStore implements WorkStoreInterface
                 throw $error;
             }
             // The unique ticket/connection constraint serializes double clicks, including concurrent actors.
-            $rows = iterator_to_array($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => $this->scope->criteria()]));
+            $rows = iterator_to_array($DB->request(['FROM' => WorkSchema::OPERATIONS,
+                'WHERE' => $this->scope->criteria() + ['kind' => 'create']]));
             $existing = reset($rows);
             if (!$existing || !hash_equals($existing['intent_hash'], $digest)) {
                 throw new RuntimeException('An existing operation requires review; its approved intent cannot be replaced.');
@@ -97,7 +100,7 @@ final class NativeWorkStore implements WorkStoreInterface
         $DB->beginTransaction();
         try {
             $links = new NativeLinkStore($this->scope, $this->authorize);
-            $links->fenceCreation($operationId, $links->creationRootId($operationId));
+            $links->fenceOperation($operationId);
             $node = $this->claimNode($operationId, $owner, $now, $reconcile);
             $DB->commit();
             return $node;
@@ -110,6 +113,126 @@ final class NativeWorkStore implements WorkStoreInterface
         }
     }
 
+    /** One explicitly approved child-only batch; sequence zero is never sent to the provider.
+     * @param list<array{type:string, fields:array<string, scalar>, correlation:string}> $approved
+     */
+    public function enqueueAppend(
+        ExistingParent $parent,
+        #[\SensitiveParameter] array $approved,
+        string $approvalKey,
+        int $expectedVersion,
+    ): int {
+        ($this->authorize)();
+        if (
+            !preg_match('/\A[0-9a-f]{64}\z/D', $approvalKey) || $expectedVersion < 1
+            || !array_is_list($approved) || count($approved) < 1 || count($approved) > 50
+            || $parent->identity->entityId !== $this->scope->entityId || $parent->identity->projectGuid !== $this->scope->projectGuid
+        ) {
+            throw new InvalidArgumentException('Invalid approved Task batch.');
+        }
+        foreach ($approved as &$entry) {
+            if (
+                !is_string($entry['type'] ?? null) || $entry['type'] === '' || strlen($entry['type']) > 255
+                || !is_string($entry['correlation'] ?? null)
+            ) {
+                throw new InvalidArgumentException('Invalid approved Task.');
+            }
+            $this->validateFields($entry['fields'] ?? null);
+            Correlation::validate($entry['correlation']);
+            $entry['fields'] = Correlation::apply($entry['fields'], $entry['correlation']);
+            ksort($entry['fields']);
+        }
+        unset($entry);
+        $json = json_encode(['root_id' => $parent->rootId, 'remote_id' => $parent->identity->remoteId,
+            'revision' => $parent->revision, 'children' => $approved], JSON_THROW_ON_ERROR);
+        if (strlen($json) > 524288) {
+            throw new InvalidArgumentException('Approved Task batch exceeds its budget.');
+        }
+        $digest = hash('sha256', $json);
+        global $DB;
+        $DB->beginTransaction();
+        try {
+            ($this->authorize)();
+            $existing = $this->appendApproval($approvalKey, $digest, $parent->rootId);
+            if ($existing !== null) {
+                $DB->commit();
+                return $existing;
+            }
+            $links = new NativeLinkStore($this->scope, $this->authorize);
+            $links->fenceAppend($parent->rootId, $expectedVersion);
+            $target = $links->linkedParent();
+            if ($target['identity'] != $parent->identity || $links->hasPendingWork(true)) {
+                throw new RuntimeException('The parent changed or another incomplete batch requires review.');
+            }
+            $connection = new \GlpiPlugin\Devopsbridge\ConnectionRecord();
+            if (!$connection->getFromDB($this->scope->connectionId)) {
+                throw new RuntimeException('Connection is unavailable.');
+            }
+            foreach ($approved as $entry) {
+                if ($entry['type'] !== $connection->fields['child_type']) {
+                    throw new RuntimeException('The approved child type changed.');
+                }
+            }
+            $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + ['kind' => 'append', 'create_guard' => null,
+                'roots_id' => $parent->rootId, 'approval_key' => $approvalKey, 'intent_hash' => $digest, 'created_at' => time()]);
+            $id = (int) $DB->insertId();
+            $DB->insert(WorkSchema::NODES, ['operations_id' => $id, 'sequence' => 0, 'type' => $parent->identity->type,
+                'payload' => $this->encryptPayload([]), 'correlation' => Correlation::generate(), 'state' => 'completed',
+                'remote_id' => $parent->identity->remoteId, 'remote_revision' => $parent->revision, 'updated_at' => time()]);
+            foreach ($approved as $index => $entry) {
+                $DB->insert(WorkSchema::NODES, ['operations_id' => $id, 'sequence' => $index + 1, 'type' => $entry['type'],
+                    'payload' => $this->encryptPayload($entry['fields']), 'correlation' => $entry['correlation'], 'updated_at' => time()]);
+            }
+            if (
+                Log::$use_queue || !Log::history(
+                    $this->scope->ticketId,
+                    Ticket::class,
+                    [0, '', 'DevOps Bridge: approved Task batch ' . $id . ' for parent ' . $parent->identity->remoteId],
+                    '',
+                    Log::HISTORY_LOG_SIMPLE_MESSAGE
+                )
+            ) {
+                throw new RuntimeException('Task batch approval audit could not be recorded.');
+            }
+            $DB->commit();
+            return $id;
+        } catch (Throwable $error) {
+            $DB->rollBack();
+            if ($error instanceof LeaseLostException || ($error instanceof StatementException && (int) $error->getCode() === 1062)) {
+                $existing = $this->appendApproval($approvalKey, $digest, $parent->rootId);
+                if ($existing !== null) {
+                    return $existing;
+                }
+            }
+            throw $error;
+        }
+    }
+
+    private function appendApproval(string $key, string $digest, int $rootId): ?int
+    {
+        global $DB;
+        $row = $DB->request(['FROM' => WorkSchema::OPERATIONS,
+            'WHERE' => $this->scope->criteria() + ['kind' => 'append', 'approval_key' => $key]])->current();
+        if (!$row) {
+            return null;
+        }
+        if ((int) $row['roots_id'] !== $rootId || !hash_equals($row['intent_hash'], $digest)) {
+            throw new RuntimeException('The approval already belongs to another immutable Task intent.');
+        }
+        return (int) $row['id'];
+    }
+
+    /** @param array<string, scalar> $fields */
+    private function encryptPayload(#[\SensitiveParameter] array $fields): string
+    {
+        $plain = json_encode($fields, JSON_THROW_ON_ERROR);
+        $cipher = $this->key()->encrypt($plain);
+        if ($cipher === '' || hash_equals($plain, $cipher)) {
+            throw new RuntimeException('Payload encryption failed.');
+        }
+        return $cipher;
+    }
+
     private function claimNode(int $operationId, string $owner, int $now, bool $reconcile): ?WorkNode
     {
         $this->operation($operationId);
@@ -120,9 +243,11 @@ final class NativeWorkStore implements WorkStoreInterface
         $rows = iterator_to_array($DB->request(['FROM' => WorkSchema::NODES,
             'WHERE' => ['operations_id' => $operationId], 'ORDER' => ['sequence ASC'], 'LIMIT' => 51]));
         $parentId = null;
+        $parentType = '';
         foreach ($rows as $row) {
             if ((int) $row['sequence'] === 0 && $row['state'] === 'completed') {
                 $parentId = (int) $row['remote_id'];
+                $parentType = $row['type'];
             }
             $state = $row['state'];
             if (in_array($state, ['validating', 'sending', 'verifying', 'reconciling'], true) && (int) $row['lease_until'] <= $now) {
@@ -171,7 +296,8 @@ final class NativeWorkStore implements WorkStoreInterface
                 (int) $row['attempts'] + 1,
                 $fence,
                 $owner,
-                NodeState::from($next)
+                NodeState::from($next),
+                (int) $row['sequence'] > 0 ? $parentType : ''
             );
         }
         return null;
@@ -183,7 +309,7 @@ final class NativeWorkStore implements WorkStoreInterface
         $DB->beginTransaction();
         try {
             $links = new NativeLinkStore($this->scope, $this->authorize);
-            $links->fenceCreation($node->operationId, $links->creationRootId($node->operationId));
+            $links->fenceOperation($node->operationId);
             $this->change($node, ['state' => 'sending'], ['state' => 'validating', 'remote_id' => 0]);
             $DB->commit();
         } catch (Throwable $error) {
@@ -209,7 +335,8 @@ final class NativeWorkStore implements WorkStoreInterface
             $this->change($node, ['state' => 'completed', 'remote_revision' => $item->revision, 'lease_owner' => '',
                 'lease_until' => 0, 'last_code' => ''], ['state' => ['verifying', 'reconciling'], 'remote_id' => $item->id]);
             if ($node->sequence === 0) {
-                (new NativeLinkStore($this->scope, $this->authorize))->completeCreation($node->operationId, $item);
+                $rootId = (new NativeLinkStore($this->scope, $this->authorize))->completeCreation($node->operationId, $item);
+                $DB->update(WorkSchema::OPERATIONS, ['roots_id' => $rootId], $this->scope->criteria() + ['id' => $node->operationId]);
             }
             $DB->commit();
         } catch (Throwable $error) {
@@ -255,7 +382,7 @@ final class NativeWorkStore implements WorkStoreInterface
         try {
             ($this->authorize)();
             $links = new NativeLinkStore($this->scope, $this->authorize);
-            $links->fenceCreation($operationId, $links->creationRootId($operationId));
+            $links->fenceOperation($operationId);
             $DB->update(
                 WorkSchema::NODES,
                 ['state' => 'ready', 'fence' => (int) $row['fence'] + 1, 'updated_at' => $now],

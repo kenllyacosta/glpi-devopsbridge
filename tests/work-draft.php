@@ -70,4 +70,18 @@ foreach ([['picklistString', ['Approved', 'Other'], 'Approved', 'Approved'],
     $check($result[0]['fields']['Custom.Choice'] === $expected);
     $reject(static fn() => WorkItemDraft::approve($custom, [$row + ['Custom.Choice' => 'Unlisted']]));
 }
+$tasks = WorkItemDraft::approveTasks($catalog, [$row, $row]);
+$check(count($tasks) === 2 && $tasks[0]['type'] === 'Task' && $tasks[1]['type'] === 'Task');
+$check($tasks[0]['correlation'] !== $tasks[1]['correlation']);
+$check($tasks[0]['fields']['Custom.Estimate'] === 1.5 && $tasks[0]['fields']['Custom.Boolean'] === false);
+$check(!isset($tasks[0]['fields']['System.Description']) && !isset($tasks[0]['fields']['System.TeamProject']));
+$check(count(WorkItemDraft::approveTasks($catalog, array_fill(0, 50, $row))) === 50);
+$reject(static fn() => WorkItemDraft::approveTasks($catalog, array_fill(0, 51, $row)));
+$reject(static fn() => WorkItemDraft::approveTasks($catalog, []));
+$reject(static fn() => WorkItemDraft::approveTasks($disabled, [$row]));
+$reject(static fn() => WorkItemDraft::approveTasks($catalog, [array_replace($row, ['System.Id' => '2338'])]));
+$childOnly = $catalog;
+unset($childOnly['selected_types']['User Story']);
+$check(WorkItemDraft::approveTasks($childOnly, [$row])[0]['type'] === 'Task');
+
 echo "PASS: $checks explicit draft/metadata/privacy checks (offline).\n";

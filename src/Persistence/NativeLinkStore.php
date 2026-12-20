@@ -63,8 +63,96 @@ final class NativeLinkStore
         }
     }
 
+    /** @return array{root_id:int, identity:RemoteRoot, version:int} */
+    public function linkedParent(): array
+    {
+        ($this->authorize)();
+        $connection = $this->boundConnection();
+        $guard = $this->guardRow();
+        if (!$guard || $guard['state'] !== 'linked' || (int) $guard['roots_id'] < 1) {
+            throw new RuntimeException('A verified active parent association is required.');
+        }
+        global $DB;
+        $root = $DB->request(['FROM' => LinkSchema::ROOTS, 'WHERE' => [
+            'id' => (int) $guard['roots_id'], 'entities_id' => $this->scope->entityId,
+        ]])->current();
+        if (
+            !$root || $root['provider'] !== 'azure' || $root['organization'] !== strtolower($connection->fields['organization'])
+            || $root['project_guid'] !== $this->scope->projectGuid || $root['remote_type'] !== $connection->fields['parent_type']
+        ) {
+            throw new RuntimeException('The parent no longer matches the configured project and type.');
+        }
+        return ['root_id' => (int) $root['id'], 'version' => (int) $guard['version'],
+            'identity' => new RemoteRoot(
+                $root['provider'],
+                $root['organization'],
+                $root['project_guid'],
+                (int) $root['remote_id'],
+                (int) $root['entities_id'],
+                $root['remote_type']
+            )];
+    }
+
+    /** Outer operation transaction required. */
+    public function fenceAppend(int $rootId, ?int $expectedVersion = null): void
+    {
+        $parent = $this->linkedParent();
+        if ($parent['root_id'] !== $rootId || ($expectedVersion !== null && $expectedVersion !== $parent['version'])) {
+            throw new RuntimeException('The approved parent association changed.');
+        }
+        global $DB;
+        $DB->update(
+            LinkSchema::GUARDS,
+            ['version' => $parent['version'] + 1, 'updated_at' => time()],
+            $this->criteria() + ['roots_id' => $rootId, 'state' => 'linked', 'version' => $parent['version']]
+        );
+        if ($DB->getAffectedRows() !== 1) {
+            throw new LeaseLostException();
+        }
+    }
+
+    /** Select the immutable original or append binding; action authorization remains mandatory. */
+    public function fenceOperation(int $operationId): void
+    {
+        ($this->authorize)();
+        global $DB;
+        $operation = $DB->request(['FROM' => WorkSchema::OPERATIONS,
+            'WHERE' => $this->scope->criteria() + ['id' => $operationId]])->current();
+        if (!$operation) {
+            throw new RuntimeException('The work batch is not accessible.');
+        }
+        if ($operation['kind'] === 'append') {
+            $this->fenceAppend((int) $operation['roots_id']);
+        } elseif ($operation['kind'] === 'create') {
+            $this->fenceCreation($operationId, $this->creationRootId($operationId));
+        } else {
+            throw new RuntimeException('Unknown batch kind.');
+        }
+    }
+
+    /** Query all actors' batches on this ticket/connection/entity, without exposing their payloads. */
+    public function hasPendingWork(bool $includeUnsent = false): bool
+    {
+        ($this->authorize)();
+        global $DB;
+        $operations = WorkSchema::OPERATIONS;
+        $nodes = WorkSchema::NODES;
+        $criteria = [];
+        foreach ($this->criteria() as $field => $value) {
+            $criteria[$operations . '.' . $field] = $value;
+        }
+        if ($includeUnsent) {
+            $criteria['NOT'] = [$nodes . '.state' => 'completed'];
+        } else {
+            $criteria[$nodes . '.state'] = ['validating', 'sending', 'verifying', 'reconciling', 'uncertain'];
+        }
+        return count($DB->request(['SELECT' => [$nodes . '.id'], 'FROM' => $nodes,
+            'INNER JOIN' => [$operations => ['ON' => [$nodes => 'operations_id', $operations => 'id']]],
+            'WHERE' => $criteria, 'LIMIT' => 1])) > 0;
+    }
+
     /** Record a verified in-flight parent outcome even after actor revocation. Outer node transaction required. */
-    public function completeCreation(int $operationId, RemoteWorkItem $item): void
+    public function completeCreation(int $operationId, RemoteWorkItem $item): int
     {
         $row = $this->guardRow();
         if (!$row || (int) $row['users_id'] !== $this->scope->userId) {
@@ -93,6 +181,7 @@ final class NativeLinkStore
             throw new RuntimeException('The parent association changed during verification.');
         }
         $this->audit('verified created work item ' . $item->id);
+        return $rootId;
     }
 
     /** Read only the current root ID for an already reserved creation; never disclose provider data. */
@@ -176,14 +265,7 @@ final class NativeLinkStore
             if ($DB->getAffectedRows() !== 1) {
                 throw new RuntimeException('A concurrent operation requires review.');
             }
-            // Claiming/sending must CAS this same guard before touching nodes. Wiring is required before exposure.
-            $hasPending = false;
-            if ($guard->operationId > 0) {
-                $hasPending = count($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => [
-                    'operations_id' => $guard->operationId,
-                    'state' => ['validating', 'sending', 'verifying', 'reconciling', 'uncertain'],
-                ], 'LIMIT' => 1])) > 0;
-            }
+            $hasPending = $this->hasPendingWork();
             $next = $guard->detach($expectedVersion, $hasPending);
             $DB->update(
                 LinkSchema::GUARDS,

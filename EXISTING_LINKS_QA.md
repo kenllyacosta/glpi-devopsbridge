@@ -23,6 +23,17 @@ verified all **131 installed files** with no extra/missing/modified files or lin
 A protected database/key backup was created before migration. Secret material and browser
 session/password transports remain outside the repository and release archive.
 
+The final documentation revision 92a9a972b557b7320ca5ac64a802e41c0adc3814 was then built
+independently and qualified through 20 successful PR/push checks. Its final archive hash
+is `cb23b7b248fd26afaf76732bff8abfdcee503fc7fa72e9a6d7f71c97a1ea582a`, ZIP hash
+`148e3392181d52c301f268f89e05565f72841e577c2c147eb3c5f27cbde332a1`, with the same
+runtime manifest b197b997… . The VM replaced the entire directory again, reinstalled,
+activated and verified all 131 final files; the 25 native/live read-only checks passed
+again and HTTP remained 200. Earlier browser results apply to the identical runtime,
+not to untested executable changes. The final CI is
+[50667652760](https://github.com/kenllyacosta/glpi-devopsbridge/actions/runs/50667652760);
+installation/read-back logs carry the `links-ci-92a9a97` prefix.
+
 ## Observed results
 
 | Gate | Result / evidence |

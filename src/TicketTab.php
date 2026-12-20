@@ -66,6 +66,7 @@ final class TicketTab extends CommonGLPI
         array $draft = [],
         ?array $preview = null,
         string $message = '',
+        bool $append = false,
     ): void {
         $ticket = self::ticket($ticketId);
         $entityId = (int) $ticket->fields['entities_id'];
@@ -80,6 +81,8 @@ final class TicketTab extends CommonGLPI
         $forms = [];
         $templateChoices = [0 => __('Select a Task template', 'devopsbridge')];
         $canCreate = false;
+        $canAppend = false;
+        $existingParent = null;
         if ($connectionId > 0) {
             try {
                 $policy = new TicketWorkPolicy($ticketId, $connectionId);
@@ -89,10 +92,21 @@ final class TicketTab extends CommonGLPI
                     throw new RuntimeException('Provider metadata expired.');
                 }
                 $templateChoices += NativeTemplateCatalog::choices($policy);
+                $links = new \GlpiPlugin\Devopsbridge\Persistence\NativeLinkStore($policy->scope(), $policy->authorize(...));
+                try {
+                    $parent = $links->linkedParent();
+                    $canAppend = !$links->hasPendingWork(true);
+                    $existingParent = ['id' => $parent['identity']->remoteId, 'type' => $parent['identity']->type];
+                } catch (RuntimeException) {
+                    // A new original creation has no parent association yet.
+                }
+                if ($append && !$canAppend) {
+                    throw new RuntimeException('A current linked parent and completed previous batches are required.');
+                }
                 $canCreate = true;
                 $draft = $draft === [] ? [[]] : $draft;
                 foreach ($draft as $index => $values) {
-                    $type = $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
+                    $type = !$append && $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
                     $defaults = ['System.AreaPath' => $connection->fields['area_path'],
                         'System.IterationPath' => $connection->fields['iteration_path']];
                     $forms[] = ['type' => $type, 'controls' => WorkItemForm::controls($catalog, $type, $values + $defaults)];
@@ -128,6 +142,7 @@ final class TicketTab extends CommonGLPI
                 'FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $operation['id']], 'ORDER' => ['sequence ASC']]) as $node
             ) {
                 $nodes[] = $node + ['state_label' => self::statusLabel($node['state']),
+                    'is_reference' => $operation['kind'] === 'append' && (int) $node['sequence'] === 0,
                     'retryable' => RejectedRetry::eligible(
                         $node['state'],
                         (int) $node['remote_id'],
@@ -148,13 +163,13 @@ final class TicketTab extends CommonGLPI
                 ))) > 0,
                 'uncertain' => count(array_filter($nodes, static fn($node) => $node['state'] === 'uncertain')) > 0];
         }
-        if ($existingForConnection) {
+        if ($existingForConnection && !$append) {
             $canCreate = false;
             $forms = [];
             $message = $message === '' ? __('This ticket already has a saved operation for this connection.', 'devopsbridge') : $message;
         }
         if (
-            $connectionId > 0 && count($DB->request(['FROM' => \GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,
+            !$append && $connectionId > 0 && count($DB->request(['FROM' => \GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,
             'WHERE' => ['tickets_id' => $ticketId, 'entities_id' => $entityId, 'connections_id' => $connectionId]])) > 0
         ) {
             $canCreate = false;
@@ -166,6 +181,9 @@ final class TicketTab extends CommonGLPI
             'preview' => $preview, 'message' => $message, 'operations' => $operations,
             'task_templates' => $templateChoices, 'can_manage_templates' => Rights::allowed(Rights::CATALOG),
             'templates_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/templates.php',
+            'is_append' => $append, 'can_append' => $canAppend, 'existing_parent' => $existingParent,
+            'append_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php?tickets_id=' . $ticketId
+                . '&connections_id=' . $connectionId . '&batch_mode=append',
             'links_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/links.php?tickets_id=' . $ticketId
                 . '&connections_id=' . $connectionId,
         ]);

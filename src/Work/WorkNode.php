@@ -21,11 +21,14 @@ final readonly class WorkNode
         public int $fence,
         public string $leaseOwner,
         public NodeState $state,
+        public string $expectedParentType = '',
     ) {
         if (
             $id < 1 || $operationId < 1 || $sequence < 0 || $type === '' || $correlation === ''
             || $attempts < 1 || $fence < 1 || $leaseOwner === '' || $remoteId < 0
             || ($sequence > 0 && ($parentId === null || $parentId < 1))
+            || ($expectedParentType !== '' && ($parentId === null || mb_strlen($expectedParentType) > 255
+                || preg_match('/[\x00-\x1f\x7f]/', $expectedParentType)))
         ) {
             throw new InvalidArgumentException('Invalid durable work node.');
         }

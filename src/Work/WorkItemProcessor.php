@@ -36,6 +36,7 @@ final class WorkItemProcessor
         $remoteId = $node->remoteId;
         try {
             if ($remoteId === 0) {
+                $this->verifyParent($node);
                 $this->gateway->validate($node->type, $node->fields, $node->correlation, $node->parentId);
                 $stage = 'authorization';
                 ($this->authorize)();
@@ -48,6 +49,7 @@ final class WorkItemProcessor
             }
             $item = $this->gateway->get($remoteId);
             $this->verify($node, $item, $remoteId);
+            $this->verifyParent($node);
             $this->store->complete($node, $item);
             return new WorkStepResult('completed', $node->id, $remoteId);
         } catch (LeaseLostException) {
@@ -79,6 +81,7 @@ final class WorkItemProcessor
             if ($node->remoteId === 0) {
                 $this->store->created($node, new CreatedWorkItem($item->id, $item->revision));
             }
+            $this->verifyParent($node);
             $this->store->complete($node, $item);
             return new WorkStepResult('completed', $node->id, $item->id);
         } catch (LeaseLostException) {
@@ -86,6 +89,18 @@ final class WorkItemProcessor
         } catch (Throwable) {
             return $this->fail($node, 'reconciliation_failed', true, $node->remoteId);
         }
+    }
+
+    private function verifyParent(WorkNode $node): void
+    {
+        if ($node->parentId === null || $node->expectedParentType === '') {
+            return;
+        }
+        $parent = $this->gateway->get($node->parentId);
+        if ($parent->id !== $node->parentId || $parent->type !== $node->expectedParentType) {
+            throw new RuntimeException('The configured existing parent type changed.');
+        }
+        // A pre-existing parent is a reference, not a newly correlated creation for this batch.
     }
 
     private function verify(WorkNode $node, RemoteWorkItem $item, int $expectedId): void

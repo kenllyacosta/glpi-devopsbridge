@@ -49,6 +49,24 @@ function nativeWorkScope(int $ticket): WorkScope
 
 // Separate PHP processes exercise real database contention, not mocked races.
 $mode = $argv[1] ?? '';
+if ($mode === '--append-race') {
+    $start = filter_var($argv[2] ?? null, FILTER_VALIDATE_FLOAT);
+    if ($start === false || abs($start - microtime(true)) > 5) {
+        throw new RuntimeException('Invalid append contender barrier');
+    }
+    $raceScope = nativeWorkScope(900017);
+    $raceLinks = new GlpiPlugin\Devopsbridge\Persistence\NativeLinkStore($raceScope, static function (): void {});
+    $target = $raceLinks->linkedParent();
+    while (microtime(true) < $start) {
+        usleep(10000);
+    }
+    $parent = new GlpiPlugin\Devopsbridge\Links\ExistingParent($target['root_id'], $target['identity'],
+        new RemoteWorkItem(700, 2, 'User Story', [], []));
+    echo json_encode((new NativeWorkStore($raceScope, static function (): void {}))->enqueueAppend($parent,
+        [['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic concurrent Task approval'],
+            'correlation' => 'DBRIDGE-' . str_repeat('5', 32)]], str_repeat('f', 64), $target['version']));
+    exit(0);
+}
 if (in_array($mode, ['--contend=create', '--contend=link'], true)) {
     $ticket = filter_var($argv[2] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 900020, 'max_range' => 900029]]);
     $start = filter_var($argv[3] ?? null, FILTER_VALIDATE_FLOAT);
@@ -102,7 +120,7 @@ $check = static function (bool $ok, string $label) use (&$checks): void {
 $denied = static function (callable $action) use ($check): void {
     try {
         $action();
-    } catch (RuntimeException) {
+    } catch (RuntimeException | InvalidArgumentException) {
         $check(true, 'Denied');
         return;
     }
@@ -140,6 +158,37 @@ if ($connectionFixture) {
 $connectionRecord = new GlpiPlugin\Devopsbridge\ConnectionRecord();
 $connectionRecord->getFromDB(1);
 $DB->update($connectionTable, ['metadata_fingerprint' => $connectionRecord->fingerprint()], ['id' => 1]);
+// Rebuild only the two emptied disposable work tables to exercise the actual 0.1.5 -> 0.1.6 migration.
+$legacyMigration = new Migration(PLUGIN_DEVOPSBRIDGE_VERSION);
+$legacyMigration->dropTable(WorkSchema::NODES);
+$legacyMigration->dropTable(WorkSchema::OPERATIONS);
+WorkSchema::install();
+$legacyScope = nativeWorkScope(900040);
+$legacyCipher = $key->encrypt(json_encode(['System.Title' => 'Synthetic legacy migration payload'], JSON_THROW_ON_ERROR));
+$DB->insert(WorkSchema::OPERATIONS, $legacyScope->criteria() + ['intent_hash' => str_repeat('8', 64), 'created_at' => time()]);
+$legacyId = (int) $DB->insertId();
+$DB->insert(WorkSchema::NODES, ['operations_id' => $legacyId, 'sequence' => 0, 'type' => 'User Story',
+    'payload' => $legacyCipher, 'correlation' => 'DBRIDGE-' . str_repeat('8', 32), 'state' => 'completed',
+    'remote_id' => 77700, 'remote_revision' => 4, 'updated_at' => time()]);
+$legacyNode = $DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $legacyId]])->current();
+GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::install();
+GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
+GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::backfillRoots();
+$legacyAfter = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $legacyId]])->current();
+$check($legacyAfter['kind'] === 'create' && $legacyAfter['create_guard'] === 'create'
+    && $legacyAfter['approval_key'] === null && $legacyAfter['intent_hash'] === str_repeat('8', 64)
+    && (int) $legacyAfter['roots_id'] > 0, 'Legacy creation receives nullable batch columns without losing identity');
+$check($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $legacyNode['id']]])->current() === $legacyNode,
+    'Legacy encrypted payload, known ID, correlation and node state preserved');
+$check(isIndex(WorkSchema::OPERATIONS, 'one_original_creation') && isIndex(WorkSchema::OPERATIONS, 'one_scoped_approval')
+    && !isIndex(WorkSchema::OPERATIONS, 'one_parent_per_connection_ticket'), 'Replacement uniqueness exists before old constraint is removed');
+GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::install();
+$check($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $legacyId]])->current() === $legacyAfter,
+    'Repeated batch migration preserves original operation');
+$DB->delete(WorkSchema::NODES, ['operations_id' => $legacyId]);
+$DB->delete(WorkSchema::OPERATIONS, ['id' => $legacyId]);
+$DB->delete(GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS, ['tickets_id' => 900040]);
+$DB->delete(GlpiPlugin\Devopsbridge\Persistence\LinkSchema::ROOTS, ['remote_id' => 77700]);
 $allowed = true;
 $authorize = static function () use (&$allowed): void {
     if (!$allowed) {
@@ -190,10 +239,10 @@ $denied(static fn() => $foreign->claim($operation, str_repeat('7', 32), time(), 
 $denied(static fn() => $foreign->enqueue($approved));
 $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS])) === 1, 'Conflicting entity cannot replace or duplicate operation');
 
-$parallel = static function (string $argument) use ($check): array {
+$parallel = static function (string $argument, array $extra = []) use ($check): array {
     $running = [];
     for ($i = 0; $i < 2; ++$i) {
-        $process = proc_open([PHP_BINARY, __FILE__, $argument], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $process = proc_open([PHP_BINARY, __FILE__, $argument, ...$extra], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         if (!is_resource($process)) {
             throw new RuntimeException('Unable to start isolated contender');
         }
@@ -412,7 +461,9 @@ $historical->complete($historicalNode, new RemoteWorkItem(600, 3, 'User Story', 
 $oldGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900014]])->current();
 $DB->delete($linkSchema::GUARDS, ['id' => $oldGuard['id']]);
 $DB->delete($linkSchema::ROOTS, ['id' => $oldGuard['roots_id']]);
+$DB->update(WorkSchema::OPERATIONS, ['roots_id' => 0], ['id' => $historicalId]);
 GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
+GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::backfillRoots();
 $migrated = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900014]])->current();
 $check($migrated['state'] === 'linked' && (int) $migrated['creation_operations_id'] === $historicalId,
     'Historical completed parent receives a trustworthy canonical association');
@@ -436,4 +487,101 @@ try {
     $DB->update($connectionTable, ['organization' => 'sandbox'], ['id' => 1]);
 }
 
-echo "PASS: $checks native encrypted outbox/association checks (no Azure requests).\n";
+$appendLinks = new $linkClass(nativeWorkScope(900014), $authorize);
+$target = $appendLinks->linkedParent();
+$appendParent = new GlpiPlugin\Devopsbridge\Links\ExistingParent($target['root_id'], $target['identity'],
+    new RemoteWorkItem(600, 3, 'User Story', [], []));
+$tasks = [];
+foreach (['1', '2'] as $digit) {
+    $tasks[] = ['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic approved appended Task ' . $digit],
+        'correlation' => 'DBRIDGE-' . str_repeat($digit, 32)];
+}
+$approvalKey = str_repeat('c', 64);
+$appendId = $historical->enqueueAppend($appendParent, $tasks, $approvalKey, $target['version']);
+$check($historical->enqueueAppend($appendParent, $tasks, $approvalKey, $target['version']) === $appendId,
+    'Repeated append approval resolves to the same immutable batch despite changed guard version');
+$appendNodes = iterator_to_array($DB->request(['FROM' => WorkSchema::NODES,
+    'WHERE' => ['operations_id' => $appendId], 'ORDER' => ['sequence ASC']]));
+$referenceNode = array_values($appendNodes)[0];
+$check(count($appendNodes) === 3 && $referenceNode['state'] === 'completed' && (int) $referenceNode['remote_id'] === 600
+    && (int) $referenceNode['attempts'] === 0, 'Append starts with a completed existing-parent reference and two unsent children');
+$check(!str_contains(json_encode($appendNodes), 'Synthetic approved appended Task'), 'Appended Task payloads encrypted');
+$tampered = $tasks;
+$tampered[0]['fields']['System.Title'] = 'Changed approved intent';
+$denied(static fn() => $historical->enqueueAppend($appendParent, $tampered, $approvalKey, $target['version']));
+$currentTarget = $appendLinks->linkedParent();
+$denied(static fn() => $historical->enqueueAppend($appendParent, $tasks, str_repeat('d', 64), $currentTarget['version']));
+$otherActor = new NativeWorkStore(new WorkScope(0, 1, 900014, 2, $scope->projectGuid, $scope->connectionFingerprint), $authorize);
+$denied(static fn() => $otherActor->claim($appendId, str_repeat('3', 32), time()));
+$appendChild = $historical->claim($appendId, str_repeat('3', 32), time());
+$check($appendChild !== null && $appendChild->sequence === 1 && $appendChild->parentId === 600
+    && $appendChild->expectedParentType === 'User Story', 'Only a child is claimed with an immutable expected existing parent');
+$busyTarget = $appendLinks->linkedParent();
+$denied(static fn() => $appendLinks->unlink($busyTarget['version']));
+$historical->failed($appendChild, 'validating_failed', false);
+$historical->retryRejected($appendId, $appendChild->id);
+$retry = $historical->claim($appendId, str_repeat('4', 32), time());
+$check($retry->correlation === $appendChild->correlation && $retry->fields === $appendChild->fields
+    && $retry->parentId === 600, 'Rejected appended child retains its approved fields, correlation and parent');
+$historical->sending($retry);
+$historical->created($retry, new CreatedWorkItem(601, 1));
+$historical->complete($retry, new RemoteWorkItem(601, 1, 'Task', [], [600], [$retry->correlation]));
+$lastChild = $historical->claim($appendId, str_repeat('5', 32), time());
+$historical->sending($lastChild);
+$historical->created($lastChild, new CreatedWorkItem(602, 1));
+$historical->failed($lastChild, 'verifying_failed', true);
+$check($historical->claim($appendId, str_repeat('6', 32), time()) === null, 'Uncertain appended child cannot be resent');
+$uncertainTarget = $appendLinks->linkedParent();
+$denied(static fn() => $appendLinks->unlink($uncertainTarget['version']));
+$reconciledChild = $historical->claim($appendId, str_repeat('7', 32), time(), true);
+$check($reconciledChild->remoteId === 602 && $reconciledChild->parentId === 600, 'Append reconciliation retains known child and parent IDs');
+$historical->complete($reconciledChild, new RemoteWorkItem(602, 1, 'Task', [], [600], [$reconciledChild->correlation]));
+$check($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $referenceNode['id']]])->current() === $referenceNode,
+    'No parent lease, payload, correlation, ID or revision changed while appending children');
+$secondTasks = [['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic second batch'],
+    'correlation' => 'DBRIDGE-' . str_repeat('3', 32)]];
+$freshTarget = $appendLinks->linkedParent();
+$secondId = $otherActor->enqueueAppend($appendParent, $secondTasks, str_repeat('e', 64), $freshTarget['version']);
+$check($secondId !== $appendId, 'Another authorized actor can approve a subsequent separate batch after completion');
+$check(count($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['tickets_id' => 900014, 'kind' => 'create']])) === 1,
+    'Multiple append batches preserve exactly one original creation');
+$detachTarget = $appendLinks->linkedParent();
+$appendLinks->unlink($detachTarget['version']);
+$denied(static fn() => $otherActor->claim($secondId, str_repeat('9', 32), time()));
+$restoredGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900014]])->current();
+$appendLinks->link($target['identity'], new GlpiPlugin\Devopsbridge\Links\WorkItemSnapshot(3, '', ''), (int) $restoredGuard['version']);
+$check($otherActor->claim($secondId, str_repeat('9', 32), time())?->parentId === 600,
+    'Explicit relink to the same root permits the same authorized approved batch');
+$check($DB->request(['FROM' => $linkSchema::ROOTS, 'WHERE' => ['id' => $migratedRoot['id']]])->current() === $migratedRoot,
+    'Appending under another actor does not transfer root field ownership or rewrite its snapshot');
+$auditScope = nativeWorkScope(900016);
+$auditLinks = new $linkClass($auditScope, $authorize);
+$auditLinks->link($target['identity'], new GlpiPlugin\Devopsbridge\Links\WorkItemSnapshot(3, 'Synthetic shared parent', 'New'), 0);
+$auditTarget = $auditLinks->linkedParent();
+$auditParent = new GlpiPlugin\Devopsbridge\Links\ExistingParent($auditTarget['root_id'], $auditTarget['identity'],
+    new RemoteWorkItem(600, 3, 'User Story', [], []));
+$auditGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900016]])->current();
+$auditTask = [['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic audit rollback Task'],
+    'correlation' => 'DBRIDGE-' . str_repeat('4', 32)]];
+$nodeCount = count($DB->request(['FROM' => WorkSchema::NODES]));
+$queue = Log::$use_queue;
+try {
+    Log::$use_queue = true;
+    $denied(static fn() => (new NativeWorkStore($auditScope, $authorize))->enqueueAppend(
+        $auditParent, $auditTask, str_repeat('a', 64), $auditTarget['version']));
+} finally {
+    Log::$use_queue = $queue;
+}
+$check(count($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['tickets_id' => 900016]])) === 0
+    && count($DB->request(['FROM' => WorkSchema::NODES])) === $nodeCount
+    && $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['id' => $auditGuard['id']]])->current() === $auditGuard,
+    'Append audit failure rolls back operation, encrypted nodes and guard version');
+$raceLinks = new $linkClass(nativeWorkScope(900017), $authorize);
+$raceLinks->link(new $rootClass('azure', 'sandbox', $scope->projectGuid, 700, 0, 'User Story'),
+    new GlpiPlugin\Devopsbridge\Links\WorkItemSnapshot(2, 'Synthetic race parent', 'New'), 0);
+$approvalRace = $parallel('--append-race', [(string) (microtime(true) + 1)]);
+$check(is_int($approvalRace[0]) && $approvalRace[0] === $approvalRace[1], 'Independent repeated Task approvals resolve to one batch');
+$check(count($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $approvalRace[0]]])) === 2,
+    'Concurrent approval creates one reference and exactly one child intent');
+
+echo "PASS: $checks native encrypted outbox/association/batch checks (no Azure requests).\n";

@@ -76,6 +76,11 @@ final readonly class TicketGuard
                 || ($this->state === 'linked' && $parentRootId === $this->rootId));
     }
 
+    public function permitsTasks(int $rootId): bool
+    {
+        return $this->state === 'linked' && $rootId > 0 && $rootId === $this->rootId;
+    }
+
     private function checkVersion(int $expected): void
     {
         if ($expected !== $this->version || $this->version === PHP_INT_MAX) {

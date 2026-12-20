@@ -415,3 +415,9 @@ msgstr "Work Item existente vinculado. No se envió contenido del ticket a Azure
 
 msgid "The association could not proceed. Review permissions, connection metadata and pending operations."
 msgstr "No se pudo procesar la asociación. Revise los permisos, los metadatos de conexión y las operaciones pendientes."
+
+msgid "Add Tasks to linked Work Item"
+msgstr "Agregar Tasks al Work Item vinculado"
+
+msgid "Existing parent"
+msgstr "Historia padre existente"
