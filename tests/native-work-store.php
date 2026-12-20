@@ -302,11 +302,38 @@ $secondLinks = new $linkClass(nativeWorkScope(900011), $authorize);
 $check($secondLinks->link($root, $snapshot, 0) === $firstRoot, 'Same-entity tickets share one canonical root');
 $rootAfter = $DB->request(['FROM' => $linkSchema::ROOTS, 'WHERE' => ['id' => $firstRoot]])->current();
 $check($rootAfter === $rootRow, 'Sharing does not transfer field authority or replace snapshot');
-$foreignLinks = new $linkClass(new WorkScope(1, 1, 900012, 1, $scope->projectGuid, $scope->connectionFingerprint), $authorize);
+$foreignConnection = $DB->request(['FROM' => $connectionTable, 'WHERE' => ['id' => 2]])->current();
+if ($foreignConnection && $foreignConnection['name'] !== 'Synthetic foreign outbox boundary fixture') {
+    throw new RuntimeException('Refusing to replace an unrelated foreign connection');
+}
+$foreignFixture = array_replace($fixture, ['entities_id' => 1, 'name' => 'Synthetic foreign outbox boundary fixture']);
+if ($foreignConnection) {
+    $DB->update($connectionTable, $foreignFixture, ['id' => 2]);
+} else {
+    $DB->insert($connectionTable, ['id' => 2] + $foreignFixture);
+}
+$foreignRecord = new GlpiPlugin\Devopsbridge\ConnectionRecord();
+$foreignRecord->getFromDB(2);
+$DB->update($connectionTable, ['metadata_fingerprint' => $foreignRecord->fingerprint()], ['id' => 2]);
+$foreignScope = new WorkScope(1, 2, 900012, 1, $scope->projectGuid,
+    hash('sha256', $foreignRecord->fingerprint() . ':' . str_repeat('b', 64)));
+$foreignLinks = new $linkClass($foreignScope, $authorize);
 $foreignRoot = new $rootClass('azure', 'sandbox', $scope->projectGuid, 500, 1, 'User Story');
 $denied(static fn() => $foreignLinks->link($foreignRoot, $snapshot, 0));
 $check(count($DB->request(['FROM' => $linkSchema::GUARDS,
     'WHERE' => ['tickets_id' => 900012]])) === 0, 'Foreign entity association rolled back');
+$rollbackLinks = new $linkClass(nativeWorkScope(900013), $authorize);
+$rollbackRoot = new $rootClass('azure', 'sandbox', $scope->projectGuid, 501, 0, 'User Story');
+$originalQueue = Log::$use_queue;
+try {
+    Log::$use_queue = true;
+    $denied(static fn() => $rollbackLinks->link($rollbackRoot, $snapshot, 0));
+} finally {
+    Log::$use_queue = $originalQueue;
+}
+$check(count($DB->request(['FROM' => $linkSchema::ROOTS, 'WHERE' => $rollbackRoot->identity()])) === 0
+    && count($DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900013]])) === 0,
+    'Failed audit rolls back both new root and association');
 $denied(static fn() => $links->unlink(2));
 $queue = Log::$use_queue;
 try {
@@ -364,6 +391,39 @@ for ($raceTicket = 900020; $raceTicket < 900023; ++$raceTicket) {
     $check((bool) $wins[0] === ($guard['state'] === 'reserved'), 'Winning association matches durable guard');
     $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
         'WHERE' => ['tickets_id' => $raceTicket]])) === ($wins[0] ? 1 : 0), 'Losing create intent rolled back atomically');
+}
+
+$historical = new NativeWorkStore(nativeWorkScope(900014), $authorize);
+$historicalId = $historical->enqueue([['type' => 'User Story', 'fields' => ['System.Title' => 'Historical synthetic intent']]]);
+$historicalNode = $historical->claim($historicalId, str_repeat('b', 32), time());
+$historical->sending($historicalNode);
+$historical->created($historicalNode, new CreatedWorkItem(600, 3));
+$historical->complete($historicalNode, new RemoteWorkItem(600, 3, 'User Story', ['System.Title' => 'Historical synthetic read'], []));
+$oldGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900014]])->current();
+$DB->delete($linkSchema::GUARDS, ['id' => $oldGuard['id']]);
+$DB->delete($linkSchema::ROOTS, ['id' => $oldGuard['roots_id']]);
+GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
+$migrated = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900014]])->current();
+$check($migrated['state'] === 'linked' && (int) $migrated['creation_operations_id'] === $historicalId,
+    'Historical completed parent receives a trustworthy canonical association');
+$migratedRoot = $DB->request(['FROM' => $linkSchema::ROOTS, 'WHERE' => ['id' => $migrated['roots_id']]])->current();
+$migratedSnapshot = json_decode($key->decrypt($migratedRoot['payload']), true, 8, JSON_THROW_ON_ERROR);
+$check((int) $migratedRoot['remote_id'] === 600 && $migratedSnapshot === ['revision' => 3, 'title' => '', 'state' => ''],
+    'Migration preserves verified ID/revision without fabricating historical title/state');
+GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
+$check($DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['id' => $migrated['id']]])->current() === $migrated,
+    'Repeated migration preserves association version and timestamps');
+$changed = new NativeWorkStore(nativeWorkScope(900015), $authorize);
+$changed->enqueue([['type' => 'User Story', 'fields' => ['System.Title' => 'Changed origin fixture']]]);
+$DB->delete($linkSchema::GUARDS, ['tickets_id' => 900015, 'connections_id' => 1]);
+$DB->update($connectionTable, ['organization' => 'changed-sandbox'], ['id' => 1]);
+try {
+    GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
+    $held = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900015]])->current();
+    $check($held['state'] === 'review' && $held['organization'] === '' && (int) $held['roots_id'] === 0,
+        'Changed historical origin is held without guessing its old organization');
+} finally {
+    $DB->update($connectionTable, ['organization' => 'sandbox'], ['id' => 1]);
 }
 
 echo "PASS: $checks native encrypted outbox/association checks (no Azure requests).\n";
