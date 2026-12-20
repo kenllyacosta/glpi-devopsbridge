@@ -23,7 +23,12 @@ jobs:
           coverage: none
       - run: composer validate --strict
       - name: Syntax
-        run: find src front tools tests -name '*.php' -print0 | xargs -0 -n1 php -l && php -l setup.php && php -l hook.php
+        run: |
+          set -euo pipefail
+          find src front tools tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l setup.php
+          php -l hook.php
+          find tools/lab -name '*.sh' -print0 | xargs -0 -n1 bash -n
       - run: php tests/run.php
       - run: composer install --no-interaction --prefer-dist
       - run: composer qa

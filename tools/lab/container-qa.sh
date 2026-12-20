@@ -3,7 +3,10 @@
 # Disposable synthetic containers only. No VM database, GLPI key or Azure credential import.
 set -euo pipefail
 if [[ "${DEVOPSBRIDGE_QA_SUDO_DOCKER:-}" == YES ]]; then
-  docker() { sudo docker "$@"; }
+  docker() {
+    sudo env DEVOPSBRIDGE_DB_IMAGE="${DEVOPSBRIDGE_DB_IMAGE:-}" \
+      DEVOPSBRIDGE_DB_HEALTHCHECK="${DEVOPSBRIDGE_DB_HEALTHCHECK:-}" docker "$@"
+  }
 fi
 if [[ "${DEVOPSBRIDGE_DISPOSABLE_LAB:-}" != YES ]]; then
   echo 'Explicit disposable-lab opt-in required' >&2
@@ -70,24 +73,24 @@ cleanup() {
   fi
   if [[ "$started" == 1 ]]; then
     if [[ "$status" != 0 ]]; then
-      "${compose[@]} ps > "$work/evidence/container-state.txt" 2>&1 || true
-      "${compose[@]} logs --no-color --tail=80 glpi > "$work/evidence/glpi-synthetic-log.txt" 2>&1 || true
+      "${compose[@]}" ps > "$work/evidence/container-state.txt" 2>&1 || true
+      "${compose[@]}" logs --no-color --tail=80 glpi > "$work/evidence/glpi-synthetic-log.txt" 2>&1 || true
     fi
-    if ! "${compose[@]} down --volumes; then status=1; fi
+    if ! "${compose[@]}" down --volumes; then status=1; fi
   fi
   printf 'Container QA evidence: %s\n' "$work/evidence"
   exit "$status"
 }
 trap cleanup EXIT
-"${compose[@]} config --quiet
+"${compose[@]}" config --quiet
 started=1
-"${compose[@]} up --detach --wait --wait-timeout 240
-glpi_container="$("${compose[@]} ps -q glpi)"
+"${compose[@]}" up --detach --wait --wait-timeout 240
+glpi_container="$("${compose[@]}" ps -q glpi)"
 [[ -n "$glpi_container" ]] || exit 1
-"${compose[@]} exec -T glpi php -v | tee "$work/evidence/php-version.txt"
-cli() { "${compose[@]} exec -T glpi php /var/www/glpi/bin/console "$@" --no-interaction; }
+"${compose[@]}" exec -T glpi php -v | tee "$work/evidence/php-version.txt"
+cli() { "${compose[@]}" exec -T glpi php /var/www/glpi/bin/console "$@" --no-interaction; }
 probe() {
-  "${compose[@]} exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
+  "${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
     DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-lifecycle.php "$@"
 }
 cli database:install --db-host=db --db-name=devopsbridge_container --db-user=devopsbridge_container \
@@ -113,8 +116,8 @@ docker cp tests/native-work-store.php "$glpi_container:/tmp/devopsbridge-native-
   cli plugin:activate devopsbridge
   probe fresh active
 } | tee "$work/evidence/lifecycle.txt"
-"${compose[@]} exec -T glpi sh -c 'mkdir -p /var/glpi/devopsbridge-qa/config /var/glpi/devopsbridge-qa/files; cp /var/glpi/config/config_db.php /var/glpi/devopsbridge-qa/config/config_db.php; cp /var/glpi/config/glpicrypt.key /var/glpi/devopsbridge-qa/config/glpicrypt.key; chmod 700 /var/glpi/devopsbridge-qa/config /var/glpi/devopsbridge-qa/files; chmod 600 /var/glpi/devopsbridge-qa/config/*'
-"${compose[@]} exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
+"${compose[@]}" exec -T glpi sh -c 'mkdir -p /var/glpi/devopsbridge-qa/config /var/glpi/devopsbridge-qa/files; cp /var/glpi/config/config_db.php /var/glpi/devopsbridge-qa/config/config_db.php; cp /var/glpi/config/glpicrypt.key /var/glpi/devopsbridge-qa/config/glpicrypt.key; chmod 700 /var/glpi/devopsbridge-qa/config /var/glpi/devopsbridge-qa/files; chmod 600 /var/glpi/devopsbridge-qa/config/*'
+"${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
   GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
   DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-work-store.php \
   | tee "$work/evidence/outbox.txt"
