@@ -9,7 +9,7 @@ Source requirement IDs refer to sections 1–22 of the project specification.
 | R02 mandatory analysis | US01 | RESEARCH.md, pinned ignored sources | source API review, competition/catalog confirmation | PARTIAL; findings recorded |
 | R03 source-of-truth boundaries | US10, US14 | ARCHITECTURE ADR-002 | no auto-close; authority conflicts | DESIGN |
 | R04 modular contracts | US01, US04 | src/Contract, src/Provider/Azure | unit contract tests | PARTIAL |
-| R05 multiple connections/discovery | US03–05 | read-only CLI project POC; CONFIGURATION.md | live auth, all metadata/process types, scoped CRUD | PARTIAL; live NOT RUN |
+| R05 multiple connections/discovery | US03–05 | ConnectionRecord, MetadataClient; CONFIGURATION.md | live auth, all metadata/process types, scoped CRUD | Scoped CRUD and one real PAT/project discovery PASS; full catalogs/process/auth matrix pending |
 | R06 ticket → parent/Tasks | US06–08 | TicketTab, TicketWorkPolicy, WorkItemDraft, WorkItemProcessor; WORK_ITEMS.md | preview edit, remote hierarchy, partial retry/concurrency | Initial native UI + real sandbox creation PASS; complete story scope still PARTIAL |
 | R06.4 hierarchy | US07 | Azure WorkItemGateway and read-back verification | expanded relations GET and Boards UI | REST hierarchy PASS; separate Boards visual check pending |
 | R06.5 process compatibility | US05, US06 | ADR-004 | Agile/Scrum/CMMI/Basic/custom | DESIGN |

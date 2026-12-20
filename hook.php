@@ -41,6 +41,10 @@ function plugin_devopsbridge_install(): bool
     GlpiPlugin\Devopsbridge\Persistence\WorkSchema::install();
     global $GLPI_CACHE;
     $GLPI_CACHE->set('all_possible_rights', []);
+    // Reproducible packages keep fixed mtimes: invalidate old compiled Twig explicitly.
+    if (!(new Glpi\Cache\CacheManager())->resetCompiledTemplates()) {
+        return false;
+    }
     Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.3']);
     return true;
 }

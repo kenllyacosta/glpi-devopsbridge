@@ -12,6 +12,8 @@
 - Qualified synthetic sandbox parent/child creation and repeat invocation, including
   creation through the actual native form. Full 1.0 qualification remains HOLD.
 - Avoided PHP 8.5 curl_close deprecation and preferred supported string protocol limits.
+- Invalidated compiled Twig with native CacheManager during installation so fixed
+  archive timestamps cannot leave previous form templates active after an update.
 
 - Added authenticated discovery and scoped caching of project work-item types, field
   constraints/defaults/allowed values and states, preserving unknown derived fields safely.
