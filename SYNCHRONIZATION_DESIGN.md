@@ -1,6 +1,8 @@
 # Controlled synchronization — next increment
 
-Status: DESIGN, not implemented or accepted. Preserve the original creation/recovery
+Status: domain, GET-only reader and observer foundations implemented locally (109 new
+offline checks); native policy/persistence/UI and synchronization acceptance remain pending.
+Preserve the original creation/recovery
 and existing-root controls. Do not treat a provider GET or an updated snapshot as
 bidirectional synchronization acceptance.
 
@@ -21,6 +23,14 @@ Reviewed 2026-12-20:
 - Native automatic actions use `cronInfo` and `cron<Name>` and registration through
   `CronTask`; review exact signatures/current installed source before implementing.
 
+The authorized VM tested only known synthetic children 2339/2340: selected fields and
+expanded relations each work separately, but their combined query returns HTTP 400
+(reproduced with sanitized status reporting). The reader therefore uses bounded expanded
+GET responses, then allowlists only project/type/title/state and remaining/completed work
+before returning. It follows no attachment/identity/response URLs. Private logs preserve
+`observation-list-poc-attempt-01`, `observation-list-poc-variants-attempt-02` and
+`observation-list-poc-combined-attempt-03`; no Work Item was created/updated for this check.
+
 ## Increment boundaries
 
 Ordering must be per Work Item revision: child state can advance without advancing
@@ -32,6 +42,10 @@ must produce an incomplete observation, never a misleading 100% progress result.
 No children means an unavailable child-completion percentage, not vacuous completion.
 Use discovered process categories for completion, never fixed names such as Done/Closed.
 Missing work estimates remain unknown; do not turn absent Remaining Work into zero.
+Queue node `completed` means creation/read-back finished, never that Azure work is complete.
+Native policies must also verify the canonical root owner's current ticket entity and
+active association before accepting new observations or field synchronization. A moved,
+deleted or detached owner requires review; reference links cannot silently take ownership.
 
 1. Interactive inbound observation: separate VIEW/SYNC action rights, native ticket
    READ/UPDATE and exact entity/connection/project/root checks; GET-only provider capability.
