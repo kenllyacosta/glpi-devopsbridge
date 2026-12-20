@@ -214,6 +214,13 @@ jobs:
           core=/var/www/devopsbridge-lab/glpi
           sudo install -o root -g www-data -m 640 tests/native-observations.php /var/tmp/devopsbridge-native-observations.php
           sudo -u www-data env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT="$core" GLPI_CONFIG_DIR="$core/tests/config" GLPI_VAR_DIR="$core/tests/files" DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_ci php /var/tmp/devopsbridge-native-observations.php
+      - name: Native independent-process ticket row locking experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          core=/var/www/devopsbridge-lab/glpi
+          sudo install -o root -g www-data -m 640 tests/native-ticket-locking.php /var/tmp/devopsbridge-native-ticket-locking.php
+          sudo -u www-data env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT="$core" GLPI_CONFIG_DIR="$core/tests/config" GLPI_VAR_DIR="$core/tests/files" DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_ci php /var/tmp/devopsbridge-native-ticket-locking.php
       - name: Native key rotation and exact coordinated database/key recovery
         shell: bash
         env:

@@ -96,3 +96,40 @@ Required evidence: native lifecycle and exact-artifact UI, entity/role/owner neg
 stale/out-of-order revisions, partial child reads, conflict/loop cases, duplicate/private
 notices, rollback on audit/followup failure, revocation, field mapping/process changes and
 real sandbox bidirectional behavior. VM and both container/database layouts must pass.
+
+## Next increment: field reconciliation prerequisites
+
+Reinspection of pinned GLPI 12.0.3 `CommonDBTM::updateInDB()` confirms its update
+predicate contains only the item ID; old values feed history, not an optimistic-lock
+predicate. `date_mod` alone cannot distinguish two edits in the same second. ObjectLock
+is an optional user-editing lock, not proof that native and plugin transactions serialize.
+No query-builder FOR UPDATE clause was found in the inspected source.
+
+Before native mutation, prove transaction ordering on both supported database engines.
+A candidate uses a native DB builder identity update to acquire a ticket row lock, before
+the transaction's first consistent read. This is not an existing GLPI lock API and must
+not be used until an independent-process probe proves blocking, fresh reads and no row
+changes. Also design a native pre-update revision counter for managed tickets to detect
+same-second changes and A→B→A edits. Fresh authorization precedes the transaction and
+runs again after ordered guard/revision/ticket locks. No network I/O belongs in that transaction.
+
+The portable decision layer is not an authorization boundary or a native adapter.
+It receives explicitly approved directional scalar maps, metadata/policy fingerprints,
+current per-side revisions and a last-confirmed baseline. Typed integers/strings/null
+must remain distinct. Only state/priority/assignee policy names are accepted; comments
+and private content use separate future transfer controls. No inverse map is inferred.
+
+There is one automatic authority per field: GLPI, Azure, or manual review. Missing maps,
+initial adoption, policy changes, older/conflicting revisions and divergent target edits
+hold for review. Source-only changes can propagate after a confirmed baseline; converged
+values need no write. Both-side divergent edits conflict, without timestamp last-writer-wins.
+Any target revision advance holds a divergent write, even when its value returned to the
+baseline (A-to-B-to-A). Whole-item revisions may include unrelated edits; this conservative
+hold requires reviewed rebaselining rather than guessing which change was intentional.
+Only the canonical owning ticket may drive field mutations; references retain observation
+access. Native adapters must separately prohibit incoming solve/close/reopen, enforce
+status matrices/assignment/priority rights and validate fields against current process data.
+
+The decision foundations alone do not qualify field synchronization. Native policy/map
+configuration, encrypted persistence, atomic audit, exact editable approvals, revision-tested
+PATCH intent/read-back/reconciliation and real sandbox bidirectional tests remain required.
