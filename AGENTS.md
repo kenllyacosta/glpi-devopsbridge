@@ -7,7 +7,7 @@
 - Use GPL-3.0-or-later SPDX headers for original code.
 - Respect native RBAC and explicit entity/connection/project ownership on every read and write.
 - No production data, credentials, external telemetry or automatic publication.
-- Use native GLPI CSRF protection; GLPI 12 removed legacy CSRF token helpers.
+- Use GLPI 12's native Fetch Metadata/Origin CSRF listener. Legacy Session token helpers are deprecated no-ops; never call them or expect hidden tokens.
 - Remote write operations need durable intent, concurrency control and reconciliation before retry.
 - A timeout after a create means uncertain outcome; never blindly repeat a POST.
 - No ticket auto-close, public imported comments, private attachment transfer or implicit type substitution.

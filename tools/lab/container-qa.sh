@@ -102,7 +102,8 @@ cli database:install --db-host=db --db-name=devopsbridge_container --db-user=dev
 docker cp "$work/extracted/devopsbridge" "$glpi_container:$plugin_target"
 docker cp tests/native-vm-lifecycle.php "$glpi_container:/tmp/devopsbridge-native-lifecycle.php"
 docker cp tests/native-work-store.php "$glpi_container:/tmp/devopsbridge-native-work-store.php"
-"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php
+docker cp tests/native-observations.php "$glpi_container:/tmp/devopsbridge-native-observations.php"
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php /tmp/devopsbridge-native-observations.php
 {
   cli plugin:install devopsbridge --username=glpi
   cli plugin:activate devopsbridge
@@ -126,6 +127,10 @@ docker cp tests/native-work-store.php "$glpi_container:/tmp/devopsbridge-native-
   GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
   DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-work-store.php \
   | tee "$work/evidence/outbox.txt"
+"${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
+  GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
+  DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-observations.php \
+  | tee "$work/evidence/observations.txt"
 if [[ -d test-results ]]; then mv -- test-results "$work/evidence/prior-browser-results"; fi
 browser_started=1
 DEVOPSBRIDGE_CONTAINER_QA=YES npx playwright test --config=playwright.container.config.mjs \

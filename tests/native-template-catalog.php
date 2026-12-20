@@ -26,7 +26,7 @@ $reject = static function (callable $action) use ($check): void {
     }
     $check(false, 'Expected rejection');
 };
-$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.7', 'Installed schema 0.1.7 required');
+$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.8', 'Installed schema 0.1.8 required');
 $check(TaskTemplateRecord::getTable() === TemplateSchema::TABLE, 'Native model/table mapping');
 $check(!TaskTemplateRecord::canCreate() && !TaskTemplateRecord::canUpdate() && !TaskTemplateRecord::canPurge(), 'Generic mutations disabled');
 $check(in_array(TemplateSchema::TABLE . '.payload', (new GLPIKey())->getFields(), true), 'Native key rotation registration');

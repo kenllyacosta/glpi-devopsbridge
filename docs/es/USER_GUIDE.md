@@ -34,8 +34,9 @@ desde la pestaña **DevOps Bridge** del ticket en el entorno de pruebas.
 7. Si aparece un resultado incierto, use **Reconciliar resultado incierto**. No repita
    manualmente la creación en Azure: una respuesta perdida puede haber creado el elemento.
 
-Las plantillas, la vinculación de historias existentes, la sincronización y los demás
-módulos siguen pendientes. El ticket nunca se cierra automáticamente. Consulte las
+Las plantillas y la vinculación de historias existentes están disponibles como incrementos
+de desarrollo probados. La sincronización de campos y los demás módulos siguen pendientes.
+El ticket nunca se cierra automáticamente. Consulte las
 [limitaciones actuales](../WORK_ITEMS.md) antes de usar este incremento de desarrollo.
 
 Para probar la conexión, un operador debe suministrar al proceso las variables
@@ -45,7 +46,7 @@ y un proyecto de laboratorio autorizado. No guardar tokens en comandos, archivos
 ni capturas. La POC solo consulta; no crea ni modifica elementos.
 
 Las operaciones ya aprobadas son inmutables. Un cambio de credenciales o del proceso
-las deja en revisión; el flujo de reaprobación y recuperación todavía está pendiente.
+las deja en revisión; la renovación explícita se describe al final de esta guía.
 No se ha publicado una versión estable ni recibido aprobación de GLPI Marketplace.
 # Vincular una historia existente
 
@@ -92,3 +93,24 @@ y reconciliar un resultado incierto siguen siendo acciones separadas. Nunca cree
 historia para recuperar una operación incierta. El esquema 0.1.7 pasó las pruebas nativas,
 de navegador y de jerarquía real registradas en AUTHORIZATION_RENEWAL_QA.md. La versión
 estable sigue en HOLD por los demás hitos.
+
+## Consultar estados: candidato con esquema 0.1.8
+
+Este incremento sigue en validación y todavía no está aceptado para publicación.
+El administrador puede habilitar la observación manual en una conexión e importar sus
+metadatos vigentes. En el perfil del técnico, conceda **Ver** y **Sincronizar**, además
+de los derechos nativos de lectura y actualización del ticket. No necesita conceder
+creación ni configuración y la transferencia de contenido del ticket puede seguir desactivada.
+
+Desde **Estado de Work Items de Azure**, seleccione la conexión vinculada y pulse
+**Actualizar estado de Work Items**. El plugin consulta la historia y sus hijos reales,
+comprueba el proyecto, el tipo, los estados y las revisiones, y conserva un resumen cifrado.
+El avance usa las categorías del proceso importado; una operación de creación terminada
+no significa que la Task esté completada. Sin estimaciones, el avance en horas queda sin calcular.
+
+Un usuario autorizado para ver el ticket puede consultar el último resumen sin permiso
+para actualizarlo. La fecha indica cuándo se observó, no garantiza que siga vigente.
+El historial exige su propio permiso. Un error de lectura, permisos o jerarquía conserva
+el resumen anterior. No se importan comentarios, responsables, descripciones ni adjuntos.
+No se cambia ni cierra el ticket, ni se modifica Azure. La consulta programada, los
+Service Hooks y la sincronización bidireccional siguen pendientes.

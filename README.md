@@ -12,7 +12,7 @@ This iteration provides native lifecycle hooks, an administrative configuration 
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-547 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+692 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
 The ticket tab now provides a manually authored, editable preview, explicit transfer
@@ -33,9 +33,18 @@ associations add explicit preview, separate LINK/UNLINK rights, same-entity cano
 sharing, preserved field ownership and confirmed local unlink. Creation reservations
 serialize create/link contenders; migration holds unverifiable historical origins.
 Its native matrix, exact VM artifact, minimum-role browser flow, read-only Azure hierarchy
-and theme/alignment checks passed. The next implementation candidate adds separately
+and theme/alignment checks passed. The qualified Task-batch increment adds separately
 approved child-only batches to an existing parent, preserving original IDs and approval
-ownership; see [batch behavior and pending qualification](docs/WORK_ITEM_BATCHES.md).
+ownership; see [batch behavior](docs/WORK_ITEM_BATCHES.md).
+Explicit authorization renewal preserves original approvals after credential/metadata
+changes; its exact-artifact native, browser and sandbox hierarchy checks passed. See
+[authorization renewal](docs/WORK_AUTHORIZATION.md).
+A schema 0.1.8 candidate adds opt-in manual observation with separate SYNC rights,
+encrypted versioned snapshots and actual Azure child progress. Native storage, exact VM
+installation, HTTP roles/entities, independent sandbox reads and Spanish/French native
+theme/mobile alignment and measured caption contrast passed for the runtime documented in
+[observation qualification](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/OBSERVATIONS_QA.md).
+Archive provenance and remaining review limits are recorded there; stable remains HOLD.
 Synchronization and later roadmap modules remain pending; see
 [association controls](docs/WORK_ITEM_LINKS.md).
 

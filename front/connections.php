@@ -97,7 +97,7 @@ foreach ($rows as $row) {
 $values = $id > 0 ? array_diff_key($record->fields, ['credential' => true]) : [
     'id' => 0, 'entities_id' => Session::getActiveEntity(), 'name' => '', 'organization' => '', 'project' => '',
     'team' => '', 'area_path' => '', 'iteration_path' => '', 'auth_type' => 'entra', 'tenant_id' => '', 'client_id' => '', 'is_active' => 0,
-    'parent_type' => 'User Story', 'child_type' => 'Task', 'allow_ticket_transfer' => 0,
+    'parent_type' => 'User Story', 'child_type' => 'Task', 'allow_ticket_transfer' => 0, 'sync_enabled' => 0,
 ];
 $catalog = $id > 0 ? $record->cachedMetadata() : null;
 Html::header(__('DevOps Bridge', 'devopsbridge'), '', 'config');

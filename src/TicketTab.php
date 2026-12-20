@@ -199,6 +199,8 @@ final class TicketTab extends CommonGLPI
             'links_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/links.php?tickets_id=' . $ticketId
                 . '&connections_id=' . $connectionId,
             'authorization_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/authorization.php',
+            'observations_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/observe.php?tickets_id=' . $ticketId
+                . '&connections_id=' . $connectionId,
         ]);
     }
 }

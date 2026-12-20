@@ -68,6 +68,17 @@ final class WorkItemGateway implements WorkItemGatewayInterface
 
     public function get(int $id): RemoteWorkItem
     {
+        return $this->read($id, false);
+    }
+
+    /** Existing creation/link reads do not acquire child traversal semantics. */
+    public function getObserved(int $id): RemoteWorkItem
+    {
+        return $this->read($id, true);
+    }
+
+    private function read(int $id, bool $children): RemoteWorkItem
+    {
         new CreatedWorkItem($id);
         $this->verifyProject();
         $response = $this->transport->json(
@@ -75,6 +86,55 @@ final class WorkItemGateway implements WorkItemGatewayInterface
             $this->authentication->authorizationHeader(),
             limits: $this->limits,
         );
+        return $this->readResponse($response, $id, $children);
+    }
+
+    /** @param list<int> $ids
+     * @return list<RemoteWorkItem>
+     */
+    public function getMany(array $ids): array
+    {
+        if (count($ids) > 200 || count(array_unique($ids, SORT_REGULAR)) !== count($ids)) {
+            throw new InvalidArgumentException('Invalid observation batch.');
+        }
+        foreach ($ids as $id) {
+            if ($id < 1 || $id > 2147483647) {
+                throw new InvalidArgumentException('Invalid observation Work Item ID.');
+            }
+        }
+        if ($ids === []) {
+            return [];
+        }
+        $this->verifyProject();
+        // Azure rejects fields + expand together (verified sandbox HTTP 400). Bound the
+        // response and let the observation capability discard all non-allowlisted fields.
+        $response = $this->transport->json(
+            $this->connection->projectUrl() . '/_apis/wit/workitems?ids=' . implode(',', $ids)
+                . '&$expand=relations&errorPolicy=Fail&api-version=7.1',
+            $this->authentication->authorizationHeader(),
+            limits: $this->limits,
+        );
+        $values = $response['value'] ?? null;
+        if (
+            !is_array($values) || !array_is_list($values) || count($values) !== count($ids)
+            || ($response['count'] ?? null) !== count($ids)
+        ) {
+            throw new RuntimeException('Incomplete observation batch.');
+        }
+        $found = [];
+        foreach ($values as $value) {
+            $id = is_array($value) ? ($value['id'] ?? null) : null;
+            if (!is_int($id) || !in_array($id, $ids, true) || isset($found[$id])) {
+                throw new RuntimeException('Unexpected or duplicated observation Work Item.');
+            }
+            $found[$id] = $this->readResponse($value, $id, true);
+        }
+        return array_map(static fn(int $id): RemoteWorkItem => $found[$id], $ids);
+    }
+
+    /** @param array<string, mixed> $response */
+    private function readResponse(array $response, int $id, bool $includeChildren): RemoteWorkItem
+    {
         if (($response['id'] ?? null) !== $id || !is_int($response['rev'] ?? null)) {
             throw new RuntimeException('Unexpected work item read response.');
         }
@@ -88,12 +148,15 @@ final class WorkItemGateway implements WorkItemGatewayInterface
             throw new RuntimeException('Invalid work item relations.');
         }
         $parents = [];
+        $children = [];
         foreach ($relations as $relation) {
             if (!is_array($relation) || !is_string($relation['rel'] ?? null)) {
                 throw new RuntimeException('Invalid work item relation.');
             }
             if ($relation['rel'] === 'System.LinkTypes.Hierarchy-Reverse') {
                 $parents[] = $this->parentId($relation['url'] ?? null);
+            } elseif ($includeChildren && $relation['rel'] === 'System.LinkTypes.Hierarchy-Forward') {
+                $children[] = $this->parentId($relation['url'] ?? null);
             }
         }
         return new RemoteWorkItem(
@@ -103,7 +166,8 @@ final class WorkItemGateway implements WorkItemGatewayInterface
             $fields,
             $parents,
             Correlation::extract($fields),
-            is_string($fields['System.State'] ?? null) ? $fields['System.State'] : ''
+            is_string($fields['System.State'] ?? null) ? $fields['System.State'] : '',
+            $children
         );
     }
 

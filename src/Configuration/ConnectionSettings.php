@@ -55,7 +55,7 @@ final class ConnectionSettings
                 $result[$key] = '';
             }
         }
-        foreach (['is_active', 'allow_ticket_transfer'] as $flag) {
+        foreach (['is_active', 'allow_ticket_transfer', 'sync_enabled'] as $flag) {
             if (!in_array($input[$flag] ?? '0', [0, 1, '0', '1'], true)) {
                 throw new InvalidArgumentException('Invalid connection state.');
             }

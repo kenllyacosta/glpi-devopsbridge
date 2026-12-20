@@ -20,6 +20,16 @@ and verified all **140 installed files**, including documentation, with no missi
 modified files or links. A protected database/matching-key backup preceded migration.
 QA sources and session/credential/evidence transports stay outside the release archive.
 
+Final report revision `e3a9db04ed71eb54dc23d1813f738aed4a253c02` passed all twenty
+push/PR checks (50678260145 and 50678263441) before PR 9 was merged. Its documentation-
+inclusive archive SHA-256 is `3f85b79cf4f5e101e95c12e5db0fb9cf3e2fca868bc0fdec15f6598310b9fb86`,
+ZIP `ccff17ae0aa8ec15db818ca1e1b29c424ad7252665a3b50e2379ae9c1b556826`, with the unchanged
+runtime manifest above. A second protected backup includes the new remote-ID evidence.
+The VM replaced the whole directory, reinstalled/activated, verified all 140 final files,
+and passed all 86 read-only checks again; HTTP remained 200 and authorization revision 2
+was preserved. Logs use `renewal-ci-e3a9db0`. Earlier browser evidence applies to the
+identical runtime; no live creation was repeated for the documentation update.
+
 ## Observed results
 
 | Gate | Result |

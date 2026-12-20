@@ -35,7 +35,8 @@ if ($root === '/var/www/glpi') {
 }
 foreach (['glpi_plugin_devopsbridge_workoperations', 'glpi_plugin_devopsbridge_worknodes',
     'glpi_plugin_devopsbridge_tasktemplaterecords', 'glpi_plugin_devopsbridge_remoteroots',
-    'glpi_plugin_devopsbridge_ticketguards'] as $table) {
+    'glpi_plugin_devopsbridge_ticketguards', 'glpi_plugin_devopsbridge_observations',
+    'glpi_plugin_devopsbridge_observationhistories'] as $table) {
     if ($DB->tableExists($table, false) !== ($phase !== 'removed')) {
         throw new RuntimeException('Unexpected outbox table lifecycle state');
     }
@@ -48,7 +49,7 @@ if ($phase === 'removed') {
     }
     Config::deleteConfigurationValues('devopsbridge_qa', ['template_hash']);
 } elseif (in_array($phase, ['fresh', 'seed', 'preserved'], true)) {
-    if (($values['schema_version'] ?? null) !== '0.1.7') {
+    if (($values['schema_version'] ?? null) !== '0.1.8') {
         throw new RuntimeException('Schema marker missing');
     }
     if ($phase === 'fresh') {
