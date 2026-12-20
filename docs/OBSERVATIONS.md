@@ -1,8 +1,9 @@
 # Manual Work Item observation
 
-Schema 0.1.8 implementation candidate. Native storage, HTTP role/entity, exact VM runtime,
-independent sandbox reads and native theme/mobile alignment passed. Final documented
-archive verification remains pending; see the
+Schema 0.1.8 experimental manual observation increment. Native storage, HTTP role/entity,
+exact VM runtime, independent sandbox reads, native theme/mobile alignment and measured
+caption contrast passed for the tested runtime. See exact archive provenance and review
+limits in the
 [qualification report](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/OBSERVATIONS_QA.md).
 Stable remains HOLD. This is an incoming read-only
 observation increment, not completed bidirectional synchronization or scheduled polling.

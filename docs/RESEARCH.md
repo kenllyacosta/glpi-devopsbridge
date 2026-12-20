@@ -48,8 +48,11 @@ results instead of forwarding ciphertext as credentials. Persistence is not impl
 
 ## Breaking changes reviewed
 
-Core CHANGELOG 12.0.0 removes legacy `_glpi_csrf_token`, `X-Glpi-Csrf-Token` and token
-helpers. It changes CommonGLPI/CommonDBTM parameter types and class property types.
+GLPI 12 removes token-based CSRF enforcement and legacy `_glpi_csrf_token` /
+`X-Glpi-Csrf-Token` usage. Reinspection of pinned `Session.php` on 2026-12-20 confirms
+the old token methods remain deprecated no-ops; they must not be used or expected by
+tests. `CheckCsrfListener` uses protected Fetch Metadata headers, with Origin/Host fallback.
+Core changes also affect CommonGLPI/CommonDBTM parameter types and class property types.
 `users_id_validate` is replaced by `items_id_target`/`itemtype_target` in native validation.
 The `bypass_rights` and `expose_private` timeline options are removed. Several DB utility
 methods now have strict types; tree helpers and slave DB helpers are deprecated.

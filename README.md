@@ -42,9 +42,9 @@ changes; its exact-artifact native, browser and sandbox hierarchy checks passed.
 A schema 0.1.8 candidate adds opt-in manual observation with separate SYNC rights,
 encrypted versioned snapshots and actual Azure child progress. Native storage, exact VM
 installation, HTTP roles/entities, independent sandbox reads and Spanish/French native
-theme/mobile alignment passed for the runtime documented in
+theme/mobile alignment and measured caption contrast passed for the runtime documented in
 [observation qualification](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/OBSERVATIONS_QA.md).
-The documented final archive still requires its final verification; stable remains HOLD.
+Archive provenance and remaining review limits are recorded there; stable remains HOLD.
 Synchronization and later roadmap modules remain pending; see
 [association controls](docs/WORK_ITEM_LINKS.md).
 

@@ -6,8 +6,9 @@
   reads, minimized encrypted snapshots, per-item revision ordering, process-derived Task
   progress, independent SYNC/HISTORY rights and atomic guard/snapshot/history/audit controls.
   Native, VM, browser roles/entities, independent live reads and native theme/mobile
-  qualification passed for the recorded runtime; final documented archive verification
-  remains pending. Bidirectional synchronization remains open. See OBSERVATIONS_QA.md.
+  qualification passed for the recorded runtime, including measured caption contrast.
+  Exact archive provenance and remaining limits are recorded in OBSERVATIONS_QA.md.
+  Bidirectional synchronization remains open.
 
 - Added a schema 0.1.7 candidate for explicit authorization renewal after credential or
   metadata changes. It preserves original approvals and node evidence, uses GET-only

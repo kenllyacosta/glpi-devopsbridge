@@ -137,3 +137,31 @@ in light mode. Dark mode **FAILS** the 4.5:1 normal-text threshold in
 The follow-up uses GLPI's existing `text-body` class and adds measured contrast assertions
 for both captions in both themes. This new runtime still requires exact-archive UI/native
 verification; the previous geometry PASS does not override the contrast failure.
+
+## Measured contrast correction
+
+Source `c9c4cd580e24e61bfc78cdc941205872c879909b`, push CI 50688587763 and PR CI
+50688591504: all twenty jobs PASS.
+
+- Archive `93ec1461a85bd195bf50c46b0032fefa50effe8b3962c6d11d016185e5b888b9`.
+- Runtime manifest `c3b0e0d0c47aca2f392a7f8e448824cf2babf98ed54428426444354c526919c8`.
+- Candidate artifact 17391507090 ZIP
+  `aa97413e97a412fc025ed30ca47619fa32cf7289317a7d05f8949505b020cbd5`.
+- Separate QA artifact 17391342710 ZIP
+  `01f869231c89231418b2706c1141a9dbe38653ddffdb342412643e4b3ec68c2d`.
+
+Independent clean Windows build and safe extraction match. The native whole-directory
+upgrade passed after a fresh private database/key backup; all 154 installed files match.
+Log: `observation-c9c4cd5-upgrade-attempt-01.log`.
+
+`observation-c9c4cd5-http-contrast-attempt-01.log`: both UI scenarios PASS / 17.5 seconds.
+Both captions measure 11.01527201444528:1 in dark mode and 14.67911847763172:1 in light
+mode, using computed browser colors and alpha composition, without image export.
+The unrounded ratios exceed the 4.5:1 assertion. Native alignment, internal horizontal
+table scrolling, bounded single-line titles, translations, mobile bounds and separate
+action/entity/native-origin controls also PASS. The full product accessibility audit
+and optional manual review of the corrected captures remain separate open items.
+
+`observation-c9c4cd5-native-evidence.log`: all 126 cross-increment native/Azure read
+checks and exact 154-file verification PASS again. No provider write or creation-case
+replay occurs. The documented final archive must be verified separately after doc changes.
