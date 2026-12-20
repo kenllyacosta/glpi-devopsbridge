@@ -11,7 +11,7 @@
     <section class="mb-3"><h3>{{ node.type }}{% if node.remote_id %} #{{ node.remote_id }}{% endif %}</h3>
       <p>{{ node.state_label }}</p>
       <dl class="row">{% for field, value in node.fields %}
-        <dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break">{{ value }}</dd>
+        <dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break"><pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre></dd>
       {% endfor %}</dl>
     </section>
     {% endfor %}

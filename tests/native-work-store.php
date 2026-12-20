@@ -651,6 +651,20 @@ $DB->update($connectionTable, ['credential' => $key->encrypt('another-nonworking
 $connectionRecord->getFromDB(1);
 $DB->update($connectionTable, ['metadata_fingerprint' => $connectionRecord->fingerprint(), 'metadata_imported_at' => time()], ['id' => 1]);
 nativeRenewalSession();
+$renewalHtml = Glpi\Application\View\TemplateRenderer::getInstance()->render('@devopsbridge/authorization.html.twig', [
+    'target' => '/plugins/devopsbridge/front/authorization.php', 'ticket_url' => '/', 'ticket_id' => 900050,
+    'connection_id' => 1, 'operation_id' => $renewOperation, 'message' => '',
+    'preview' => ['organization' => 'sandbox', 'project' => $originalScope->projectGuid, 'nonce' => str_repeat('a', 48),
+        'nodes' => [['type' => 'Task', 'remote_id' => 0, 'state_label' => 'Ready', 'fields' => [
+            'Custom.False' => false, 'Custom.True' => true, 'Custom.Zero' => 0,
+            'System.Title' => '<script>dummy-source-fixture</script>',
+        ]]]],
+]);
+$check(str_contains($renewalHtml, '<pre class="text-wrap">false</pre>'), 'Renewal preview displays false explicitly');
+$check(str_contains($renewalHtml, '<pre class="text-wrap">true</pre>'), 'Renewal preview displays true explicitly');
+$check(str_contains($renewalHtml, '<pre class="text-wrap">0</pre>'), 'Renewal preview preserves zero');
+$check(!str_contains($renewalHtml, '<script>dummy-source-fixture</script>')
+    && str_contains($renewalHtml, '&lt;script&gt;dummy-source-fixture&lt;/script&gt;'), 'Native Twig escapes saved field values');
 $renewScope = nativeWorkScope(900050);
 $renewStore = new NativeWorkStore($renewScope, $authorize);
 $denied(static fn() => $renewStore->claim($renewOperation, str_repeat('c', 32), time()));
