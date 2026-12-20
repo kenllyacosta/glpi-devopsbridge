@@ -1,8 +1,9 @@
 # Native key rotation and coordinated recovery qualification
 
 Next acceptance increment. Traditional VM normal rotation and exact matching restoration
-passed for source 42e1497; see KEY_ROTATION_QA.md. The expanded CI/Docker rehearsal and
-interrupted recovery remain pending. Stable remains HOLD.
+passed for source 42e1497; the integrated native CI/four Docker cells and final documented
+archive passed at source 8150c96. See KEY_ROTATION_QA.md. Interrupted recovery and explicit
+post-restore quarantine remain pending. Stable remains HOLD.
 
 Verified pinned GLPI 12 source: `GLPIKey::getFields()`, `encrypt()`, `decrypt()`,
 `generate()` and `Glpi\Console\Security\ChangekeyCommand` (`security:change_key`).

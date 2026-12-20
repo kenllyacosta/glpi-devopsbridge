@@ -1,4 +1,4 @@
-# Native key rotation and matching recovery — in progress
+# Native key rotation and matching recovery qualification
 
 Normal-rotation and matching-restore rehearsals: **PASS** for the listed exact revisions.
 Stable decision: **HOLD**. This evidence does not accept interrupted recovery or
@@ -87,8 +87,8 @@ original database/key cleanup. Six Python canonicalization tests also PASS in th
 | Docker plugins | PHP 8.5.14 / MariaDB 10.11.20 | PASS; no redundant charset expansion |
 | Docker marketplace | PHP 8.5.14 / MariaDB 10.11.20 | PASS; no redundant charset expansion |
 
-These initial CI cells use the fc6772e runtime; the integration with the qualified
-observation/contrast runtime from main must pass again before merging this increment.
+These initial CI cells use the fc6772e runtime. The subsequent qualified observation/
+contrast runtime integration is recorded in the final section below.
 
 The traditional VM independently runs all six Python tests, including POSIX symlink and
 private-file checks. `key-rotation-mysql-canonical-local-attempt-01.log`: the actual failed
@@ -104,6 +104,33 @@ configuration/assets/PAT controls and all 154 installed-file verification. The h
 removes only its freshly created project containers/volumes after completion. Its private
 evidence is under `.qa-tmp/container-mysql-plugins-wpzBNr0u/evidence` in the VM QA checkout;
 raw SQL and keys are in a separate private directory and are not uploaded.
+
+## Integrated final documented archive
+
+Source `8150c96a065af70242e4742848c76dfb6a84237d`, push CI 50692227585 and PR CI
+50692565313: all twenty jobs PASS, including all five native rotation/recovery environments
+after combining the qualified observation/contrast runtime from main.
+
+- Archive `d45a9ba6d8409df25eb1dba688a19f8152faea69a2788386859a4f098b429efc`.
+- Runtime manifest `c3b0e0d0c47aca2f392a7f8e448824cf2babf98ed54428426444354c526919c8`.
+- Artifact 17392812897 ZIP
+  `18f918d22d27b5d092cceb1db9c20726309c17afc916c7c1bd6bb791a4072bcf`.
+
+The independent clean Windows build matches the archive. Safe extraction, outer/embedded
+manifest and SBOM comparison PASS. `recovery-8150c96-final-archive-attempt-02.log`:
+fresh private database/key backup, complete directory replacement, native reinstall/
+activation, all 154 installed files exact, and 40 independent native/Azure observation
+checks PASS. Runtime files are identical to the prior tested observation/contrast runtime;
+the distributed maintenance documentation changed. The shared instance key was not rotated.
+
+Attempt 01 stopped at the first sudo-protected backup command after sudo authorization
+expired, before deactivation or code replacement. Its log and empty partial backup directory
+are preserved; attempt 02 uses a fresh backup path after normal sudo reauthentication.
+
+The final root-only evidence/design update is excluded by the package allowlist and must
+retain this identical archive. Requirements R13/R15/R17/R18 are traced through the secured
+fields, probes, CI workflows and linked maintenance guidance. This closes the bounded normal
+rotation/matching-restore rehearsal; the fault and quarantine cases listed above remain open.
 
 Native GLPI key generation writes the key before migrating database values. The normal
 success and matching-restore rehearsals do not prove interrupted-rotation atomicity.
