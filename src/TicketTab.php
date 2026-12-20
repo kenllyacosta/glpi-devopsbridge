@@ -6,6 +6,7 @@ namespace GlpiPlugin\Devopsbridge;
 use CommonGLPI;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Devopsbridge\Persistence\WorkSchema;
+use GlpiPlugin\Devopsbridge\Persistence\LinkSchema;
 use GlpiPlugin\Devopsbridge\Persistence\NativeTemplateCatalog;
 use GlpiPlugin\Devopsbridge\Provider\Azure\Connection;
 use GlpiPlugin\Devopsbridge\Work\RejectedRetry;
@@ -17,7 +18,8 @@ final class TicketTab extends CommonGLPI
 {
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
     {
-        return $item instanceof Ticket && Rights::allowed(Rights::VIEW) && $item->can($item->getID(), READ)
+        return Session::getCurrentInterface() === 'central' && $item instanceof Ticket
+            && Rights::allowed(Rights::VIEW) && $item->can($item->getID(), READ)
             ? self::createTabEntry(__('DevOps Bridge', 'devopsbridge'), icon: 'ti ti-git-branch') : '';
     }
 
@@ -34,7 +36,7 @@ final class TicketTab extends CommonGLPI
     {
         Session::checkValidSessionId();
         $ticket = new Ticket();
-        if (!Rights::allowed(Rights::VIEW) || $id < 1 || !$ticket->can($id, READ)) {
+        if (Session::getCurrentInterface() !== 'central' || !Rights::allowed(Rights::VIEW) || $id < 1 || !$ticket->can($id, READ)) {
             throw new RuntimeException('Ticket integration is not accessible.');
         }
         return $ticket;
@@ -100,16 +102,20 @@ final class TicketTab extends CommonGLPI
                 } catch (RuntimeException) {
                     // A new original creation has no parent association yet.
                 }
-                if ($append && !$canAppend) {
+                if ($append && !$canAppend && $existingParent === null) {
                     throw new RuntimeException('A current linked parent and completed previous batches are required.');
                 }
-                $canCreate = true;
-                $draft = $draft === [] ? [[]] : $draft;
-                foreach ($draft as $index => $values) {
-                    $type = !$append && $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
-                    $defaults = ['System.AreaPath' => $connection->fields['area_path'],
-                        'System.IterationPath' => $connection->fields['iteration_path']];
-                    $forms[] = ['type' => $type, 'controls' => WorkItemForm::controls($catalog, $type, $values + $defaults)];
+                $canCreate = !$append || $canAppend;
+                if ($canCreate) {
+                    $draft = $draft === [] ? [[]] : $draft;
+                    foreach ($draft as $index => $values) {
+                        $type = !$append && $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
+                        $defaults = ['System.AreaPath' => $connection->fields['area_path'],
+                            'System.IterationPath' => $connection->fields['iteration_path']];
+                        $forms[] = ['type' => $type, 'controls' => WorkItemForm::controls($catalog, $type, $values + $defaults)];
+                    }
+                } elseif ($message === '') {
+                    $message = __('This ticket already has a saved operation for this connection.', 'devopsbridge');
                 }
             } catch (RuntimeException) {
                 $message = __('Ticket transfer is disabled, metadata has expired, or permission is missing.', 'devopsbridge')
@@ -125,7 +131,12 @@ final class TicketTab extends CommonGLPI
             $existingForConnection = $existingForConnection || (int) $operation['connections_id'] === $connectionId;
             $record = new ConnectionRecord();
             $url = null;
-            if ($record->getFromDB((int) $operation['connections_id']) && (int) $record->fields['entities_id'] === $entityId) {
+            $root = (int) $operation['roots_id'] > 0 ? $DB->request(['FROM' => LinkSchema::ROOTS, 'WHERE' => [
+                'id' => (int) $operation['roots_id'], 'entities_id' => $entityId, 'project_guid' => $operation['project_guid'],
+            ]])->current() : null;
+            if ($root && $root['provider'] === 'azure') {
+                $url = new Connection($root['organization'], $root['project_guid']);
+            } elseif ($record->getFromDB((int) $operation['connections_id']) && (int) $record->fields['entities_id'] === $entityId) {
                 $metadata = $record->cachedMetadata();
                 if (
                     $metadata !== null && hash_equals(

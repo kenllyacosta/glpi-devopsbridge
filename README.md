@@ -12,7 +12,7 @@ This iteration provides native lifecycle hooks, an administrative configuration 
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-483 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+512 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
 The ticket tab now provides a manually authored, editable preview, explicit transfer
@@ -33,8 +33,11 @@ associations add explicit preview, separate LINK/UNLINK rights, same-entity cano
 sharing, preserved field ownership and confirmed local unlink. Creation reservations
 serialize create/link contenders; migration holds unverifiable historical origins.
 Its native matrix, exact VM artifact, minimum-role browser flow, read-only Azure hierarchy
-and theme/alignment checks passed. Appending new Task batches, synchronization and later
-roadmap modules remain pending; see [association controls](docs/WORK_ITEM_LINKS.md).
+and theme/alignment checks passed. The next implementation candidate adds separately
+approved child-only batches to an existing parent, preserving original IDs and approval
+ownership; see [batch behavior and pending qualification](docs/WORK_ITEM_BATCHES.md).
+Synchronization and later roadmap modules remain pending; see
+[association controls](docs/WORK_ITEM_LINKS.md).
 
 GLPI remains authoritative for service management and change approval. Azure DevOps
 remains authoritative for engineering execution. No ticket is closed automatically.

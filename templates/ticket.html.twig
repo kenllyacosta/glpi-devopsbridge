@@ -45,6 +45,7 @@
   <section class="card mb-3" data-devopsbridge-preview>
     <div class="card-header"><h3>{{ __('Review the exact fields before approval', 'devopsbridge') }}</h3></div>
     <div class="card-body">
+      {% if is_append and preview.parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ preview.parent.type }} #{{ preview.parent.remote_id }}</p>{% endif %}
       {% for item in preview.items %}
         <h4>{{ item.type }}</h4>
         {% if not loop.first or is_append %}<p>{{ __('Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse.', 'devopsbridge') }}</p>{% endif %}

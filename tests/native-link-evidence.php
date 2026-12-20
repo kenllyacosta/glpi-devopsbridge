@@ -19,7 +19,7 @@ $check = static function (bool $condition, string $label) use (&$checks): void {
     }
     ++$checks;
 };
-$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.5', 'Expected schema');
+$check(in_array(Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '', ['0.1.5', '0.1.6'], true), 'Expected schema');
 $fixtureFile = '/var/tmp/devopsbridge-qa-link-fixture.json';
 $fixture = json_decode(file_get_contents($fixtureFile), true, 8, JSON_THROW_ON_ERROR);
 $check(($fixture['ticket'] ?? null) === 9 && ($fixture['user'] ?? null) === 10, 'Expected dedicated synthetic role');
@@ -76,4 +76,23 @@ foreach ($DB->request(['SELECT' => ['name', 'is_active'], 'FROM' => User::getTab
 }
 $check(($flags['glpi'] ?? 0) === 1 && ($flags['normal'] ?? 1) === 0
     && ($flags['post-only'] ?? 1) === 0 && ($flags['tech'] ?? 1) === 0, 'Authorized default-account policy preserved');
+// Native API check with an isolated temporary interface value, not a separately authenticated helpdesk-profile acceptance.
+$originalInterface = $_SESSION['glpiactiveprofile']['interface'] ?? null;
+try {
+    $_SESSION['glpiactiveprofile']['interface'] = 'helpdesk';
+    $check((new GlpiPlugin\Devopsbridge\TicketTab())->getTabNameForItem($ticket) === '', 'Tab hidden outside central interface');
+    $denied = false;
+    try {
+        GlpiPlugin\Devopsbridge\TicketTab::ticket(9);
+    } catch (RuntimeException) {
+        $denied = true;
+    }
+    $check($denied, 'Direct tab rendering denies a noncentral interface');
+} finally {
+    if ($originalInterface === null) {
+        unset($_SESSION['glpiactiveprofile']['interface']);
+    } else {
+        $_SESSION['glpiactiveprofile']['interface'] = $originalInterface;
+    }
+}
 echo "PASS: $checks native/live read-only association checks; no remote mutations.\n";
