@@ -95,7 +95,8 @@ test('sync-only technician observes a shared hierarchy without creation or confi
     await viewer.goto(`${target}?tickets_id=6&connections_id=8`);
     await expect(viewer.locator('[data-devopsbridge-observation-snapshot]')).toBeVisible();
     await expect(viewer.getByRole('button', { name: 'Refresh Work Item status', exact: true })).toHaveCount(0);
-    await viewer.goto('/plugins/devopsbridge/front/ticket.php?tickets_id=6&connections_id=8');
+    // A native preference form supplies a valid session CSRF token without enabling ticket transfer.
+    await viewer.goto('/front/preference.php');
     const csrf = await viewer.locator('form[method="post"] input[name="_glpi_csrf_token"]').first().inputValue();
     const unauthorizedRefresh = await viewer.request.post(target, { headers: sameOrigin,
       form: { _glpi_csrf_token: csrf, tickets_id: '6', connections_id: '8', action: 'refresh' }, maxRedirects: 0 });
