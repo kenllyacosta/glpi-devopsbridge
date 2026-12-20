@@ -79,6 +79,9 @@
         <button type="submit" name="action" value="retry_rejected" class="btn btn-outline-warning">{{ __('Retry rejected item', 'devopsbridge') }}</button>
       </form>
     {% endif %}{% endfor %}{% endif %}
+    {% if operation.can_process and operation.incomplete %}<div class="card-body border-top">
+      <a class="btn btn-outline-secondary" href="{{ authorization_url }}?tickets_id={{ ticket_id }}&amp;connections_id={{ operation.connection }}&amp;operations_id={{ operation.id }}">{{ __('Review pending authorization', 'devopsbridge') }}</a>
+    </div>{% endif %}
     {% if operation.can_process %}<form method="post" action="{{ target }}" class="card-footer d-flex flex-wrap gap-2">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ operation.connection }}"><input type="hidden" name="operations_id" value="{{ operation.id }}">
       <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">

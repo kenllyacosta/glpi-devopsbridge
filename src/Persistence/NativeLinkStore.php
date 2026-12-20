@@ -117,7 +117,7 @@ final class NativeLinkStore
         ($this->authorize)();
         global $DB;
         $operation = $DB->request(['FROM' => WorkSchema::OPERATIONS,
-            'WHERE' => $this->scope->criteria() + ['id' => $operationId]])->current();
+            'WHERE' => $this->scope->authorized() + ['id' => $operationId]])->current();
         if (!$operation) {
             throw new RuntimeException('The work batch is not accessible.');
         }

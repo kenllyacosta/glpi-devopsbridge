@@ -48,7 +48,7 @@ if ($phase === 'removed') {
     }
     Config::deleteConfigurationValues('devopsbridge_qa', ['template_hash']);
 } elseif (in_array($phase, ['fresh', 'seed', 'preserved'], true)) {
-    if (($values['schema_version'] ?? null) !== '0.1.6') {
+    if (($values['schema_version'] ?? null) !== '0.1.7') {
         throw new RuntimeException('Schema marker missing');
     }
     if ($phase === 'fresh') {

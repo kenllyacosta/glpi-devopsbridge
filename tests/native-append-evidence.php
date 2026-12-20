@@ -19,7 +19,7 @@ $check = static function (bool $ok, string $label) use (&$checks): void {
     }
     ++$checks;
 };
-$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.6', 'Expected batch schema');
+$check((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') === '0.1.7', 'Expected batch schema');
 $path = '/var/tmp/devopsbridge-qa-append-results.json';
 $check(is_file($path) && filesize($path) < 4096, 'Protected completed-append marker required');
 $result = json_decode(file_get_contents($path), true, 8, JSON_THROW_ON_ERROR);

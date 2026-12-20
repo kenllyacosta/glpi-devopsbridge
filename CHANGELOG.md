@@ -2,11 +2,16 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added a schema 0.1.7 candidate for explicit authorization renewal after credential or
+  metadata changes. It preserves original approvals and node evidence, uses GET-only
+  parent verification and atomic guard/revision/audit controls, and never rearms uncertain
+  POSTs. Offline checks pass; native/VM/browser qualification remains pending.
+
 - Added a schema 0.1.6 implementation candidate for subsequent approved Task batches on
   a verified linked parent. It preserves one original creation, adds scoped approval
   idempotency, independent actor-owned batches, a completed parent reference and real
-  child relations. Native baseline/matrix passed; final VM/browser/live qualification
-  of the completed editor is pending. No parent create/tag update is submitted.
+  child relations. Exact-artifact native, browser and live sandbox qualification passed;
+  see APPEND_TASKS_QA.md. No parent create/tag update is submitted.
 - Kept pending approved batches visible without misreporting their normal processing
   state as disabled configuration; exact previews identify the existing parent.
 - Hardened draft encryption failure handling and central-interface-only ticket rendering.
@@ -15,7 +20,7 @@
   canonical same-entity shared roots, encrypted minimized snapshots, audited versioned
   associations and a creation reservation preventing link/create races. Schema 0.1.5
   backfills trustworthy local origins and holds changed origins for review. Qualification
-  is pending; adding new Task batches to an existing parent remains a later increment.
+  passed for the association increment; see EXISTING_LINKS_QA.md. Synchronization remains open.
 
 - Fixed ticket Work Item links to open the canonical Azure Boards card instead of the
   REST JSON endpoint. Provider GET and hierarchy-relation URLs remain unchanged.

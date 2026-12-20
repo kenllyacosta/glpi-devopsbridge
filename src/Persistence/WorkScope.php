@@ -28,8 +28,22 @@ final readonly class WorkScope
     /** @return array<string, int|string> */
     public function criteria(): array
     {
+        return $this->identity() + ['connection_fingerprint' => $this->connectionFingerprint];
+    }
+
+    /** Immutable actor/destination identity; never sufficient to authorize another send.
+     * @return array<string, int|string>
+     */
+    public function identity(): array
+    {
         return ['entities_id' => $this->entityId, 'connections_id' => $this->connectionId,
             'tickets_id' => $this->ticketId, 'users_id' => $this->userId,
-            'project_guid' => $this->projectGuid, 'connection_fingerprint' => $this->connectionFingerprint];
+            'project_guid' => $this->projectGuid];
+    }
+
+    /** @return array<string, int|string> */
+    public function authorized(): array
+    {
+        return $this->identity() + ['authorization_fingerprint' => $this->connectionFingerprint];
     }
 }

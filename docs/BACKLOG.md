@@ -37,8 +37,9 @@ Capacity and live-service access are unknown; do not interpret S26 as a promised
 The initial ticket creation increment now has a native tab, editable/approved draft,
 encrypted durable intent, fencing/reconciliation and real sandbox parent/child evidence.
 US09 literal templates now have exact-artifact native, UI, scope and live hierarchy evidence.
-US06–08 remain partially accepted: existing-item links, blocked-intent
-reapproval and complete recovery/rotation qualification are still open. See WORK_ITEMS.md.
+US06–08 remain partially accepted: existing-item links and subsequent Task batches have
+exact-artifact native/browser/live evidence; blocked-intent reapproval and complete
+recovery/rotation qualification remain open. See WORK_ITEMS.md and WORK_ITEM_BATCHES.md.
 No roadmap version is accepted solely from this demonstration; later epics remain committed.
 
 Each sprint produces reviewable code, tests, updated traceability and a demonstration

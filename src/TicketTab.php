@@ -166,6 +166,7 @@ final class TicketTab extends CommonGLPI
                     ? $url->workItemWebUrl((int) $node['remote_id']) : null];
             }
             $operations[] = ['id' => (int) $operation['id'], 'connection' => (int) $operation['connections_id'], 'nodes' => $nodes,
+                'incomplete' => count(array_filter($nodes, static fn($node) => $node['state'] !== 'completed')) > 0,
                 'can_process' => Rights::allowed(Rights::CREATE) && (int) $operation['users_id'] === (int) Session::getLoginUserID(),
                 'pending' => count(array_filter($nodes, static fn($node) => in_array(
                     $node['state'],
@@ -197,6 +198,7 @@ final class TicketTab extends CommonGLPI
                 . '&connections_id=' . $connectionId . '&batch_mode=append',
             'links_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/links.php?tickets_id=' . $ticketId
                 . '&connections_id=' . $connectionId,
+            'authorization_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/authorization.php',
         ]);
     }
 }

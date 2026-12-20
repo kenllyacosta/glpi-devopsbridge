@@ -49,6 +49,47 @@ function nativeWorkScope(int $ticket): WorkScope
 
 // Separate PHP processes exercise real database contention, not mocked races.
 $mode = $argv[1] ?? '';
+function nativeRenewalSession(): void
+{
+    $_SESSION['glpiactiveentities'] = [0];
+    $_SESSION['glpiactiveprofile']['interface'] = 'central';
+    $_SESSION['glpiactiveprofile'][GlpiPlugin\Devopsbridge\Rights::VIEW] = READ;
+}
+function nativeRenewalReader(): GlpiPlugin\Devopsbridge\Contract\WorkItemReaderInterface
+{
+    return new class implements GlpiPlugin\Devopsbridge\Contract\WorkItemReaderInterface {
+        public int $reads = 0;
+        public function get(int $id): RemoteWorkItem
+        {
+            if ($id !== 800) {
+                throw new RuntimeException('Unexpected synthetic renewal GET');
+            }
+            ++$this->reads;
+            return new RemoteWorkItem(800, 5, 'User Story', [], []);
+        }
+    };
+}
+if ($mode === '--renew-race') {
+    nativeRenewalSession();
+    $start = filter_var($argv[2] ?? null, FILTER_VALIDATE_FLOAT);
+    $operationId = filter_var($argv[3] ?? null, FILTER_VALIDATE_INT);
+    if ($start === false || $operationId === false || abs($start - microtime(true)) > 5) {
+        throw new RuntimeException('Invalid renewal contender barrier');
+    }
+    $renewal = new GlpiPlugin\Devopsbridge\Persistence\NativeWorkAuthorization(nativeWorkScope(900051),
+        static function (): void {}, nativeRenewalReader());
+    $review = $renewal->preview($operationId);
+    while (microtime(true) < $start) {
+        usleep(10000);
+    }
+    try {
+        $renewal->renew($operationId, $review['digest'], $review['parent_revision']);
+        echo json_encode(['won' => true]);
+    } catch (RuntimeException) {
+        echo json_encode(['won' => false]);
+    }
+    exit(0);
+}
 if ($mode === '--append-race') {
     $start = filter_var($argv[2] ?? null, FILTER_VALIDATE_FLOAT);
     if ($start === false || abs($start - microtime(true)) > 5) {
@@ -172,6 +213,7 @@ $DB->insert(WorkSchema::NODES, ['operations_id' => $legacyId, 'sequence' => 0, '
     'remote_id' => 77700, 'remote_revision' => 4, 'updated_at' => time()]);
 $legacyNode = $DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $legacyId]])->current();
 GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::install();
+GlpiPlugin\Devopsbridge\Persistence\WorkAuthorizationSchema::install();
 GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
 GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::backfillRoots();
 $legacyAfter = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $legacyId]])->current();
@@ -183,6 +225,7 @@ $check($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $legacyNod
 $check(isIndex(WorkSchema::OPERATIONS, 'one_original_creation') && isIndex(WorkSchema::OPERATIONS, 'one_scoped_approval')
     && !isIndex(WorkSchema::OPERATIONS, 'one_parent_per_connection_ticket'), 'Replacement uniqueness exists before old constraint is removed');
 GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::install();
+GlpiPlugin\Devopsbridge\Persistence\WorkAuthorizationSchema::install();
 $check($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $legacyId]])->current() === $legacyAfter,
     'Repeated batch migration preserves original operation');
 $DB->delete(WorkSchema::NODES, ['operations_id' => $legacyId]);
@@ -584,4 +627,88 @@ $check(is_int($approvalRace[0]) && $approvalRace[0] === $approvalRace[1], 'Indep
 $check(count($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $approvalRace[0]]])) === 2,
     'Concurrent approval creates one reference and exactly one child intent');
 
-echo "PASS: $checks native encrypted outbox/association/batch checks (no Azure requests).\n";
+// Effective authorization changes must never replace original identity or node evidence.
+$originalScope = nativeWorkScope(900050);
+$originalStore = new NativeWorkStore($originalScope, $authorize);
+$renewOperation = $originalStore->enqueue([
+    ['type' => 'User Story', 'fields' => ['System.Title' => 'Synthetic renewal parent']],
+    ['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic uncertain child']],
+    ['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic pending child']],
+]);
+$renewParent = $originalStore->claim($renewOperation, str_repeat('a', 32), time());
+$originalStore->sending($renewParent);
+$originalStore->created($renewParent, new CreatedWorkItem(800, 5));
+$originalStore->complete($renewParent, new RemoteWorkItem(800, 5, 'User Story', ['System.Title' => 'Synthetic renewal parent'], []));
+$renewChild = $originalStore->claim($renewOperation, str_repeat('b', 32), time());
+$originalStore->sending($renewChild);
+$originalStore->created($renewChild, new CreatedWorkItem(801, 1));
+$originalStore->failed($renewChild, 'verifying_failed', true);
+$raceOriginal = new NativeWorkStore(nativeWorkScope(900051), $authorize);
+$renewRaceId = $raceOriginal->enqueue([['type' => 'User Story', 'fields' => ['System.Title' => 'Synthetic renewal concurrency']]]);
+$beforeAuthorization = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $renewOperation]])->current();
+$beforeNodes = iterator_to_array($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $renewOperation], 'ORDER' => ['sequence ASC']]));
+$DB->update($connectionTable, ['credential' => $key->encrypt('another-nonworking-synthetic-fixture'), 'allow_ticket_transfer' => 1], ['id' => 1]);
+$connectionRecord->getFromDB(1);
+$DB->update($connectionTable, ['metadata_fingerprint' => $connectionRecord->fingerprint(), 'metadata_imported_at' => time()], ['id' => 1]);
+nativeRenewalSession();
+$renewScope = nativeWorkScope(900050);
+$renewStore = new NativeWorkStore($renewScope, $authorize);
+$denied(static fn() => $renewStore->claim($renewOperation, str_repeat('c', 32), time()));
+$reader = nativeRenewalReader();
+$renewal = new GlpiPlugin\Devopsbridge\Persistence\NativeWorkAuthorization($renewScope, $authorize, $reader);
+$review = $renewal->preview($renewOperation);
+$check($review['nodes'][0]['remote_id'] === 800 && $review['nodes'][0]['fields'] === []
+    && $review['nodes'][1]['remote_id'] === 801 && $review['nodes'][1]['fields']['System.Title'] === 'Synthetic uncertain child',
+    'Renewal preview preserves known parent and exact uncertain intent without copying completed fields');
+$denied(static fn() => $renewal->renew($renewOperation, str_repeat('0', 64), 5));
+$denied(static fn() => $renewal->renew($renewOperation, $review['digest'], 6));
+$allowed = false;
+$denied(static fn() => $renewal->preview($renewOperation));
+$allowed = true;
+$foreignActor = new WorkScope(0, 1, 900050, 2, $renewScope->projectGuid, $renewScope->connectionFingerprint);
+$denied(static fn() => (new GlpiPlugin\Devopsbridge\Persistence\NativeWorkAuthorization($foreignActor, $authorize, $reader))->preview($renewOperation));
+$guardBeforeRenewal = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900050]])->current();
+$DB->update($linkSchema::GUARDS, ['state' => 'review'], ['id' => $guardBeforeRenewal['id']]);
+$denied(static fn() => $renewal->preview($renewOperation));
+$DB->update($linkSchema::GUARDS, ['state' => 'linked'], ['id' => $guardBeforeRenewal['id']]);
+$DB->update(WorkSchema::NODES, ['state' => 'sending', 'lease_until' => time() + 600], ['id' => $renewChild->id]);
+$denied(static fn() => $renewal->preview($renewOperation));
+$DB->update(WorkSchema::NODES, ['state' => 'uncertain', 'lease_until' => 0], ['id' => $renewChild->id]);
+$queue = Log::$use_queue;
+try {
+    Log::$use_queue = true;
+    $denied(static fn() => $renewal->renew($renewOperation, $review['digest'], 5));
+} finally {
+    Log::$use_queue = $queue;
+}
+$check($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $renewOperation]])->current() === $beforeAuthorization
+    && $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['id' => $guardBeforeRenewal['id']]])->current() === $guardBeforeRenewal,
+    'Failed immediate renewal audit rolls back effective authorization and guard CAS');
+$renewal->renew($renewOperation, $review['digest'], 5);
+$afterAuthorization = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $renewOperation]])->current();
+$check($afterAuthorization['connection_fingerprint'] === $beforeAuthorization['connection_fingerprint']
+    && $afterAuthorization['intent_hash'] === $beforeAuthorization['intent_hash']
+    && (int) $afterAuthorization['users_id'] === (int) $beforeAuthorization['users_id']
+    && $afterAuthorization['authorization_fingerprint'] === $renewScope->connectionFingerprint
+    && (int) $afterAuthorization['authorization_revision'] === 2, 'Renewal changes only the effective approval, not original identity/intent');
+$check(iterator_to_array($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['operations_id' => $renewOperation], 'ORDER' => ['sequence ASC']])) === $beforeNodes,
+    'Every payload, state, known ID, correlation, attempt and fence remains byte-for-byte unchanged');
+$denied(static fn() => $renewal->renew($renewOperation, $review['digest'], 5));
+$denied(static fn() => $originalStore->claim($renewOperation, str_repeat('d', 32), time(), true));
+$denied(static fn() => $renewStore->retryRejected($renewOperation, $renewChild->id));
+$recovered = $renewStore->claim($renewOperation, str_repeat('e', 32), time(), true);
+$check($recovered !== null && $recovered->remoteId === 801 && $recovered->parentId === 800,
+    'Renewed uncertain work remains read-only reconciliation with its known IDs');
+$renewStore->complete($recovered, new RemoteWorkItem(801, 2, 'Task', [], [800]));
+GlpiPlugin\Devopsbridge\Persistence\WorkAuthorizationSchema::install();
+$check($DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $renewOperation]])->current() === $afterAuthorization,
+    'Repeated migration never restores the original fingerprint over a reviewed authorization');
+$renewRace = $parallel('--renew-race', [(string) (microtime(true) + 1), (string) $renewRaceId]);
+$check(count(array_filter($renewRace, static fn(array $result): bool => $result['won'])) === 1,
+    'Independent concurrent renewals produce exactly one successful review');
+$raceAfter = $DB->request(['FROM' => WorkSchema::OPERATIONS, 'WHERE' => ['id' => $renewRaceId]])->current();
+$check((int) $raceAfter['authorization_revision'] === 2
+    && $raceAfter['authorization_fingerprint'] === nativeWorkScope(900051)->connectionFingerprint,
+    'Concurrent review increments authorization once');
+
+echo "PASS: $checks native encrypted outbox/association/batch/authorization checks (no Azure requests).\n";
