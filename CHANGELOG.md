@@ -2,6 +2,9 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Fixed ticket Work Item links to open the canonical Azure Boards card instead of the
+  REST JSON endpoint. Provider GET and hierarchy-relation URLs remain unchanged.
+
 - Qualified native lifecycle, encrypted template preservation, 46 outbox checks, browser
   controls/assets and exact installed bytes on official GLPI 12.0.3 / PHP 8.5.14 Docker
   images with MySQL 8.4.13 or MariaDB 10.11.20 in both plugin locations. CI packaging now

@@ -137,7 +137,7 @@ final class TicketTab extends CommonGLPI
                         time()
                     ),
                     'url' => $url !== null && (int) $node['remote_id'] > 0
-                    ? $url->workItemUrl((int) $node['remote_id']) : null];
+                    ? $url->workItemWebUrl((int) $node['remote_id']) : null];
             }
             $operations[] = ['id' => (int) $operation['id'], 'connection' => (int) $operation['connections_id'], 'nodes' => $nodes,
                 'can_process' => Rights::allowed(Rights::CREATE) && (int) $operation['users_id'] === (int) Session::getLoginUserID(),

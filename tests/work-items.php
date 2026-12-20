@@ -158,4 +158,13 @@ foreach (['https://dev.azure.com/sandbox/project/_apis/wit/workitems/$Task?api-v
 }
 workItemReject(fn () => $transport->postJsonPatch('https://dev.azure.com/sandbox/project/_apis/wit/workitems/$Task?validateOnly=true&api-version=7.1', ['not' => 'a list'], 'Bearer synthetic'));
 workItemReject(fn () => $transport->postQuery('https://dev.azure.com/sandbox/_apis/projects/project', ['query' => 'SELECT'], 'Bearer synthetic'));
+$navigation = new Connection('sandbox', TEST_PROJECT_GUID);
+workItemCheck($navigation->workItemWebUrl(43) === 'https://dev.azure.com/sandbox/' . TEST_PROJECT_GUID . '/_workitems/edit/43');
+workItemCheck($navigation->workItemUrl(43) === 'https://dev.azure.com/sandbox/_apis/wit/workItems/43');
+workItemCheck((new Connection('sandbox', 'Synthetic Project'))->workItemWebUrl(43)
+    === 'https://dev.azure.com/sandbox/Synthetic%20Project/_workitems/edit/43');
+foreach ([0, -1, 2147483648] as $invalidId) {
+    workItemReject(fn () => $navigation->workItemWebUrl($invalidId));
+}
+
 echo "PASS: $checks work item gateway/correlation/scope checks (synthetic responses; no live creates).\n";

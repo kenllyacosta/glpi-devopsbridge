@@ -10,7 +10,7 @@ comparison and rejection of extra/missing/changed files and symbolic directory r
 This QA verifier requires Python 3.11+; Python is not a plugin runtime dependency.
 
 The 27-check/no-tool results below are historical iteration-01 evidence. The current
-suite has 432 PHP checks, including 56 gateway, 42 processor fault, 36 draft, 65 template
+suite has 438 PHP checks, including 62 gateway/navigation, 42 processor fault, 36 draft, 65 template
 and 40 rejected-retry checks,
 plus ten packaging/installed-inventory tests. It uses
 PHPStan level 6 for domain/provider/configuration classes, PSR-12 for runtime PHP,
