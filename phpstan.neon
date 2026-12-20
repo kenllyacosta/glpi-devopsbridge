@@ -9,6 +9,7 @@ parameters:
         - src/Provider
         - src/Work
         - src/Templates
+        - src/Links
     tmpDir: .phpstan-cache
 # GLPI adapter analysis needs a separately bootstrapped pinned core; this domain
 # check does not claim coverage of ConfigTab.php, setup.php or hook.php.

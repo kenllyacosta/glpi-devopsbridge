@@ -35,7 +35,13 @@ function plugin_init_devopsbridge(): void
         'glpi_plugin_devopsbridge_connectionrecords.credential',
         'glpi_plugin_devopsbridge_worknodes.payload',
         'glpi_plugin_devopsbridge_tasktemplaterecords.payload',
+        'glpi_plugin_devopsbridge_remoteroots.payload',
     ];
+    \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
+        'devopsbridge',
+        '#^/front/links.php$#',
+        \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
+    );
     if (Session::haveRight('config', UPDATE) && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['devopsbridge'] = 'front/config.php';
         $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['devopsbridge'] = 'js/connections.js';

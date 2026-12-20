@@ -63,6 +63,7 @@ final class NativeWorkStore implements WorkStoreInterface
         try {
             $DB->insert(WorkSchema::OPERATIONS, $this->scope->criteria() + ['intent_hash' => $digest, 'created_at' => time()]);
             $id = (int) $DB->insertId();
+            (new NativeLinkStore($this->scope, $this->authorize))->reserveCreation($id);
             foreach ($approved as $sequence => $entry) {
                 $plain = json_encode($entry['fields'], JSON_THROW_ON_ERROR);
                 $cipher = $key->encrypt($plain);
@@ -90,6 +91,26 @@ final class NativeWorkStore implements WorkStoreInterface
     }
 
     public function claim(int $operationId, string $owner, int $now, bool $reconcile = false): ?WorkNode
+    {
+        $this->operation($operationId);
+        global $DB;
+        $DB->beginTransaction();
+        try {
+            $links = new NativeLinkStore($this->scope, $this->authorize);
+            $links->fenceCreation($operationId, $links->creationRootId($operationId));
+            $node = $this->claimNode($operationId, $owner, $now, $reconcile);
+            $DB->commit();
+            return $node;
+        } catch (LeaseLostException) {
+            $DB->rollBack();
+            return null;
+        } catch (Throwable $error) {
+            $DB->rollBack();
+            throw $error;
+        }
+    }
+
+    private function claimNode(int $operationId, string $owner, int $now, bool $reconcile): ?WorkNode
     {
         $this->operation($operationId);
         if (!preg_match('/\A[0-9a-f]{32}\z/D', $owner) || abs(time() - $now) > 5) {
@@ -158,8 +179,17 @@ final class NativeWorkStore implements WorkStoreInterface
 
     public function sending(WorkNode $node): void
     {
-        ($this->authorize)();
-        $this->change($node, ['state' => 'sending'], ['state' => 'validating', 'remote_id' => 0]);
+        global $DB;
+        $DB->beginTransaction();
+        try {
+            $links = new NativeLinkStore($this->scope, $this->authorize);
+            $links->fenceCreation($node->operationId, $links->creationRootId($node->operationId));
+            $this->change($node, ['state' => 'sending'], ['state' => 'validating', 'remote_id' => 0]);
+            $DB->commit();
+        } catch (Throwable $error) {
+            $DB->rollBack();
+            throw $error;
+        }
     }
 
     public function created(WorkNode $node, CreatedWorkItem $item): void
@@ -173,8 +203,19 @@ final class NativeWorkStore implements WorkStoreInterface
 
     public function complete(WorkNode $node, RemoteWorkItem $item): void
     {
-        $this->change($node, ['state' => 'completed', 'remote_revision' => $item->revision, 'lease_owner' => '',
-            'lease_until' => 0, 'last_code' => ''], ['state' => ['verifying', 'reconciling'], 'remote_id' => $item->id]);
+        global $DB;
+        $DB->beginTransaction();
+        try {
+            $this->change($node, ['state' => 'completed', 'remote_revision' => $item->revision, 'lease_owner' => '',
+                'lease_until' => 0, 'last_code' => ''], ['state' => ['verifying', 'reconciling'], 'remote_id' => $item->id]);
+            if ($node->sequence === 0) {
+                (new NativeLinkStore($this->scope, $this->authorize))->completeCreation($node->operationId, $item);
+            }
+            $DB->commit();
+        } catch (Throwable $error) {
+            $DB->rollBack();
+            throw $error;
+        }
     }
 
     public function failed(WorkNode $node, string $code, bool $uncertain, int $retryAfter = 0): void
@@ -213,6 +254,8 @@ final class NativeWorkStore implements WorkStoreInterface
         $DB->beginTransaction();
         try {
             ($this->authorize)();
+            $links = new NativeLinkStore($this->scope, $this->authorize);
+            $links->fenceCreation($operationId, $links->creationRootId($operationId));
             $DB->update(
                 WorkSchema::NODES,
                 ['state' => 'ready', 'fence' => (int) $row['fence'] + 1, 'updated_at' => $now],

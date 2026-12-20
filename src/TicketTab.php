@@ -153,12 +153,21 @@ final class TicketTab extends CommonGLPI
             $forms = [];
             $message = $message === '' ? __('This ticket already has a saved operation for this connection.', 'devopsbridge') : $message;
         }
+        if (
+            $connectionId > 0 && count($DB->request(['FROM' => \GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,
+            'WHERE' => ['tickets_id' => $ticketId, 'entities_id' => $entityId, 'connections_id' => $connectionId]])) > 0
+        ) {
+            $canCreate = false;
+            $forms = [];
+        }
         TemplateRenderer::getInstance()->display('@devopsbridge/ticket.html.twig', [
             'target' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php', 'ticket_id' => $ticketId,
             'connections' => $connections, 'connection_id' => $connectionId, 'forms' => $forms, 'can_create' => $canCreate,
             'preview' => $preview, 'message' => $message, 'operations' => $operations,
             'task_templates' => $templateChoices, 'can_manage_templates' => Rights::allowed(Rights::CATALOG),
             'templates_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/templates.php',
+            'links_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/links.php?tickets_id=' . $ticketId
+                . '&connections_id=' . $connectionId,
         ]);
     }
 }

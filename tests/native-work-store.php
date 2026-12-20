@@ -37,11 +37,54 @@ use GlpiPlugin\Devopsbridge\Work\CreatedWorkItem;
 use GlpiPlugin\Devopsbridge\Work\LeaseLostException;
 use GlpiPlugin\Devopsbridge\Work\RemoteWorkItem;
 
+function nativeWorkScope(int $ticket): WorkScope
+{
+    $connection = new GlpiPlugin\Devopsbridge\ConnectionRecord();
+    if (!$connection->getFromDB(1) || $connection->fields['name'] !== 'Synthetic outbox boundary fixture') {
+        throw new RuntimeException('Explicit synthetic connection fixture required');
+    }
+    return new WorkScope(0, 1, $ticket, 1, '11111111-1111-4111-8111-111111111111',
+        hash('sha256', $connection->fingerprint() . ':' . str_repeat('b', 64)));
+}
+
 // Separate PHP processes exercise real database contention, not mocked races.
 $mode = $argv[1] ?? '';
+if (in_array($mode, ['--contend=create', '--contend=link'], true)) {
+    $ticket = filter_var($argv[2] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 900020, 'max_range' => 900029]]);
+    $start = filter_var($argv[3] ?? null, FILTER_VALIDATE_FLOAT);
+    if ($ticket === false || $start === false || abs($start - microtime(true)) > 5) {
+        throw new RuntimeException('Invalid isolated contender barrier');
+    }
+    while (microtime(true) < $start) {
+        usleep(10000);
+    }
+    $contenderScope = nativeWorkScope($ticket);
+    try {
+        if ($mode === '--contend=create') {
+            (new NativeWorkStore($contenderScope, static function (): void {}))->enqueue([
+                ['type' => 'User Story', 'fields' => ['System.Title' => 'Synthetic create versus link']],
+            ]);
+        } else {
+            (new GlpiPlugin\Devopsbridge\Persistence\NativeLinkStore($contenderScope, static function (): void {}))->link(
+                new GlpiPlugin\Devopsbridge\Links\RemoteRoot('azure', 'sandbox', $contenderScope->projectGuid,
+                    $ticket, 0, 'User Story'),
+                new GlpiPlugin\Devopsbridge\Links\WorkItemSnapshot(1, 'Synthetic race root', 'New'),
+                0
+            );
+        }
+        echo json_encode(['won' => true]);
+    } catch (RuntimeException | Glpi\Exception\Database\StatementException $error) {
+        $guard = $DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,
+            'WHERE' => ['tickets_id' => $ticket, 'connections_id' => 1, 'entities_id' => 0]])->current();
+        if (!$guard || !in_array($guard['state'], ['reserved', 'linked'], true)) {
+            throw $error;
+        }
+        echo json_encode(['won' => false]);
+    }
+    exit(0);
+}
 if ($mode === '--enqueue' || str_starts_with($mode, '--claim=')) {
-    $raceStore = new NativeWorkStore(new WorkScope(0, 1, 900003, 1,
-        '11111111-1111-4111-8111-111111111111', str_repeat('a', 64)), static function (): void {});
+    $raceStore = new NativeWorkStore(nativeWorkScope(900003), static function (): void {});
     $result = $mode === '--enqueue'
         ? $raceStore->enqueue([['type' => 'User Story', 'fields' => ['System.Title' => 'Synthetic concurrent intent']]])
         : $raceStore->claim((int) substr($mode, 8), bin2hex(random_bytes(16)), time())?->id;
@@ -66,6 +109,7 @@ $denied = static function (callable $action) use ($check): void {
     $check(false, 'Expected denial');
 };
 WorkSchema::install();
+GlpiPlugin\Devopsbridge\Persistence\LinkSchema::install();
 $key = new GLPIKey();
 if ($key->get() === null) {
     throw new RuntimeException('A separate disposable encryption key must be provisioned first');
@@ -75,13 +119,34 @@ $check(realpath((new ReflectionClass(NativeWorkStore::class))->getFileName()) ==
     'Native checks execute the installed candidate implementation');
 $DB->delete(WorkSchema::NODES, ['id' => ['>', 0]]);
 $DB->delete(WorkSchema::OPERATIONS, ['id' => ['>', 0]]);
+$DB->delete(GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS, ['id' => ['>', 0]]);
+$DB->delete(GlpiPlugin\Devopsbridge\Persistence\LinkSchema::ROOTS, ['id' => ['>', 0]]);
+$connectionTable = GlpiPlugin\Devopsbridge\ConnectionRecord::getTable();
+$connectionFixture = $DB->request(['FROM' => $connectionTable, 'WHERE' => ['id' => 1]])->current();
+if ($connectionFixture && $connectionFixture['name'] !== 'Synthetic outbox boundary fixture') {
+    throw new RuntimeException('Refusing to replace an unrelated connection');
+}
+$fixture = ['entities_id' => 0, 'name' => 'Synthetic outbox boundary fixture', 'organization' => 'sandbox',
+    'project' => 'Synthetic Project', 'auth_type' => 'pat', 'credential' => $key->encrypt('nonworking-synthetic-fixture'),
+    'is_active' => 1, 'metadata_imported_at' => time(), 'metadata_json' => json_encode([
+        'project' => ['id' => '11111111-1111-4111-8111-111111111111', 'name' => 'Synthetic Project'],
+        'snapshot' => str_repeat('b', 64),
+    ], JSON_THROW_ON_ERROR)];
+if ($connectionFixture) {
+    $DB->update($connectionTable, $fixture, ['id' => 1]);
+} else {
+    $DB->insert($connectionTable, ['id' => 1] + $fixture);
+}
+$connectionRecord = new GlpiPlugin\Devopsbridge\ConnectionRecord();
+$connectionRecord->getFromDB(1);
+$DB->update($connectionTable, ['metadata_fingerprint' => $connectionRecord->fingerprint()], ['id' => 1]);
 $allowed = true;
 $authorize = static function () use (&$allowed): void {
     if (!$allowed) {
         throw new RuntimeException('Synthetic authorization denied');
     }
 };
-$scope = new WorkScope(0, 1, 900001, 1, '11111111-1111-4111-8111-111111111111', str_repeat('a', 64));
+$scope = nativeWorkScope(900001);
 $store = new NativeWorkStore($scope, $authorize);
 $approved = [['type' => 'User Story', 'fields' => ['System.Title' => 'SYNTHETIC PRIVATE PAYLOAD']],
     ['type' => 'Task', 'fields' => ['System.Title' => 'Synthetic child']]];
@@ -106,7 +171,7 @@ $check($store->claim($operation, str_repeat('3', 32), time()) === null, 'Normal 
 $reconciled = $store->claim($operation, str_repeat('4', 32), time(), true);
 $check($reconciled !== null && $reconciled->fence > $node->fence, 'Reconciliation acquires a new fencing generation');
 $store->created($reconciled, new CreatedWorkItem(100, 1));
-$store->complete($reconciled, new RemoteWorkItem(100, 1, 'User Story', [], [], [$reconciled->correlation]));
+$store->complete($reconciled, new RemoteWorkItem(100, 1, 'User Story', ['System.Title' => 'Synthetic parent'], [], [$reconciled->correlation]));
 $child = $store->claim($operation, str_repeat('5', 32), time());
 $check($child !== null && $child->parentId === 100, 'Child receives only verified durable parent ID');
 $allowed = false;
@@ -175,11 +240,11 @@ $check($DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $newNode->
 // Explicit retry preserves the approved child, its correlation, and the verified parent.
 $recoveryStore = new NativeWorkStore(new WorkScope(0, 1, 900006, 1, $scope->projectGuid, $scope->connectionFingerprint), $authorize);
 $recoveryOperation = $recoveryStore->enqueue($approved);
-$historyBeforeRetry = count($DB->request(['FROM' => 'glpi_logs', 'WHERE' => ['itemtype' => Ticket::class, 'items_id' => 900006]]));
 $recoveryParent = $recoveryStore->claim($recoveryOperation, str_repeat('d', 32), time());
 $recoveryStore->sending($recoveryParent);
 $recoveryStore->created($recoveryParent, new CreatedWorkItem(200, 1));
-$recoveryStore->complete($recoveryParent, new RemoteWorkItem(200, 1, 'User Story', [], [], [$recoveryParent->correlation]));
+$recoveryStore->complete($recoveryParent, new RemoteWorkItem(200, 1, 'User Story', ['System.Title' => 'Synthetic recovery'], [], [$recoveryParent->correlation]));
+$historyBeforeRetry = count($DB->request(['FROM' => 'glpi_logs', 'WHERE' => ['itemtype' => Ticket::class, 'items_id' => 900006]]));
 $rejectedChild = $recoveryStore->claim($recoveryOperation, str_repeat('e', 32), time());
 $recoveryStore->failed($rejectedChild, 'validating_failed', false);
 $rejectedRow = $DB->request(['FROM' => WorkSchema::NODES, 'WHERE' => ['id' => $rejectedChild->id]])->current();
@@ -220,4 +285,85 @@ $history = iterator_to_array($DB->request(['FROM' => 'glpi_logs',
 $check(count($history) === $historyBeforeRetry + 1 && !str_contains(json_encode($history), 'SYNTHETIC PRIVATE PAYLOAD'),
     'One minimal native retry audit');
 
-echo "PASS: $checks native encrypted outbox checks (no Azure requests).\n";
+$rootClass = GlpiPlugin\Devopsbridge\Links\RemoteRoot::class;
+$linkClass = GlpiPlugin\Devopsbridge\Persistence\NativeLinkStore::class;
+$linkSchema = GlpiPlugin\Devopsbridge\Persistence\LinkSchema::class;
+$snapshot = new GlpiPlugin\Devopsbridge\Links\WorkItemSnapshot(1, 'SYNTHETIC PRIVATE LINK TITLE', 'New');
+$root = new $rootClass('azure', 'sandbox', $scope->projectGuid, 500, 0, 'User Story');
+$linkScope = nativeWorkScope(900010);
+$links = new $linkClass($linkScope, $authorize);
+$firstRoot = $links->link($root, $snapshot, 0);
+$check($firstRoot > 0, 'Existing story linked without remote writes');
+$rootRow = $DB->request(['FROM' => $linkSchema::ROOTS, 'WHERE' => ['id' => $firstRoot]])->current();
+$check(!str_contains($rootRow['payload'], $snapshot->title)
+    && in_array($linkSchema::ROOTS . '.payload', $key->getFields(), true), 'Snapshot encrypted and registered for native rotation');
+$denied(static fn() => $links->link($root, $snapshot, 0));
+$secondLinks = new $linkClass(nativeWorkScope(900011), $authorize);
+$check($secondLinks->link($root, $snapshot, 0) === $firstRoot, 'Same-entity tickets share one canonical root');
+$rootAfter = $DB->request(['FROM' => $linkSchema::ROOTS, 'WHERE' => ['id' => $firstRoot]])->current();
+$check($rootAfter === $rootRow, 'Sharing does not transfer field authority or replace snapshot');
+$foreignLinks = new $linkClass(new WorkScope(1, 1, 900012, 1, $scope->projectGuid, $scope->connectionFingerprint), $authorize);
+$foreignRoot = new $rootClass('azure', 'sandbox', $scope->projectGuid, 500, 1, 'User Story');
+$denied(static fn() => $foreignLinks->link($foreignRoot, $snapshot, 0));
+$check(count($DB->request(['FROM' => $linkSchema::GUARDS,
+    'WHERE' => ['tickets_id' => 900012]])) === 0, 'Foreign entity association rolled back');
+$denied(static fn() => $links->unlink(2));
+$queue = Log::$use_queue;
+try {
+    Log::$use_queue = true;
+    $denied(static fn() => $links->unlink(1));
+} finally {
+    Log::$use_queue = $queue;
+}
+$linkGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900010]])->current();
+$check($linkGuard['state'] === 'linked' && (int) $linkGuard['version'] === 1, 'Failed audit rolls back unlink and guard fence');
+$allowed = false;
+$denied(static fn() => $links->unlink(1));
+$allowed = true;
+$links->unlink(1);
+$linkGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900010]])->current();
+$check($linkGuard['state'] === 'detached' && (int) $linkGuard['version'] === 2, 'Local unlink preserves root and creation evidence');
+$denied(static fn() => $links->unlink(1));
+$check($links->link($root, $snapshot, 2) === $firstRoot, 'Explicit fresh-version relink');
+$denied(static fn() => (new NativeWorkStore($linkScope, $authorize))->enqueue($approved));
+$check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
+    'WHERE' => ['tickets_id' => 900010]])) === 0, 'Linked ticket cannot enqueue a competing story');
+$busyGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900001]])->current();
+$busyLinks = new $linkClass($scope, $authorize);
+$denied(static fn() => $busyLinks->unlink((int) $busyGuard['version']));
+$check($DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['id' => $busyGuard['id']]])->current() === $busyGuard,
+    'Uncertain child prevents unlink without changing association version');
+$readyLinks = new $linkClass(nativeWorkScope(900006), $authorize);
+$readyGuard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => 900006]])->current();
+$readyLinks->unlink((int) $readyGuard['version']);
+$denied(static fn() => $recoveryStore->claim($recoveryOperation, str_repeat('a', 32), time()));
+
+for ($raceTicket = 900020; $raceTicket < 900023; ++$raceTicket) {
+    $start = (string) (microtime(true) + 1);
+    $processes = [];
+    foreach (['create', 'link'] as $kind) {
+        $process = proc_open([PHP_BINARY, __FILE__, '--contend=' . $kind, (string) $raceTicket, $start],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        if (!is_resource($process)) {
+            throw new RuntimeException('Unable to start create/link contender');
+        }
+        fclose($pipes[0]);
+        $processes[] = [$process, $pipes];
+    }
+    $wins = [];
+    foreach ($processes as [$process, $pipes]) {
+        $output = stream_get_contents($pipes[1]);
+        $error = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $check(proc_close($process) === 0 && $error === '', 'Create/link contender exits cleanly');
+        $wins[] = json_decode($output, true, 8, JSON_THROW_ON_ERROR)['won'];
+    }
+    $check(count(array_filter($wins)) === 1, 'Exactly one create/link contender wins');
+    $guard = $DB->request(['FROM' => $linkSchema::GUARDS, 'WHERE' => ['tickets_id' => $raceTicket]])->current();
+    $check((bool) $wins[0] === ($guard['state'] === 'reserved'), 'Winning association matches durable guard');
+    $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
+        'WHERE' => ['tickets_id' => $raceTicket]])) === ($wins[0] ? 1 : 0), 'Losing create intent rolled back atomically');
+}
+
+echo "PASS: $checks native encrypted outbox/association checks (no Azure requests).\n";
