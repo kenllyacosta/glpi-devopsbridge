@@ -8,8 +8,6 @@ use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
 use GlpiPlugin\Devopsbridge\WorkItemForm;
 use GlpiPlugin\Devopsbridge\Work\WorkItemDraft;
 use GlpiPlugin\Devopsbridge\Work\WorkItemProcessor;
-use GlpiPlugin\Devopsbridge\Configuration\FormCompleteness;
-use GlpiPlugin\Devopsbridge\Configuration\IncompleteFormException;
 
 if (!defined('GLPI_ROOT')) {
     http_response_code(404);
@@ -60,7 +58,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ++$quota['count'];
     $_SESSION['devopsbridge_ticket_quota'] = $quota;
     try {
-        FormCompleteness::assertComplete($input);
         $policy = new TicketWorkPolicy($ticketId, $connectionId);
         $scope = $policy->scope();
         $connection = $policy->connection();
@@ -141,9 +138,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             throw new InvalidArgumentException('Unknown action.');
         }
-    } catch (IncompleteFormException) {
-        http_response_code(400);
-        $message = __('Submission incomplete. Return to the form, reduce the number of Tasks and try again.', 'devopsbridge');
     } catch (Throwable) {
         http_response_code(400);
         $message = __('The operation could not proceed. Review permissions, connection policy and required fields.', 'devopsbridge')

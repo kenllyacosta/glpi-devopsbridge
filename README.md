@@ -12,7 +12,7 @@ This iteration provides native lifecycle hooks, an administrative configuration 
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-451 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+432 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
 The ticket tab now provides a manually authored, editable preview, explicit transfer
@@ -26,9 +26,9 @@ its native/final-artifact catalog, role/entity/CSRF, language/theme/mobile and r
 child-creation checks passed in the disposable lab. The recovery increment adds an
 explicit audited retry of definitely rejected items, preserving approved fields and IDs;
 its native, final-artifact and real-child recovery checks passed. Successful ticket mutations
-redirect to GET so a browser refresh does not process another child. Large form submissions
-now require a completeness marker before approval or persistence; native truncation checks
-for this additional control are pending. Existing-item linking,
+redirect to GET so a browser refresh does not process another child. GLPI's native startup
+listener rejects truncated form submissions before plugin controllers; a dedicated native
+regression checks template preservation and a subsequent complete edit. Existing-item linking,
 synchronization and later roadmap modules remain pending.
 
 GLPI remains authoritative for service management and change approval. Azure DevOps

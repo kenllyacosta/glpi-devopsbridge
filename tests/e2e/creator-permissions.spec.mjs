@@ -63,7 +63,7 @@ test('authorized technician creates without configuration rights and revocation 
     const parent = await technician.locator('[data-devopsbridge-operation] tbody tr').first().getByRole('link').textContent();
     await creationRight(false);
     const rejected = await technician.request.post(route, { maxRedirects: 0, headers: { Origin: baseURL, 'Sec-Fetch-Site': 'same-origin' },
-      form: { tickets_id: ticket, connections_id: '8', action: 'advance', operations_id: operation, _devopsbridge_end: '1' } });
+      form: { tickets_id: ticket, connections_id: '8', action: 'advance', operations_id: operation } });
     expect([400, 403, 302]).toContain(rejected.status());
     await creationRight(true);
     await context.close();

@@ -35,11 +35,9 @@ path traversal, pagination/count leakage and mass-assignment tests. Attachments 
 No external telemetry or proprietary developer backend is permitted. Security disclosure is
 governed by the root SECURITY.md. High/critical unresolved findings block 1.0.
 
-Large ticket/template POST forms place a completeness marker after editable fields. If
-PHP truncates ordinary browser input (for example at max_input_vars), a missing marker
-rejects the request before draft approval or persistence. This is a completeness check,
-not a signature, authentication factor or CSRF token; a malicious client can construct
-its own request. Native CSRF, authorization, scope and domain validation still apply.
-Incomplete inputs are never represented as the complete approved transfer. Operators
-can reduce the number of Tasks and submit the full form again. Body/draft limits and
-bounded Task/field counts continue to apply independently.
+GLPI 12's native CheckStartupErrorsListener and StartupErrors/InputTruncationReason reject
+PHP-truncated requests before plugin controllers, including max_input_vars and post_max_size.
+The plugin relies on this verified native mechanism rather than a redundant hidden marker.
+The E2E regression submits more than 1,100 fields, expects the native rejection, checks
+unchanged template name/version, then performs a complete valid edit. Body/draft limits,
+native CSRF, scoped authorization and bounded Task/field counts remain independent controls.

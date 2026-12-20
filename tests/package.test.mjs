@@ -125,3 +125,44 @@ test('candidate identifiers cannot select arbitrary output paths', () => {
     assert.match(result.stderr, /Usage:/);
   }
 });
+
+test('installed verifier rejects extra, missing and modified files', () => fixture(root => {
+  const candidate = buildCandidate(root);
+  const archive = path.join(root, 'qa-candidate.tar.gz');
+  fs.writeFileSync(archive, candidate.archive);
+  const installed = path.join(root, 'installed');
+  for (const [name, bytes] of extract(candidate.archive)) {
+    const file = path.join(installed, name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+  }
+  const plugin = path.join(installed, 'devopsbridge');
+  const verifier = fileURLToPath(new URL('../tools/verify-installed.py', import.meta.url));
+  const verify = () => spawnSync(process.platform === 'win32' ? 'python' : 'python3', [verifier, plugin, archive], { encoding: 'utf8' });
+  const original = verify();
+  assert.equal(original.status, 0, original.stderr);
+  assert.match(original.stdout, /no extra files or links/);
+  const extra = path.join(plugin, 'src', 'stale.php');
+  fs.writeFileSync(extra, '<?php // synthetic stale runtime file');
+  assert.equal(verify().status, 1);
+  fs.unlinkSync(extra);
+  const existing = path.join(plugin, 'src', 'ConfigTab.php');
+  fs.appendFileSync(existing, '\n// Synthetic installed-byte change.\n');
+  assert.equal(verify().status, 1);
+  fs.unlinkSync(existing);
+  assert.equal(verify().status, 1);
+}));
+
+test('installed verifier rejects symbolic directory replacements', () => fixture(root => {
+  const candidate = buildCandidate(root);
+  const archive = path.join(root, 'qa-candidate.tar.gz');
+  fs.writeFileSync(archive, candidate.archive);
+  const plugin = path.join(root, 'installed', 'devopsbridge');
+  fs.mkdirSync(plugin, { recursive: true });
+  const target = path.join(root, 'synthetic-front');
+  fs.mkdirSync(target);
+  fs.symlinkSync(target, path.join(plugin, 'front'), process.platform === 'win32' ? 'junction' : 'dir');
+  const verifier = fileURLToPath(new URL('../tools/verify-installed.py', import.meta.url));
+  const result = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [verifier, plugin, archive], { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+}));

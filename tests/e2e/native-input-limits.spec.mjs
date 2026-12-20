@@ -27,19 +27,14 @@ test('PHP input truncation cannot save a partial Task template', async ({ page }
   const values = await editor.evaluate(form => Object.fromEntries(new FormData(form)));
   const id = values.id;
   expect(Number(id)).toBeGreaterThan(0);
-  expect(values._devopsbridge_end).toBe('1');
-  const tail = await editor.evaluate(form => Array.from(new FormData(form).keys()).at(-1));
-  expect(tail).toBe('_devopsbridge_end');
-  const { _devopsbridge_end, ...missing } = values;
-  const incomplete = await page.request.post(target, { headers, form: { ...missing, name: 'MUST NOT SAVE missing tail', action: 'save' } });
-  expect(incomplete.status()).toBe(400);
-  expect(await incomplete.text()).toContain('Submission incomplete.');
-  const truncated = { ...missing, name: 'MUST NOT SAVE truncated fields', action: 'save' };
+  const truncated = { ...values, name: 'MUST NOT SAVE truncated fields', action: 'save' };
   for (let index = 0; index < 1100; index++) truncated['qa_padding_' + index] = 'x';
-  truncated._devopsbridge_end = '1';
   const response = await page.request.post(target, { headers, form: truncated });
   expect(response.status()).toBe(400);
-  expect(await response.text()).toContain('Submission incomplete.');
+  // GLPI 12's startup-error listener rejects the request before the plugin controller.
+  const error = await response.text();
+  expect(error).toContain('max_input_vars');
+  expect(error).toContain('Part of the submitted data has been dropped');
   await page.goto(target + '?id=' + id);
   await expect(page.locator('[name="name"]')).toHaveValue(name);
   await expect(page.locator('[name="version"]').first()).toHaveValue('1');

@@ -30,17 +30,14 @@
       <button class="btn btn-outline-secondary" type="submit" name="action" value="add_task" formnovalidate>{{ __('Add task', 'devopsbridge') }}</button>
       <button class="btn btn-primary" type="submit" name="action" value="save">{{ __('Save') }}</button>
     </div>
-    <input type="hidden" name="_devopsbridge_end" value="1">
   </form>
   {% elseif connection_id %}<div class="alert alert-info">{{ __('Import current child-type metadata before editing templates.', 'devopsbridge') }}</div>{% endif %}
   {% if connection_id %}<form method="post" action="{{ target }}" class="mb-3">
     <input type="hidden" name="connections_id" value="{{ connection_id }}"><button class="btn btn-outline-secondary" type="submit" name="action" value="examples">{{ __('Add optional example templates', 'devopsbridge') }}</button>
-    <input type="hidden" name="_devopsbridge_end" value="1">
   </form>{% endif %}
   {% if form.id and form.is_active %}<form method="post" action="{{ target }}" class="mb-3">
     <input type="hidden" name="id" value="{{ form.id }}"><input type="hidden" name="version" value="{{ form.version }}">
     <button class="btn btn-outline-danger" type="submit" name="action" value="deactivate">{{ __('Deactivate template', 'devopsbridge') }}</button>
-    <input type="hidden" name="_devopsbridge_end" value="1">
   </form>{% endif %}
   {% if history %}<section class="card"><div class="card-header"><h2>{{ __('History') }}</h2></div><div class="card-body">{{ history|raw }}</div></section>{% endif %}
 </div>

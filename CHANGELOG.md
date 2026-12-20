@@ -2,9 +2,8 @@
 
 ## 0.1.0-dev — Unreleased
 
-- Reject incomplete ticket/template forms before approval or mutation, including ordinary
-  PHP input truncation; mark each POST form after all editable fields. Native truncation
-  qualification is pending. Authentication, native CSRF and domain validation remain required.
+- Added a native PHP input-truncation regression, relying on GLPI 12's startup listener
+  rather than a redundant plugin marker. Existing authentication, CSRF and validation apply.
 
 - Redirected successful ticket mutations to GET so browser refresh cannot process the
   next pending child. Draft preview remains editable and requires explicit approval.
