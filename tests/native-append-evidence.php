@@ -35,7 +35,8 @@ $check($operation && $operation['create_guard'] === null && strlen($operation['a
 $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
     'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'kind' => 'create']])) === 1, 'One original parent creation remains');
 $check(count($DB->request(['FROM' => WorkSchema::OPERATIONS,
-    'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'kind' => 'append']])) === 1, 'Repeated confirmation did not create another batch');
+    'WHERE' => ['tickets_id' => 6, 'connections_id' => 8, 'kind' => 'append',
+        'approval_key' => $operation['approval_key']]])) === 1, 'Repeated confirmation did not create another batch for this approval');
 $root = $DB->request(['FROM' => LinkSchema::ROOTS, 'WHERE' => [
     'id' => $operation['roots_id'], 'remote_id' => 2338, 'entities_id' => 0, 'owner_tickets_id' => 6,
     'provider' => 'azure', 'organization' => 'kacosta', 'project_guid' => 'f38077f7-8b38-456c-b3f2-1c2fded79c65',
