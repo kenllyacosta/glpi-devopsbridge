@@ -1,9 +1,9 @@
-# Container qualification preparation — NOT RUN
+# Container compatibility increment — PASS; stable remains HOLD
 
-Research only, 2026-12-20. No Docker daemon is installed on the authorized VM yet.
-No container acceptance is claimed. Native VM qualification remains independent.
-The harness is now implemented in tools/lab/container-qa.sh, compose.qa.yml and the CI
-matrix; see docs/CONTAINER_QA.md. Actual execution remains pending.
+2026-12-20. Docker 29.1.3 / Compose 2.40.3 are now installed on the authorized VM.
+Traditional VM qualification remains independent. The four native CI matrix scenarios
+passed at 0077c93 / run 50659818353 and again at 9bf3321 / run 50660070595. All four local
+scenarios also passed. No stable acceptance is implied. See docs/CONTAINER_QA.md for the harness.
 
 Official sources inspected:
 
@@ -28,10 +28,45 @@ Its entrypoint initializes volumes, forwards logs, waits for DB and handles inst
 Use explicit GLPI_SKIP_AUTOINSTALL/GLPI_SKIP_AUTOUPDATE=true and
 GLPI_CRONTAB_ENABLED=0 for controlled QA, then native CLI installation with no telemetry.
 
-Next: qualify both DB engines and both plugin locations using the same candidate bytes.
-Update QA-only native probe guards for the explicit disposable container database/root;
-do not add Docker paths to plugin application logic. Run native fresh/repeat/disable/
-uninstall/reinstall, encrypted outbox and native UI/asset checks. Bind HTTP to loopback
-only and never publish a DB port. Verify installed code copied back from the container
-against the entire candidate archive with tools/verify-installed.py.
-No Azure credentials or VM database/key copies are needed in these isolated containers.
+Observed image database versions: MySQL 8.4.13 and MariaDB 10.11.20-MariaDB-ubu2204.
+Every CI cell passed lifecycle, encrypted template preservation, 46 native outbox checks,
+one native browser case and exact verification of 118 installed files. The local initial
+run uses the qualified a641faf archive (117 files), whose runtime is identical to this
+CI candidate; archive hashes must be reported separately, not conflated.
+
+Retained failures: initial shell array-quoting error; inactive-plugin probe tried to load a
+disabled plugin class (fixed with verified literal table/native DB query); VM private umask
+made copied code/probes unreadable by www-data (fixed with explicit code permissions).
+No product runtime change was needed for these harness corrections. No Azure credentials
+or VM database/key copies enter these isolated containers. Projects/volumes are cleaned up.
+
+## Exact-artifact identities
+
+CI 9bf3321 artifact 17379537390 ZIP SHA-256:
+`7088f0f0dc48e89290300044bc8e912cab50a8bb4cc29360ee45d48e2f5c3eac`.
+Candidate archive SHA-256:
+`0f5903900c0cc9560216ad07a8c9ab368598290837a8ba82d84170a302b11438`.
+Runtime manifest SHA-256:
+`06056ee83c3527a333299afa7af379abc38b7f4130354b9b0b61a62cc1f335a5`.
+Independent Windows rebuild matches. The same archive was installed through native
+deactivate/install/activate on the traditional VM, with exact 118-file verification PASS.
+An additional local MySQL/Marketplace run of this exact archive passed lifecycle,
+46 native outbox checks, the native browser case and exact 118-file verification.
+Evidence: container-exact-9bf-mysql-marketplace-attempt-01.log.
+
+The initial four local matrix cells used a641faf archive SHA-256
+`7c162e24a751386d043e96233be1549be893d05f4dc76d863e8f2bebd83c908c`,
+117 files, with the identical runtime manifest above. This difference is one added QA
+documentation file, not a runtime difference. These archive identities are not conflated.
+
+Local evidence: container-local-mariadb-plugins-attempt-04.log;
+container-local-mariadb-marketplace-attempt-01.log;
+container-local-mysql-plugins-attempt-01.log;
+container-local-mysql-marketplace-attempt-01.log. Each records exit 0 and its private
+.qa-tmp/container-*/evidence directory, native versions, lifecycle, outbox, browser and
+exact-file verification. Failed attempts 01–03 and CI runs are retained.
+Traditional exact verification: container-ci-9bf3321-traditional-installed-exact.log.
+
+Scope: GLPI 12.0.3, PHP 8.5.14, MySQL 8.4.13 and MariaDB 10.11.20 in Docker; the separate
+traditional VM uses PHP 8.3 / MariaDB 10.11.14. This does not claim qualification of every
+GLPI 12/PHP/database patch or of the remaining feature roadmap. Stable remains HOLD.

@@ -1,8 +1,10 @@
 # Disposable Docker qualification
 
-Status: harness implemented; native container results still pending. The traditional VM
-remains a separate supported/tested deployment, and plugin application code contains no
-container-specific paths.
+The four matrix scenarios passed in CI and on the authorized local VM using GLPI 12.0.3 /
+PHP 8.5.14 / MySQL 8.4.13 or MariaDB 10.11.20. Exact revisions, candidate hashes, earlier
+failures and scope are retained in the repository's CONTAINER_QA_NOTES.md. Traditional VM
+qualification remains independent; plugin application code contains no container paths.
+These results qualify the current runtime, not the complete stable product.
 
 The QA-only matrix covers MySQL 8.4 / MariaDB 10.11 and installation in native plugins /
 Marketplace directories. It uses the official GLPI 12.0.3 image, whose pinned linux/amd64
