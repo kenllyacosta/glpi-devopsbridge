@@ -77,3 +77,41 @@ encrypted baselines and operations, current rights/privacy checks, atomic native
 and audit, Azure revision-tested PATCH and read-back, uncertain outcome reconciliation,
 explicit rebaselining, conflict presentation and live bidirectional sandbox tests. Background
 service identity, private comments, scheduled synchronization and service hooks remain open.
+
+## Exact candidate qualification
+
+Source `2a06efc245ae4e0b7828130889e2fe921d03f427`, PR #12. Push run 50695892062
+and its PR run passed all 20 checks: PHP 8.3/8.4/8.5, secrets, pinned-core native
+analysis/lifecycle/storage/rotation and four MySQL/MariaDB plugin-location cells.
+Each native/database cell passed the 18 new independent-process checks alongside
+150 existing outbox/link checks, 44 observations and 39 rotation preservation checks.
+Docker cells additionally passed browser configuration/PAT/assets and exact 161-file
+installation verification. The pre-lock snapshot remained stale in the observed cells.
+
+Candidate artifact 17394263611:
+
+- Archive SHA-256 `3b079393e94f35e76ca02c28be0c682f55b52dffbbae8c6fbdaed1ccfb34a24f`.
+- Runtime manifest SHA-256 `fdc64f9bbb5f71fef8f2de8d6b544484918366383d9c276e8ab4caafaa83d139`.
+- ZIP SHA-256 `20448a4c93417bebc9ad0b7b217ee6ba26ab3a44faa8e125530631666fe4a152`.
+
+An independent clean Windows Git archive build matches the CI archive. The VM verified
+ZIP CRC, exactly four members, outer/embedded manifest and SBOM equality, bounded regular
+canonical archive paths and checksums before extracting privately. A coordinated private
+main database/key backup preceded whole-directory replacement and native forced install/
+activation. The shared instance now has these exact 161 files; its primary key was not rotated.
+
+`field-2a06efc-final-archive-attempt-01.log` preserves a post-install read-only evidence
+failure: the one-hour provider metadata cache had expired. Native UI reimport passed in
+`field-2a06efc-metadata-refresh-attempt-01.log` (one browser test, 5.7 seconds); no secret
+or transfer policy was changed. Attempt 02 passed exact 161 files and all 40 independent
+native/Azure GET-only checks. No remote Work Item mutation was performed.
+
+Browser attempt 01 passed the Spanish-dark/French-light/mobile/contrast case, but the
+permission case failed because its operator environment used `creator` rather than the
+fixture's actual `create` username. After correcting only that environment value, attempt
+02 passed the complete sync-only/viewer/foreign-entity/native-origin case (13.5 seconds).
+The failed logs/results are retained; screenshots remain private in the VM.
+
+This final report-only update is excluded by the package allowlist. Its final CI artifact
+must retain the same archive and exact installed files before merge. The bounded foundation
+qualification passes; native field synchronization and stable publication remain HOLD.
