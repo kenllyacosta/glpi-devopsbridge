@@ -1,0 +1,45 @@
+# Native key rotation and coordinated recovery qualification
+
+Next acceptance increment; not yet executed. Stable remains HOLD.
+
+Verified pinned GLPI 12 source: `GLPIKey::getFields()`, `encrypt()`, `decrypt()`,
+`generate()` and `Glpi\Console\Security\ChangekeyCommand` (`security:change_key`).
+The command asks for confirmation and requires temporary write access to the configured
+`glpicrypt.key`. The native implementation writes the new key before migrating database
+values. A successful normal run does not prove crash-atomic recovery of the database/key pair.
+
+The first probe is restricted to the existing disposable traditional-VM clone database
+`devopsbridge_catalog_lifecycle`, its exact tests/config and tests/files directories,
+GLPI 12.0.3 and an active candidate. It cannot run against `devopsbridge_lab`. It contains
+no HTTP transport and never changes the key itself. Shell orchestration must independently
+validate the same paths and database before invoking native maintenance commands.
+
+## Proof and rehearsal sequence
+
+1. Quiesce the isolated clone; verify that the main and clone key paths are distinct
+   regular files and that the main key fingerprint remains unchanged throughout.
+2. Save a private logical clone database dump, matching clone key, plugin archive and
+   runtime manifest. Never upload database/key/proof files as CI or GitHub artifacts.
+3. Seed only the reserved synthetic Task-template row if missing. Require populated
+   ciphertexts across connections, nodes, templates, canonical roots and observations,
+   and verify all five native secured-field registrations.
+4. Save normalized plaintext digests, per-row ciphertext digests, row counts and an
+   immutable-operation/guard/history digest privately. Never print plaintext or keys.
+5. Temporarily allow the native maintenance process to write only the clone key file;
+   run `security:change_key --no-interaction`; restore restrictive ownership/mode in
+   an unconditional cleanup path. A failure leaves the test HOLD and requires matching
+   database/key recovery before any use of that clone.
+6. A separate process proves that the key and every nonempty registered ciphertext
+   changed while decrypted values, counts, original/effective approval evidence and
+   all nonciphertext plugin fields stayed identical. Native encrypted-cache readers
+   must still read the retained hierarchy. Credential-envelope changes must not silently
+   renew existing approvals or turn on transfer/observation policies.
+7. Restore the matching pre-rotation clone database/key/archive into the same isolated
+   boundary and verify exact canonical restoration. Keep the clone without outbound
+   execution. Restoration never proves a post-backup remote operation did not commit.
+8. Repeat in supported Docker database/location cells with an equivalent explicit
+   isolated database/key guard before considering the complete recovery story accepted.
+
+Interrupted rotation, missing/mismatched keys, partial database restore, safe migration
+retry and durable post-restore outbound quarantine remain separate required fault cases.
+The existing original/effective authorization renewal does not replace that quarantine.
