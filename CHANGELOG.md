@@ -5,7 +5,7 @@
 - Added a schema 0.1.7 candidate for explicit authorization renewal after credential or
   metadata changes. It preserves original approvals and node evidence, uses GET-only
   parent verification and atomic guard/revision/audit controls, and never rearms uncertain
-  POSTs. Offline checks pass; native/VM/browser qualification remains pending.
+  POSTs. Exact-artifact native/VM/browser/live qualification passed; see AUTHORIZATION_RENEWAL_QA.md.
 
 - Added a schema 0.1.6 implementation candidate for subsequent approved Task batches on
   a verified linked parent. It preserves one original creation, adds scoped approval

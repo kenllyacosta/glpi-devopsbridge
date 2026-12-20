@@ -1,6 +1,7 @@
 # Renew authorization for saved work
 
-Schema 0.1.7 implementation candidate, not yet accepted. Stable release remains HOLD.
+Schema 0.1.7 increment qualified against the exact candidate recorded in
+[AUTHORIZATION_RENEWAL_QA.md](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/AUTHORIZATION_RENEWAL_QA.md). Stable release remains HOLD.
 
 Changing credentials or provider metadata holds operations approved under the earlier
 configuration. Do not create another parent to recover them. The original technician

@@ -1,6 +1,7 @@
 # Renew authorization without replacing approved work
 
-Status: DESIGN for the next recovery increment, not implemented or accepted.
+Status: implemented and qualified as schema 0.1.7; see
+[AUTHORIZATION_RENEWAL_QA.md](AUTHORIZATION_RENEWAL_QA.md). Stable release remains HOLD.
 
 Credential/configuration changes intentionally hold an existing operation whose frozen
 connection fingerprint differs. A stable recovery path must preserve known IDs and

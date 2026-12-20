@@ -144,7 +144,7 @@ All names start `glpi_plugin_devopsbridge_`; use GLPI key sign/charset/collation
 | synchistories | operation/event reference, direction, outcome, redacted diff, expiry |
 | deployments | change, approved environment, pipeline/run/version, window, evidence links, revoked state |
 
-The table above lists logical design names. Candidate schema 0.1.5 contains
+The table above lists logical design names. Qualified increment schema 0.1.7 contains
 `connectionrecords`, `workoperations`, `worknodes`, `tasktemplaterecords`, `remoteroots`
 and `ticketguards`; other tables remain planned. Root identity excludes entity from its
 unique key so a remote card cannot acquire a second entity owner. Ticket/connection guards
@@ -156,6 +156,14 @@ Versioned installation is additive/repeatable and preserves data on disable. Uni
 removes these plugin-owned tables/configuration/rights, never remote items. Back up first.
 Mapping/routing services still persist no data. See WORK_ITEMS.md for the implemented
 interactive processor, encrypted intent, fencing, scope revalidation and recovery limits.
+
+Schema 0.1.6 preserves original creation uniqueness while adding independently approved
+child-only batches and immutable completed parent references. Schema 0.1.7 preserves the
+original connection fingerprint/intent and adds a separately versioned effective approval.
+Fresh claims/sends require that effective fingerprint; original identity and lease/fence
+still permit outcome bookkeeping after revocation. Explicit renewal uses native ticket/
+actor/entity rights, canonical GET-only parent verification and atomic guard/revision/audit
+checks without rewriting node payloads or rearming uncertain results. See WORK_AUTHORIZATION.md.
 
 ## Stable scope and future work
 

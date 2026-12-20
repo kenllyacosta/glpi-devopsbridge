@@ -1,7 +1,8 @@
 # Backup and recovery
 
-Schema 0.1.3 stores native configuration, entity-scoped connections with encrypted
-credentials, immutable work operations and encrypted node payloads/remote IDs. Follow GLPI's
+Schema 0.1.7 stores native configuration, entity-scoped connections with encrypted
+credentials, immutable work operations, encrypted node/template/root payloads, associations,
+remote IDs and original/effective authorization revisions. Follow GLPI's
 normal backup procedures even for plugin installation tests. Disable does not delete data.
 
 Before migrations, back up the GLPI database, plugin version/configuration, and the
@@ -14,6 +15,12 @@ to avoid replaying old operations. Restore matching database/key/plugin versions
 requirements and migration checks, verify decryption without printing secrets, and reconcile
 remote IDs/correlations before re-enabling sends. A restored pending operation may already
 have completed remotely; do not blindly replay it.
+
+Quiesce outbound execution before taking a coordinated application backup. Reconcile the
+post-backup remote-commit window before enabling any restored creation: a database snapshot
+alone cannot prove that a previously ready operation did not later commit remotely. Keep
+the restored environment isolated and outbound transfer disabled until that review finishes.
+Do not claim unconditional exactly-once recovery after local intent/evidence loss.
 
 Record RPO/RTO and retention per deployment. Rehearse install→backup→upgrade→restore→
 reconciliation in VM and Docker. A logical database snapshot/restore with exact canonical

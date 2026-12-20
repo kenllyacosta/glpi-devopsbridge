@@ -89,5 +89,6 @@ los IDs conocidos y los campos pendientes, y confirmar **Renovar autorización**
 conexión actual. Se conservan el autor, la aprobación original, las correlaciones y los
 datos enviados. La renovación no crea Work Items: procesar, reintentar un rechazo seguro
 y reconciliar un resultado incierto siguen siendo acciones separadas. Nunca cree otra
-historia para recuperar una operación incierta. La calificación de este nuevo control
-sigue pendiente en el esquema 0.1.7.
+historia para recuperar una operación incierta. El esquema 0.1.7 pasó las pruebas nativas,
+de navegador y de jerarquía real registradas en AUTHORIZATION_RENEWAL_QA.md. La versión
+estable sigue en HOLD por los demás hitos.

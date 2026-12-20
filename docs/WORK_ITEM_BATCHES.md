@@ -1,7 +1,7 @@
 # Add Tasks to an existing parent
 
 Schema 0.1.6 increment qualified against the exact candidate recorded in
-[APPEND_TASKS_QA.md](../APPEND_TASKS_QA.md): native lifecycle, browser and live Azure
+[APPEND_TASKS_QA.md](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/APPEND_TASKS_QA.md): native lifecycle, browser and live Azure
 hierarchy checks passed. Stable release remains HOLD for the remaining product gates.
 
 With native ticket READ/UPDATE, VIEW/CREATE, a current active exact-entity connection and
