@@ -2,6 +2,7 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 <div class="container-xl" data-devopsbridge-ticket>
   <h2>{{ __('DevOps Bridge', 'devopsbridge') }}</h2>
+  <a class="btn btn-outline-secondary mb-3" href="{{ links_url }}">{{ __('Work Item associations', 'devopsbridge') }}</a>
   {% if can_manage_templates %}<a class="btn btn-outline-secondary mb-3" href="{{ templates_url }}">{{ __('Manage Task templates', 'devopsbridge') }}</a>{% endif %}
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
   <p>{{ __('Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically.', 'devopsbridge') }}</p>

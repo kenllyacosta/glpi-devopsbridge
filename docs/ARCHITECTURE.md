@@ -144,8 +144,14 @@ All names start `glpi_plugin_devopsbridge_`; use GLPI key sign/charset/collation
 | synchistories | operation/event reference, direction, outcome, redacted diff, expiry |
 | deployments | change, approved environment, pipeline/run/version, window, evidence links, revoked state |
 
-The table above lists logical design names. Installed schema 0.1.3 currently contains
-`connectionrecords`, `workoperations` and `worknodes`; other tables remain planned.
+The table above lists logical design names. Candidate schema 0.1.5 contains
+`connectionrecords`, `workoperations`, `worknodes`, `tasktemplaterecords`, `remoteroots`
+and `ticketguards`; other tables remain planned. Root identity excludes entity from its
+unique key so a remote card cannot acquire a second entity owner. Ticket/connection guards
+serialize approved creation, linking and unlinking with native transaction/CAS rules.
+Only the original source ticket owns field authority; adding a local reference never
+changes that owner. A detached owner holds future outbound synchronization pending explicit
+reassignment. The additive backfill makes no provider call and holds unverifiable origins.
 Versioned installation is additive/repeatable and preserves data on disable. Uninstall
 removes these plugin-owned tables/configuration/rights, never remote items. Back up first.
 Mapping/routing services still persist no data. See WORK_ITEMS.md for the implemented

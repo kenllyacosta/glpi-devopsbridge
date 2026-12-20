@@ -8,6 +8,11 @@ The ticket tab now supports an editable parent/Tasks draft, exact preview, expli
 approval and sequential, verified remote creation. See [the current workflow and safety
 limits](WORK_ITEMS.md). This development build remains HOLD for production/publication.
 
+Existing-story preview/link and confirmed local unlink are available through **Work Item
+associations**. They have separate LINK/UNLINK rights, support same-entity shared roots,
+retain the original field owner and send no ticket content. See [association behavior and
+limits](WORK_ITEM_LINKS.md). Adding new Task batches to that parent remains pending.
+
 Full target workflow (items beyond WORK_ITEMS.md remain planned):
 
 1. Open an authorized ticket → DevOps Bridge and select an active entity-authorized connection.

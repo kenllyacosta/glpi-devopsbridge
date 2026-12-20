@@ -167,4 +167,15 @@ foreach ([0, -1, 2147483648] as $invalidId) {
     workItemReject(fn () => $navigation->workItemWebUrl($invalidId));
 }
 
+$readerTransport = new WorkItemFixtureTransport();
+$reader = new GlpiPlugin\Devopsbridge\Provider\Azure\WorkItemReader(
+    new Connection('sandbox', TEST_PROJECT_GUID), 'Synthetic Project',
+    new EnvironmentToken('entra', 'synthetic'), $readerTransport
+);
+workItemCheck($reader->get(43)->id === 43);
+workItemCheck(array_column($readerTransport->requests, 'method') === ['GET', 'GET']);
+workItemCheck(!method_exists($reader, 'create') && !method_exists($reader, 'validate') && !method_exists($reader, 'findCorrelation'));
+$readerTransport->item['fields']['System.TeamProject'] = 'Foreign Project';
+workItemReject(fn () => $reader->get(43));
+
 echo "PASS: $checks work item gateway/correlation/scope checks (synthetic responses; no live creates).\n";

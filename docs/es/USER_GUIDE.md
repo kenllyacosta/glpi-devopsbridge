@@ -47,3 +47,21 @@ ni capturas. La POC solo consulta; no crea ni modifica elementos.
 Las operaciones ya aprobadas son inmutables. Un cambio de credenciales o del proceso
 las deja en revisión; el flujo de reaprobación y recuperación todavía está pendiente.
 No se ha publicado una versión estable ni recibido aprobación de GLPI Marketplace.
+# Vincular una historia existente
+
+En la pestaña **DevOps Bridge** del ticket, abra **Asociaciones de Work Items**.
+Seleccione una conexión, indique el ID numérico de la historia y revise el tipo, título
+y estado. Confirme la asociación únicamente si corresponde al ticket y a su entidad.
+La confirmación vuelve a consultar Azure y rechaza una vista previa obsoleta. Este flujo
+no envía el contenido del ticket y no necesita habilitar la transferencia de contenido.
+
+El técnico necesita lectura/actualización del ticket y permisos propios para ver y
+vincular. Crear, configurar y gestionar plantillas son permisos independientes. Varios
+tickets de una misma entidad pueden compartir la historia; no se comparten comentarios
+privados ni se transfiere automáticamente la autoridad sobre sus campos.
+
+**Desvincular Work Item** exige permiso independiente, confirmación y una versión actual.
+Solo elimina la asociación activa local: conserva la historia, las Tasks y las evidencias.
+Funciona sin credenciales operativas; un envío en curso o incierto bloquea la acción.
+Una creación anterior no puede continuar contra otra historia después de desvincularla.
+Agregar nuevas Tasks a una historia existente y sincronizar siguen pendientes en este hito.

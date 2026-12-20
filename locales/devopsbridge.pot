@@ -367,3 +367,51 @@ msgstr ""
 
 msgid "Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval."
 msgstr ""
+
+msgid "Work Item associations"
+msgstr ""
+
+msgid "Back to ticket integration"
+msgstr ""
+
+msgid "Linking reads the selected Work Item. Ticket content is not sent to Azure DevOps."
+msgstr ""
+
+msgid "Work Item ID"
+msgstr ""
+
+msgid "Preview existing Work Item"
+msgstr ""
+
+msgid "Confirm Work Item association"
+msgstr ""
+
+msgid "I confirm this Work Item belongs to this ticket and entity."
+msgstr ""
+
+msgid "Link existing Work Item"
+msgstr ""
+
+msgid "Last observed state"
+msgstr ""
+
+msgid "Remove only the local association. Preserve remote Work Items and operation history."
+msgstr ""
+
+msgid "Unlink Work Item"
+msgstr ""
+
+msgid "This association is detached, reserved or held for review."
+msgstr ""
+
+msgid "Unavailable connection"
+msgstr ""
+
+msgid "Local association removed. Azure DevOps was not changed."
+msgstr ""
+
+msgid "Existing Work Item linked. No ticket content was sent to Azure DevOps."
+msgstr ""
+
+msgid "The association could not proceed. Review permissions, connection metadata and pending operations."
+msgstr ""

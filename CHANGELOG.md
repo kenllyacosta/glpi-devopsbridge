@@ -2,6 +2,12 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added existing-parent link previews and local unlink actions with separate native rights,
+  canonical same-entity shared roots, encrypted minimized snapshots, audited versioned
+  associations and a creation reservation preventing link/create races. Schema 0.1.5
+  backfills trustworthy local origins and holds changed origins for review. Qualification
+  is pending; adding new Task batches to an existing parent remains a later increment.
+
 - Fixed ticket Work Item links to open the canonical Azure Boards card instead of the
   REST JSON endpoint. Provider GET and hierarchy-relation URLs remain unchanged.
 

@@ -221,6 +221,24 @@ final class ConnectionRecord extends CommonDBTM
         );
     }
 
+    public function readerForTicket(TicketLinkPolicy $policy): \GlpiPlugin\Devopsbridge\Contract\WorkItemReaderInterface
+    {
+        $authorized = $policy->connection();
+        if ((int) $authorized->fields['id'] !== (int) ($this->fields['id'] ?? 0)) {
+            throw new RuntimeException('Connection does not match ticket authorization.');
+        }
+        $catalog = $authorized->cachedMetadata();
+        if ($catalog === null) {
+            throw new RuntimeException('Provider metadata needs review.');
+        }
+        return new \GlpiPlugin\Devopsbridge\Provider\Azure\WorkItemReader(
+            new Connection($authorized->fields['organization'], $catalog['project']['id']),
+            $catalog['project']['name'],
+            $authorized->credentialAuthentication(),
+            limits: Config::getConfigurationValues('plugin:devopsbridge'),
+        );
+    }
+
     private function credentialAuthentication(): AuthenticationProviderInterface
     {
         $key = new GLPIKey();

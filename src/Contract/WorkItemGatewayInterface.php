@@ -6,7 +6,7 @@ namespace GlpiPlugin\Devopsbridge\Contract;
 use GlpiPlugin\Devopsbridge\Work\CreatedWorkItem;
 use GlpiPlugin\Devopsbridge\Work\RemoteWorkItem;
 
-interface WorkItemGatewayInterface
+interface WorkItemGatewayInterface extends WorkItemReaderInterface
 {
     /** @param array<string, scalar> $fields */
     public function validate(string $type, array $fields, string $correlation, ?int $parentId = null): void;

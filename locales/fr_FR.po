@@ -367,3 +367,51 @@ msgstr "Verrou modifié"
 
 msgid "Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval."
 msgstr "Chaque connexion est limitée à une entité. Les transferts exigent une politique activée et une approbation explicite."
+
+msgid "Work Item associations"
+msgstr "Associations des Work Items"
+
+msgid "Back to ticket integration"
+msgstr "Retour à l’intégration du ticket"
+
+msgid "Linking reads the selected Work Item. Ticket content is not sent to Azure DevOps."
+msgstr "L’association consulte le Work Item sélectionné. Le contenu du ticket n’est pas envoyé à Azure DevOps."
+
+msgid "Work Item ID"
+msgstr "ID du Work Item"
+
+msgid "Preview existing Work Item"
+msgstr "Aperçu du Work Item existant"
+
+msgid "Confirm Work Item association"
+msgstr "Confirmer l’association du Work Item"
+
+msgid "I confirm this Work Item belongs to this ticket and entity."
+msgstr "Je confirme que ce Work Item correspond à ce ticket et à cette entité."
+
+msgid "Link existing Work Item"
+msgstr "Associer un Work Item existant"
+
+msgid "Last observed state"
+msgstr "Dernier état observé"
+
+msgid "Remove only the local association. Preserve remote Work Items and operation history."
+msgstr "Supprimer uniquement l’association locale. Conserver les Work Items distants et l’historique des opérations."
+
+msgid "Unlink Work Item"
+msgstr "Dissocier le Work Item"
+
+msgid "This association is detached, reserved or held for review."
+msgstr "Cette association est dissociée, réservée ou en attente de révision."
+
+msgid "Unavailable connection"
+msgstr "Connexion indisponible"
+
+msgid "Local association removed. Azure DevOps was not changed."
+msgstr "Association locale supprimée. Azure DevOps n’a pas été modifié."
+
+msgid "Existing Work Item linked. No ticket content was sent to Azure DevOps."
+msgstr "Work Item existant associé. Aucun contenu du ticket n’a été envoyé à Azure DevOps."
+
+msgid "The association could not proceed. Review permissions, connection metadata and pending operations."
+msgstr "L’association n’a pas pu aboutir. Vérifiez les droits, les métadonnées de connexion et les opérations en attente."

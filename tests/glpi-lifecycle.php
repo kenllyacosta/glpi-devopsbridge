@@ -78,7 +78,7 @@ foreach ($before as $key => $credential) {
     }
 }
 $values = Config::getConfigurationValues('plugin:devopsbridge');
-if (($values['schema_version'] ?? null) !== '0.1.4') {
+if (($values['schema_version'] ?? null) !== '0.1.5') {
     throw new RuntimeException('Schema marker missing');
 }
 global $DB;
@@ -95,7 +95,9 @@ if ($DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)) {
     throw new RuntimeException('Connection table remains after uninstall');
 }
 foreach ([GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES, GlpiPlugin\Devopsbridge\Persistence\WorkSchema::OPERATIONS,
-    GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE] as $table) {
+    GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE,
+    GlpiPlugin\Devopsbridge\Persistence\LinkSchema::ROOTS,
+    GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS] as $table) {
     if ($DB->tableExists($table, false)) {
         throw new RuntimeException('Plugin outbox table remains after uninstall');
     }

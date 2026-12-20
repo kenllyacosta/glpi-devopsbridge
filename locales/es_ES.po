@@ -367,3 +367,51 @@ msgstr "El bloqueo cambió"
 
 msgid "Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval."
 msgstr "Las conexiones se limitan a una entidad. Las transferencias requieren una política habilitada y aprobación explícita."
+
+msgid "Work Item associations"
+msgstr "Asociaciones de Work Items"
+
+msgid "Back to ticket integration"
+msgstr "Volver a la integración del ticket"
+
+msgid "Linking reads the selected Work Item. Ticket content is not sent to Azure DevOps."
+msgstr "La vinculación consulta el Work Item seleccionado. El contenido del ticket no se envía a Azure DevOps."
+
+msgid "Work Item ID"
+msgstr "ID del Work Item"
+
+msgid "Preview existing Work Item"
+msgstr "Vista previa del Work Item existente"
+
+msgid "Confirm Work Item association"
+msgstr "Confirmar asociación del Work Item"
+
+msgid "I confirm this Work Item belongs to this ticket and entity."
+msgstr "Confirmo que este Work Item corresponde a este ticket y entidad."
+
+msgid "Link existing Work Item"
+msgstr "Vincular Work Item existente"
+
+msgid "Last observed state"
+msgstr "Último estado observado"
+
+msgid "Remove only the local association. Preserve remote Work Items and operation history."
+msgstr "Eliminar solo la asociación local. Conservar los Work Items remotos y el historial de operaciones."
+
+msgid "Unlink Work Item"
+msgstr "Desvincular Work Item"
+
+msgid "This association is detached, reserved or held for review."
+msgstr "Esta asociación está desvinculada, reservada o pendiente de revisión."
+
+msgid "Unavailable connection"
+msgstr "Conexión no disponible"
+
+msgid "Local association removed. Azure DevOps was not changed."
+msgstr "Asociación local eliminada. Azure DevOps no se modificó."
+
+msgid "Existing Work Item linked. No ticket content was sent to Azure DevOps."
+msgstr "Work Item existente vinculado. No se envió contenido del ticket a Azure DevOps."
+
+msgid "The association could not proceed. Review permissions, connection metadata and pending operations."
+msgstr "No se pudo procesar la asociación. Revise los permisos, los metadatos de conexión y las operaciones pendientes."

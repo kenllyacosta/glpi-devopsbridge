@@ -12,7 +12,7 @@ This iteration provides native lifecycle hooks, an administrative configuration 
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-438 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+483 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
 The ticket tab now provides a manually authored, editable preview, explicit transfer
@@ -28,8 +28,13 @@ explicit audited retry of definitely rejected items, preserving approved fields 
 its native, final-artifact and real-child recovery checks passed. Successful ticket mutations
 redirect to GET so a browser refresh does not process another child. GLPI's native startup
 listener rejects truncated form submissions before plugin controllers; a dedicated native
-regression checks template preservation and a subsequent complete edit. Existing-item linking,
-synchronization and later roadmap modules remain pending.
+regression checks template preservation and a subsequent complete edit. Existing-item
+associations add explicit preview, separate LINK/UNLINK rights, same-entity canonical
+sharing, preserved field ownership and confirmed local unlink. Creation reservations
+serialize create/link contenders; migration holds unverifiable historical origins.
+Its native matrix, exact VM artifact, minimum-role browser flow, read-only Azure hierarchy
+and theme/alignment checks passed. Appending new Task batches, synchronization and later
+roadmap modules remain pending; see [association controls](docs/WORK_ITEM_LINKS.md).
 
 GLPI remains authoritative for service management and change approval. Azure DevOps
 remains authoritative for engineering execution. No ticket is closed automatically.
@@ -71,7 +76,7 @@ historical and retained in [the original report](docs/ITERATION_01_REPORT.md).
 The [NexTool comparison](docs/COMPARISON_NEXTTOOL.md) adds safe field-rule and classification-
 routing foundations with 46 local checks. Run `php tools/simulate-preview.php` from the
 checkout for a synthetic, network-free preview. Native field-rule/routing editors,
-shared links, polling/API and catalog CRUD remain open; see [preflight scope](docs/PREFLIGHT.md).
+polling/API and catalog CRUD remain open; see [preflight scope](docs/PREFLIGHT.md).
 
 Español: [instalación](docs/es/INSTALLATION.md) · [uso](docs/es/USER_GUIDE.md).
 

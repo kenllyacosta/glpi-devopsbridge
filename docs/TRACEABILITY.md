@@ -15,6 +15,7 @@ Source requirement IDs refer to sections 1–22 of the project specification.
 | R06.3 reusable Task templates | US09 | TaskTemplate, NativeTemplateCatalog, native catalog/Ticket UI; TASK_TEMPLATES.md | encrypted versions/audit, scope, editor, draft preservation, real children | Exact cc75efc artifact native catalog 21 checks, lifecycle, E2E roles/entities/CSRF/mobile/languages/themes and actual children PASS; complete product remains HOLD |
 | R06.5 process compatibility | US05, US06 | ADR-004 | Agile/Scrum/CMMI/Basic/custom | DESIGN |
 | R06.6 idempotency | US07, US08 | NativeWorkStore, WorkItemProcessor; WORK_ITEMS.md | timeout after commit, crashes, lease expiry, parallel clicks | Unit faults, native contenders/fencing and repeated live invocation PASS; full recovery/reapproval still pending |
+| R06.1 existing/shared links | US08, US24 | TicketLinkPolicy, NativeLinkStore, ticket guards; WORK_ITEM_LINKS.md | native RBAC/CSRF/entity isolation, create/link races, stale versions, unlink holds, migration | Schema 0.1.5: 89 native checks per CI environment, exact VM package, LINK-only browser flow, 25 independent native/live reads and native themes/alignment PASS; append batches and synchronization remain planned |
 | R07 synchronization | US10 | ADR-002, CONFIGURATION.md | conflicts, private comments, loop prevention | DESIGN |
 | R08 webhooks/automatic actions | US11, US12 | WEBHOOKS.md | forged/duplicate/replay/order/rate and offline polling | DESIGN |
 | R09 Repos/Pipelines | US13 | AZURE_DEVOPS.md | native links, artifact privacy | DESIGN |
@@ -37,4 +38,6 @@ redacted result and artifact location. No simulated tests may be labeled integra
 
 NexTool-derived deltas US21–26 are traced in BACKLOG.md and COMPARISON_NEXTTOOL.md.
 FieldRuleEngine/RoutingResolver and the synthetic CLI have 46 local policy checks;
-native wiring, live validation, shared links, polling/API and catalog CRUD remain open.
+native rules/routing wiring, full live validation, polling/API and catalog CRUD remain open.
+The existing/shared-link increment is qualified separately; full US24 field synchronization
+and explicit owner reassignment remain open.

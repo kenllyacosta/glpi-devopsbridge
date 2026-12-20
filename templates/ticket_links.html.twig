@@ -1,0 +1,56 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+{% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false} %}
+<div class="container-xl" data-devopsbridge-links>
+  <h2>{{ __('Work Item associations', 'devopsbridge') }}</h2>
+  <a class="btn btn-outline-secondary mb-3" href="{{ ticket_url }}">{{ __('Back to ticket integration', 'devopsbridge') }}</a>
+  {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
+  <p>{{ __('Linking reads the selected Work Item. Ticket content is not sent to Azure DevOps.', 'devopsbridge') }}</p>
+  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body">
+    <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
+    {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), options) }}
+    <button type="submit" class="btn btn-outline-primary">{{ __('Open connection', 'devopsbridge') }}</button>
+  </div></form>
+  {% if can_link %}
+  <form method="post" action="{{ target }}" class="card mb-3"><div class="card-body">
+    <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
+    {{ fields.numberField('remote_id', '', __('Work Item ID', 'devopsbridge'), options|merge({'min': 1, 'max': 2147483647, 'required': true})) }}
+    <button type="submit" name="action" value="preview_link" class="btn btn-primary">{{ __('Preview existing Work Item', 'devopsbridge') }}</button>
+  </div></form>
+  {% endif %}
+  {% if preview %}
+  <section class="card mb-3" data-devopsbridge-link-preview><div class="card-body">
+    <h3>{{ __('Confirm Work Item association', 'devopsbridge') }}</h3>
+    <dl class="row"><dt class="col-12 col-md-4">{{ __('Work Item ID', 'devopsbridge') }}</dt><dd class="col-12 col-md-8">{{ preview.id }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Type') }}</dt><dd class="col-12 col-md-8">{{ preview.type }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Title') }}</dt><dd class="col-12 col-md-8 text-break">{{ preview.title }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Status') }}</dt><dd class="col-12 col-md-8">{{ preview.state }}</dd></dl>
+    <form method="post" action="{{ target }}">
+      <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
+      <input type="hidden" name="approval" value="{{ preview.nonce }}">
+      <label class="form-check mb-3"><input type="checkbox" name="confirmed_link" value="1" class="form-check-input" required>
+        <span class="form-check-label">{{ __('I confirm this Work Item belongs to this ticket and entity.', 'devopsbridge') }}</span></label>
+      <button type="submit" name="action" value="confirm_link" class="btn btn-primary">{{ __('Link existing Work Item', 'devopsbridge') }}</button>
+    </form>
+  </div></section>
+  {% endif %}
+  {% for link in links %}
+  <section class="card mb-3" data-devopsbridge-association="{{ link.connection }}"><div class="card-body">
+    <h3>{{ link.name }}</h3>
+    {% if link.item %}
+      <p><a href="{{ link.item.url }}" target="_blank" rel="noopener noreferrer">{{ link.item.type }} #{{ link.item.id }}</a></p>
+      {% if link.item.title %}<p class="text-break">{{ link.item.title }}</p>{% endif %}
+      {% if link.item.state %}<p>{{ __('Last observed state', 'devopsbridge') }}: {{ link.item.state }}</p>{% endif %}
+      {% if link.can_unlink %}
+      <form method="post" action="{{ target }}">
+        <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ link.connection }}">
+        <input type="hidden" name="version" value="{{ link.version }}">
+        <label class="form-check mb-3"><input type="checkbox" name="confirmed_unlink" value="1" class="form-check-input" required>
+          <span class="form-check-label">{{ __('Remove only the local association. Preserve remote Work Items and operation history.', 'devopsbridge') }}</span></label>
+        <button type="submit" name="action" value="unlink" class="btn btn-outline-danger">{{ __('Unlink Work Item', 'devopsbridge') }}</button>
+      </form>
+      {% endif %}
+    {% else %}<p>{{ __('This association is detached, reserved or held for review.', 'devopsbridge') }}</p>{% endif %}
+  </div></section>
+  {% endfor %}
+</div>
