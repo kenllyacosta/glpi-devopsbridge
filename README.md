@@ -12,7 +12,7 @@ This iteration provides native lifecycle hooks, an administrative configuration 
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
 entity-scoped connection creation/editing, encrypted credentials, Entra service-principal
 authentication, explicit PAT fallback and a read-only connection test. Quality checks include
-315 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
+392 PHP assertions, packaging tests, PHPStan, PSR-12 and a gated PHP CI matrix.
 Administrative discovery imports actual work-item types, fields, constraints and states;
 native profiles now expose separate action rights. Ticket data transfer defaults to denied.
 The ticket tab now provides a manually authored, editable preview, explicit transfer
@@ -20,7 +20,10 @@ approval, durable encrypted intent and sequential parent/child creation with ver
 `System.LinkTypes.Hierarchy-Reverse` relations. Uncertain results require read-only
 reconciliation; completed parents are never recreated after child failures. Native VM
 tests have exercised real sandbox creation through both the processor and the web form.
-Templates, existing-item linking, synchronization and later roadmap modules remain pending.
+The task-template increment adds literal definitions, entity/project/category/request matching,
+an administrative editor, encrypted versioned storage and explicit draft application;
+its native/final-artifact qualification is in progress. Existing-item linking,
+synchronization and later roadmap modules remain pending.
 
 GLPI remains authoritative for service management and change approval. Azure DevOps
 remains authoritative for engineering execution. No ticket is closed automatically.

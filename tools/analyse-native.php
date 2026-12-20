@@ -17,6 +17,6 @@ chdir($projectRoot);
 $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($projectRoot . '/vendor/phpstan/phpstan/phpstan')
     . ' analyse --configuration=' . escapeshellarg($configuration)
     . ' --no-progress --memory-limit=1G src/ConfigTab.php src/ConnectionRecord.php src/Rights.php src/ProfileTab.php'
-    . ' src/TicketWorkPolicy.php src/TicketTab.php src/Persistence setup.php hook.php front';
+    . ' src/TicketWorkPolicy.php src/TicketTab.php src/TaskTemplateRecord.php src/WorkItemForm.php src/Persistence setup.php hook.php front';
 passthru($command, $status);
 exit($status);

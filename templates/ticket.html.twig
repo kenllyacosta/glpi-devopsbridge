@@ -2,6 +2,7 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 <div class="container-xl" data-devopsbridge-ticket>
   <h2>{{ __('DevOps Bridge', 'devopsbridge') }}</h2>
+  {% if can_manage_templates %}<a class="btn btn-outline-secondary mb-3" href="{{ templates_url }}">{{ __('Manage Task templates', 'devopsbridge') }}</a>{% endif %}
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
   <p>{{ __('Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically.', 'devopsbridge') }}</p>
   <form method="get" action="{{ target }}" class="card mb-3">
@@ -20,20 +21,14 @@
       {% for form in forms %}{% set index = loop.index0 %}
       <fieldset class="border rounded p-3 mb-3">
         <legend class="float-none w-auto px-2 h3">{{ loop.first ? __('Parent', 'devopsbridge') : __('Task', 'devopsbridge') ~ ' ' ~ index }} — {{ form.type }}</legend>
-        {% for control in form.controls %}
-          {% set name = 'draft[' ~ index ~ '][' ~ control.reference ~ ']' %}
-          {% set opts = options|merge({'required': control.reference == 'System.Title'}) %}
-          {% if control.type == 'boolean' or (control.allowed_values|length and not control.structured_values) %}
-            {{ fields.dropdownArrayField(name, control.value, control.choices, control.name, opts) }}
-          {% elseif control.type in ['html', 'plainText'] and control.reference != 'System.Tags' %}
-            {{ fields.textareaField(name, control.value, control.name, opts|merge({'enable_richtext': false, 'enable_fileupload': false})) }}
-          {% else %}
-            {{ fields.textField(name, control.value, control.name, opts|merge({'maxlength': control.reference == 'System.Title' ? 255 : 32768})) }}
-          {% endif %}
-        {% endfor %}
+        {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': form.controls, 'index': index} only %}
         {% if index > 0 %}<button type="submit" name="remove_task" value="{{ index }}" class="btn btn-outline-danger" formnovalidate>{{ __('Remove task', 'devopsbridge') }}</button>{% endif %}
       </fieldset>
       {% endfor %}
+      {% if task_templates|length > 1 %}
+        {{ fields.dropdownArrayField('template_id', 0, task_templates, __('Task template', 'devopsbridge'), options) }}
+        <button class="btn btn-outline-secondary" type="submit" name="action" value="apply_template" formnovalidate>{{ __('Append template Tasks', 'devopsbridge') }}</button>
+      {% endif %}
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
       <button class="btn btn-outline-secondary" type="submit" name="action" value="add_task" formnovalidate>{{ __('Add task', 'devopsbridge') }}</button>
@@ -48,7 +43,7 @@
       {% for item in preview.items %}
         <h4>{{ item.type }}</h4>
         {% if not loop.first %}<p>{{ __('Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse.', 'devopsbridge') }}</p>{% endif %}
-        <dl class="row">{% for field, value in item.fields %}<dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break"><pre class="text-wrap">{{ value }}</pre></dd>{% endfor %}</dl>
+        <dl class="row">{% for field, value in item.fields %}<dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break"><pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre></dd>{% endfor %}</dl>
       {% endfor %}
       <p>{{ __('Azure DevOps may apply process defaults and rules. The server validates every item before creation.', 'devopsbridge') }}</p>
       <form method="post" action="{{ target }}">
@@ -64,7 +59,7 @@
   {% for operation in operations %}
   <section class="card mb-3" data-devopsbridge-operation="{{ operation.id }}">
     <div class="card-header"><h3>{{ __('Saved operation', 'devopsbridge') }} #{{ operation.id }}</h3></div>
-    <div class="table-responsive"><table class="table"><thead><tr><th>{{ __('Type') }}</th><th>{{ __('ID') }}</th><th>{{ __('Status') }}</th><th>{{ __('Pending error', 'devopsbridge') }}</th></tr></thead>
+    <div class="table-responsive"><table class="table"><thead><tr><th>{{ __('Type') }}</th><th>{{ __('ID') }}</th><th>{{ __('Operation status', 'devopsbridge') }}</th><th>{{ __('Pending error', 'devopsbridge') }}</th></tr></thead>
       <tbody>{% for node in operation.nodes %}<tr><td>{{ node.type }}</td><td>{% if node.url %}<a href="{{ node.url }}" target="_blank" rel="noopener noreferrer">{{ node.remote_id }}</a>{% elseif node.remote_id %}{{ node.remote_id }}{% else %}—{% endif %}</td><td>{{ node.state_label }}</td><td>{{ node.last_code }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% if operation.can_process %}<form method="post" action="{{ target }}" class="card-footer d-flex flex-wrap gap-2">

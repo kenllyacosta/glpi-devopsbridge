@@ -2,6 +2,13 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added the initial literal Task-template editor/catalog with connection/entity/project,
+  category/request filters, encrypted definitions, CAS versions and native scoped history.
+- Added six optional examples, idempotent example installation and editable draft application.
+- Added 65 template/scope/privacy checks and official picklist/numeric allowed-value handling.
+- Shared native field rendering preserves explicitly authored/custom values and renders
+  boolean preview values unambiguously. Native template qualification is still in progress.
+
 - Added the native ticket tab with aligned editable fields, child addition/removal,
   encrypted short-lived previews, explicit approval and immutable queued operations.
 - Added schema 0.1.3 encrypted work-item outbox, unique ticket/connection intents,

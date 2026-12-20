@@ -44,12 +44,12 @@ final class WorkItemDraft
                     continue;
                 }
                 $value = match ($definition['type']) {
-                    'integer' => filter_var($raw, FILTER_VALIDATE_INT),
-                    'double' => filter_var($raw, FILTER_VALIDATE_FLOAT),
+                    'integer', 'picklistInteger' => filter_var($raw, FILTER_VALIDATE_INT),
+                    'double', 'picklistDouble' => filter_var($raw, FILTER_VALIDATE_FLOAT),
                     'boolean' => match ($raw) {
                         'true', '1' => true, 'false', '0' => false, default => null
                     },
-                    'string', 'html', 'plainText', 'treePath', 'identity', 'dateTime', 'guid' => $raw,
+                    'string', 'picklistString', 'html', 'plainText', 'treePath', 'identity', 'dateTime', 'guid' => $raw,
                     default => null,
                 };
                 if (
@@ -59,7 +59,7 @@ final class WorkItemDraft
                     throw new InvalidArgumentException('A field value does not match its discovered type.');
                 }
                 $allowed = $definition['allowed_values'] ?? [];
-                if ($allowed !== [] && !in_array($value, $allowed, true)) {
+                if ($allowed !== [] && !self::matchesAllowed($definition['type'], $value, $allowed)) {
                     throw new InvalidArgumentException('A field value is outside the discovered allowed values.');
                 }
                 $fields[$reference] = $value;
@@ -92,5 +92,36 @@ final class WorkItemDraft
             throw new InvalidArgumentException('The approved draft exceeds its budget.');
         }
         return $approved;
+    }
+
+    /** Azure can represent numeric allowed values as JSON numbers or strings.
+     * @param scalar $value
+     * @param array<array-key, mixed> $allowed
+     */
+    private static function matchesAllowed(string $type, string|int|float|bool $value, array $allowed): bool
+    {
+        foreach ($allowed as $candidate) {
+            if (!is_scalar($candidate)) {
+                continue;
+            }
+            if (in_array($type, ['integer', 'picklistInteger', 'double', 'picklistDouble'], true)) {
+                if (is_bool($candidate)) {
+                    continue;
+                }
+                $candidate = filter_var($candidate, in_array($type, ['integer', 'picklistInteger'], true)
+                    ? FILTER_VALIDATE_INT : FILTER_VALIDATE_FLOAT);
+                if ($candidate === false) {
+                    continue;
+                }
+            } elseif ($type === 'boolean' && !is_bool($candidate)) {
+                $candidate = match ((string) $candidate) {
+                    'true', '1' => true, 'false', '0' => false, default => null,
+                };
+            }
+            if ($candidate === $value) {
+                return true;
+            }
+        }
+        return false;
     }
 }

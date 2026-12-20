@@ -39,13 +39,14 @@ function plugin_devopsbridge_install(): bool
     }
     $migration->executeMigration();
     GlpiPlugin\Devopsbridge\Persistence\WorkSchema::install();
+    GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::install();
     global $GLPI_CACHE;
     $GLPI_CACHE->set('all_possible_rights', []);
     // Reproducible packages keep fixed mtimes: invalidate old compiled Twig explicitly.
     if (!(new Glpi\Cache\CacheManager())->resetCompiledTemplates()) {
         return false;
     }
-    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.3']);
+    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.4']);
     return true;
 }
 
@@ -54,6 +55,7 @@ function plugin_devopsbridge_uninstall(): bool
     global $DB;
     $migration = new Migration(PLUGIN_DEVOPSBRIDGE_VERSION);
     $workTables = [
+        GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::TABLE,
         GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES,
         GlpiPlugin\Devopsbridge\Persistence\WorkSchema::OPERATIONS,
     ];
@@ -62,6 +64,7 @@ function plugin_devopsbridge_uninstall(): bool
             $migration->dropTable($table);
         }
     }
+    $DB->delete('glpi_logs', ['itemtype' => GlpiPlugin\Devopsbridge\TaskTemplateRecord::class]);
     if ($DB->tableExists('glpi_plugin_devopsbridge_connectionrecords', false)) {
         $migration->dropTable('glpi_plugin_devopsbridge_connectionrecords');
     }
