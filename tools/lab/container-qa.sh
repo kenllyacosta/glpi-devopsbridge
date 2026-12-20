@@ -62,6 +62,10 @@ with tarfile.open(sys.argv[1], 'r:gz') as candidate:
         seen.add(member.name)
     candidate.extractall(sys.argv[2], filter='data')
 PY
+# Parent directories are implicit in the deterministic archive. A private host umask
+# must not leave copied plugin code unreadable to the image's www-data account.
+find "$work/extracted/devopsbridge" -type d -exec chmod 755 {} +
+find "$work/extracted/devopsbridge" -type f -exec chmod 644 {} +
 python3 tools/verify-installed.py "$work/extracted/devopsbridge" "$archive"
 started=0
 browser_started=0
@@ -98,6 +102,7 @@ cli database:install --db-host=db --db-name=devopsbridge_container --db-user=dev
 docker cp "$work/extracted/devopsbridge" "$glpi_container:$plugin_target"
 docker cp tests/native-vm-lifecycle.php "$glpi_container:/tmp/devopsbridge-native-lifecycle.php"
 docker cp tests/native-work-store.php "$glpi_container:/tmp/devopsbridge-native-work-store.php"
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php
 {
   cli plugin:install devopsbridge --username=glpi
   cli plugin:activate devopsbridge
