@@ -7,7 +7,7 @@
   <form method="get" action="{{ target }}" class="card mb-3">
     <div class="card-body">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
-      {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'full_width': true}) }}
+      {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
       <button class="btn btn-outline-primary" type="submit">{{ __('Open connection', 'devopsbridge') }}</button>
     </div>
   </form>
@@ -25,7 +25,7 @@
           {% set opts = options|merge({'required': control.reference == 'System.Title'}) %}
           {% if control.type == 'boolean' or (control.allowed_values|length and not control.structured_values) %}
             {{ fields.dropdownArrayField(name, control.value, control.choices, control.name, opts) }}
-          {% elseif control.type in ['html', 'plainText'] %}
+          {% elseif control.type in ['html', 'plainText'] and control.reference != 'System.Tags' %}
             {{ fields.textareaField(name, control.value, control.name, opts|merge({'enable_richtext': false, 'enable_fileupload': false})) }}
           {% else %}
             {{ fields.textField(name, control.value, control.name, opts|merge({'maxlength': control.reference == 'System.Title' ? 255 : 32768})) }}
