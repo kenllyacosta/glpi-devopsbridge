@@ -5,6 +5,7 @@
   <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-outline-secondary mb-3" href="{{ links_url }}">{{ __('Work Item associations', 'devopsbridge') }}</a>
   <a class="btn btn-outline-secondary mb-3" href="{{ observations_url }}">{{ __('Azure Work Item status', 'devopsbridge') }}</a>
+  <a class="btn btn-outline-secondary mb-3" href="{{ delivery_url }}">{{ __('Linked Pull Requests', 'devopsbridge') }}</a>
   {% if can_append and not is_append %}<a class="btn btn-outline-primary mb-3" href="{{ append_url }}">{{ __('Add Tasks to linked Work Item', 'devopsbridge') }}</a>{% endif %}
   {% if can_manage_templates %}<a class="btn btn-outline-secondary mb-3" href="{{ templates_url }}">{{ __('Manage Task templates', 'devopsbridge') }}</a>{% endif %}
   </div>

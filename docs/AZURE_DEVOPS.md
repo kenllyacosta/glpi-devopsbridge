@@ -86,7 +86,8 @@ development version until all stable acceptance gates pass.
 
 Read-only run/PR provider adapters and native PR artifact parsing are implemented as
 isolated capabilities; see [Delivery readers](DELIVERY_READERS.md) for their exact limits.
-They are not exposed through a native endpoint or UI yet.
+The ticket integration has a manually refreshed Linked Pull Requests view; pipeline runs
+remain provider-only. Delivery acceptance is tracked separately from Work Item creation.
 
 Repositories, pull requests, pipelines/builds, tests, releases and deployment evidence will
 be linked through native Azure work-item relationships. Keep only scoped metadata and links;

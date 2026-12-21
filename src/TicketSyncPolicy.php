@@ -25,6 +25,7 @@ final class TicketSyncPolicy
     public function connection(): ConnectionRecord
     {
         $ticket = TicketAccess::check($this->ticketId, Rights::SYNC, true);
+        NativeExecutionState::check();
         $actor = (int) Session::getLoginUserID();
         $connection = new ConnectionRecord();
         if (

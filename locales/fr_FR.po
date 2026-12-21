@@ -529,3 +529,21 @@ msgstr "Azure DevOps a refusé l'accès au projet. Vérifiez la validité du PAT
 
 msgid "Azure DevOps organization or project was not found. Check the organization and project values."
 msgstr "Organisation ou projet Azure DevOps introuvable. Vérifiez les valeurs de l'organisation et du projet."
+
+msgid "Linked Pull Requests"
+msgstr "Demandes de tirage liées"
+
+msgid "Read Pull Requests linked to the parent Work Item. No source contents, logs or artifacts are downloaded."
+msgstr "Consultez les demandes de tirage liées à l'élément parent. Aucun contenu source, journal ou artefact n'est téléchargé."
+
+msgid "Delivery observation could not finish. Review permissions, connection and native links."
+msgstr "La consultation des livraisons a échoué. Vérifiez les droits, la connexion et les liens natifs."
+
+msgid "Read linked Pull Requests"
+msgstr "Consulter les demandes de tirage liées"
+
+msgid "No supported Pull Request links were found on this Work Item."
+msgstr "Aucun lien de demande de tirage pris en charge n'a été trouvé sur cet élément de travail."
+
+msgid "Draft"
+msgstr "Brouillon"

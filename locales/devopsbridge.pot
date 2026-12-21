@@ -529,3 +529,21 @@ msgstr ""
 
 msgid "Azure DevOps organization or project was not found. Check the organization and project values."
 msgstr ""
+
+msgid "Linked Pull Requests"
+msgstr ""
+
+msgid "Read Pull Requests linked to the parent Work Item. No source contents, logs or artifacts are downloaded."
+msgstr ""
+
+msgid "Delivery observation could not finish. Review permissions, connection and native links."
+msgstr ""
+
+msgid "Read linked Pull Requests"
+msgstr ""
+
+msgid "No supported Pull Request links were found on this Work Item."
+msgstr ""
+
+msgid "Draft"
+msgstr ""

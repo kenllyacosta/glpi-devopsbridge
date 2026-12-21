@@ -1,8 +1,32 @@
 # Read-only delivery provider capabilities
 
-Status: partial US13 implementation. No delivery UI, native route, persistence, automatic
-action or webhook is registered. These capabilities are not deployment approval gates.
-Stable remains HOLD. Native authorization and live Azure delivery acceptance remain open.
+Status: partial US13 implementation. The ticket integration exposes a manual **Linked
+Pull Requests** view through `front/delivery.php`. Pipeline runs remain provider-only.
+No delivery persistence, automatic action or webhook is registered. These capabilities
+are not deployment approval gates. Stable remains HOLD; live populated-PR acceptance,
+complete delivery evidence and the remaining native qualification matrix remain open.
+
+The view requires native ticket visibility. A refresh additionally requires native ticket
+update, the independent SYNC right, an active synchronization-enabled connection, current
+imported metadata and a valid canonical parent association. GET never accesses Azure.
+POST uses native GLPI Origin/Fetch Metadata protection, 16 KiB input and ten actions per
+session/minute limits. It accepts ticket/connection IDs and an action, never arbitrary
+project, repository, PR or Work Item IDs. No remote or ticket mutation is performed.
+
+`LinkedPullRequests` verifies the project, reads the associated story and follows at most
+eight recognized native PR references through the fixed-origin repository reader. Fresh
+native authorization surrounds every GET, including association version/owner checks;
+the story revision/reference set is reread before returning. The actor/scope/fingerprint
+and association are checked again before rendering. Revocation, scope drift, provider
+failure or a changed story discards the entire response. This is a bounded observation,
+not an atomic snapshot across independently changing Azure PRs. Results stay in the
+current response only, use Twig escaping and a no-store response, and are not cached.
+
+`NativeExecutionState` freshly reads the native plugin state and global execution mode,
+rejecting disabled/suspended/unknown states even when the request's native caches are
+stale. The native default absent mode is accepted; replica reads are rejected. This is
+a current-state fence for manual reads only. It does not replace the historical epochs,
+retained witnesses and concurrency controls required before field mutations.
 
 `PipelineReader` implements `PipelineServiceInterface` using the official
 [Runs Get 7.1 API](https://learn.microsoft.com/en-us/rest/api/azure/devops/pipelines/runs/get?view=azure-devops-rest-7.1).
@@ -41,13 +65,13 @@ No response URL, `_links` entry, variable, final YAML, resource, artifact or log
 Responses are still received in bounded transport memory before minimization; discarded
 fields must not be logged or cached. API references are not claimed as user-facing links.
 
-Tests in `tests/delivery-readers.php` use synthetic data only and are included in Composer
+Tests in `tests/delivery-readers.php` and `tests/linked-delivery.php` use synthetic data only and are included in Composer
 QA. They cover scope mismatches, invalid identifiers/response shapes, state/timestamp
 consistency, missing metadata, minimization, exact GET paths/authentication/budgets and
 bounded artifact parsing. They do not substitute for real Azure permissions, native
 entity/role tests, linked Work Item discovery or final UI acceptance.
 
-Remaining US13 work: native authorized integration and views, live sandbox fixtures,
+Remaining US13 work: live sandbox fixtures and complete native qualification, pipeline views,
 branches/commits, build/test/release/deployment evidence, retained audit/retention policy,
 safe browser links, accessibility and entity isolation E2E. A successful pipeline result
 does not establish approval, production health, GLPI ticket resolution or change closure.

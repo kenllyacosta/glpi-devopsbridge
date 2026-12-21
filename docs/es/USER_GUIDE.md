@@ -129,3 +129,14 @@ El historial exige su propio permiso. Un error de lectura, permisos o jerarquía
 el resumen anterior. No se importan comentarios, responsables, descripciones ni adjuntos.
 No se cambia ni cierra el ticket, ni se modifica Azure. La consulta programada, los
 Service Hooks y la sincronización bidireccional siguen pendientes.
+
+## Pull Requests vinculadas
+
+Abra **Pull Requests vinculadas** desde la integración del ticket, seleccione la conexión
+y pulse **Consultar Pull Requests vinculadas**. Necesita permiso de actualización del
+ticket y de sincronización, una conexión activa con sincronización habilitada, metadatos
+recién importados y un elemento padre vinculado. Se consultan hasta ocho vínculos nativos
+del padre; no puede introducir IDs arbitrarios. La respuesta muestra ID, título, estado y
+si es borrador. No se importan código, registros, artefactos, comentarios ni adjuntos.
+Si cambia la asociación o falla la autorización, se descarta el resultado. No se modifica
+el ticket, Azure ni ningún pipeline. Las consultas de pipelines en la interfaz siguen pendientes.

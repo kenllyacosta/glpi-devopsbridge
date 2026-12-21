@@ -31,3 +31,13 @@ Full target workflow (items beyond WORK_ITEMS.md remain planned):
 Availability depends on RBAC, entity scope and privacy policy. Permission errors must not
 reveal another entity's tickets or connection details. Imported Azure comments remain private
 unless an explicitly authorized policy says otherwise.
+
+## Linked Pull Requests
+
+Open **Linked Pull Requests** from the ticket integration. Select the connection, then
+use **Read linked Pull Requests**. Refreshing requires ticket update and synchronization
+rights, an active synchronization-enabled connection with freshly imported metadata and a
+linked parent Work Item. Only native PR links on that parent are consulted, up to eight.
+The current response shows IDs, titles, states and draft flags. No code, logs, artifacts,
+comments or attachments are imported. A failed or changed association discards the result;
+refresh after reviewing the cause. No Work Item, pipeline or GLPI ticket is changed.

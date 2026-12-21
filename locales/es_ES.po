@@ -529,3 +529,21 @@ msgstr "Azure DevOps denegó el acceso al proyecto. Revise la vigencia del PAT, 
 
 msgid "Azure DevOps organization or project was not found. Check the organization and project values."
 msgstr "No se encontró la organización o el proyecto de Azure DevOps. Revise los valores de organización y proyecto."
+
+msgid "Linked Pull Requests"
+msgstr "Pull Requests vinculadas"
+
+msgid "Read Pull Requests linked to the parent Work Item. No source contents, logs or artifacts are downloaded."
+msgstr "Consulte las Pull Requests vinculadas al elemento padre. No se descargan contenidos del código, registros ni artefactos."
+
+msgid "Delivery observation could not finish. Review permissions, connection and native links."
+msgstr "No se pudo completar la consulta de entregas. Revise los permisos, la conexión y los vínculos nativos."
+
+msgid "Read linked Pull Requests"
+msgstr "Consultar Pull Requests vinculadas"
+
+msgid "No supported Pull Request links were found on this Work Item."
+msgstr "No se encontraron vínculos de Pull Requests compatibles en este elemento de trabajo."
+
+msgid "Draft"
+msgstr "Borrador"
