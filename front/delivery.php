@@ -57,16 +57,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ++$quota['count'];
     $_SESSION['devopsbridge_delivery_quota'] = $quota;
     try {
-        if (($input['action'] ?? '') !== 'refresh') {
+        $action = $input['action'] ?? '';
+        if (!in_array($action, ['refresh', 'pipeline'], true)) {
             throw new RuntimeException('Unknown delivery action.');
         }
         $policy = new TicketSyncPolicy($ticketId, $connectionId);
         $target = $policy->target();
         $connection = $policy->connection();
-        $report = $connection->deliveryReaderForTicket($policy)->observe(
-            $target['identity']->remoteId,
-            $connection->fields['parent_type']
-        );
+        if ($action === 'pipeline') {
+            $pipelineId = filter_var($input['pipeline_id'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => 2147483647],
+            ]);
+            $runId = filter_var($input['run_id'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => 2147483647],
+            ]);
+            if ($pipelineId === false || $runId === false) {
+                throw new RuntimeException('Invalid pipeline identifiers.');
+            }
+            $report = $connection->pipelineReaderForTicket($policy)->observe(
+                $target['identity']->remoteId,
+                $connection->fields['parent_type'],
+                $pipelineId,
+                $runId
+            );
+        } else {
+            $report = $connection->deliveryReaderForTicket($policy)->observe(
+                $target['identity']->remoteId,
+                $connection->fields['parent_type']
+            );
+        }
         $current = $policy->target();
         if ($current['root_id'] !== $target['root_id'] || $current['version'] !== $target['version']) {
             throw new RuntimeException('Delivery association changed.');

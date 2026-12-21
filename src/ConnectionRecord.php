@@ -290,6 +290,35 @@ final class ConnectionRecord extends CommonDBTM
         );
     }
 
+    public function pipelineReaderForTicket(TicketSyncPolicy $policy): \GlpiPlugin\Devopsbridge\Provider\Azure\LinkedPipelineRun
+    {
+        $target = $policy->target();
+        $authorized = $policy->connection();
+        if ((int) $authorized->fields['id'] !== (int) ($this->fields['id'] ?? 0)) {
+            throw new RuntimeException('Connection does not match pipeline authorization.');
+        }
+        $catalog = $authorized->cachedMetadata();
+        if ($catalog === null) {
+            throw new RuntimeException('Provider metadata needs review.');
+        }
+        return new \GlpiPlugin\Devopsbridge\Provider\Azure\LinkedPipelineRun(
+            new Connection($authorized->fields['organization'], $catalog['project']['id']),
+            $catalog['project']['id'],
+            $catalog['project']['name'],
+            $authorized->credentialAuthentication(),
+            static function () use ($policy, $target): void {
+                $current = $policy->target();
+                if (
+                    $current['root_id'] !== $target['root_id'] || $current['version'] !== $target['version']
+                    || $current['identity'] != $target['identity']
+                ) {
+                    throw new RuntimeException('The pipeline association changed.');
+                }
+            },
+            limits: Config::getConfigurationValues('plugin:devopsbridge'),
+        );
+    }
+
     private function credentialAuthentication(): AuthenticationProviderInterface
     {
         $key = new GLPIKey();

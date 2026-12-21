@@ -32,6 +32,7 @@ test('delivery view rejects anonymous, missing-right and foreign-entity access',
       const page = await context.newPage(); await login(page, kind);
       expect((await page.request.get(url, { maxRedirects: 0 })).status()).toBe(403);
       expect((await page.request.post(route, { headers, form: { ...form, action: 'refresh' }, maxRedirects: 0 })).status()).toBe(403);
+      expect((await page.request.post(route, { headers, form: { ...form, action: 'pipeline', pipeline_id: '112', run_id: '3014' }, maxRedirects: 0 })).status()).toBe(403);
     } finally { await context.close(); }
   }
 });
@@ -58,15 +59,20 @@ test('delivery controls render translated, aligned and responsive without remote
         const content = page.locator('[data-devopsbridge-delivery]');
         await expect(content).toBeVisible();
         await expect(content.getByRole('heading', { name: caption, exact: true })).toBeVisible();
-        const label = content.locator('.form-field > label');
-        const id = await label.getAttribute('for');
-        expect(await content.locator('[id]').evaluateAll((elements, expected) => elements.some(element => element.id === expected), id)).toBe(true);
+        for (const label of await content.locator('.form-field > label').all()) {
+          const id = await label.getAttribute('for');
+          expect(await content.locator('[id]').evaluateAll((elements, expected) => elements.some(element => element.id === expected), id)).toBe(true);
+        }
         await expect(content.locator('[data-devopsbridge-delivery-report]')).toHaveCount(0);
         for (const width of [1440, 844, 390]) {
           await page.setViewportSize({ width, height: 900 });
           await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
           const box = await content.locator('.select2-container').boundingBox();
           expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+          for (const control of await content.locator('[data-devopsbridge-pipeline-form] input[type="number"]').all()) {
+            const position = await control.boundingBox();
+            expect(position.x).toBeGreaterThanOrEqual(0); expect(position.x + position.width).toBeLessThanOrEqual(width + 1);
+          }
         }
       }
     }

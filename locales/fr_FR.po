@@ -547,3 +547,30 @@ msgstr "Aucun lien de demande de tirage pris en charge n'a été trouvé sur cet
 
 msgid "Draft"
 msgstr "Brouillon"
+
+msgid "Pipeline run"
+msgstr "Exécution de pipeline"
+
+msgid "Pipeline ID"
+msgstr "ID du pipeline"
+
+msgid "Run ID"
+msgstr "ID d’exécution"
+
+msgid "The run must reference this parent Work Item in Azure DevOps. No logs or artifacts are downloaded."
+msgstr "L’exécution doit référencer cet élément parent dans Azure DevOps. Aucun journal ni artefact n’est téléchargé."
+
+msgid "Read associated run"
+msgstr "Consulter l’exécution associée"
+
+msgid "Result"
+msgstr "Résultat"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Created at"
+msgstr "Date de création"
+
+msgid "Finished at"
+msgstr "Date de fin"

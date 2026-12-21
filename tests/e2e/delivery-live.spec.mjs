@@ -44,6 +44,30 @@ test('dedicated Entra QA connection observes existing story PR links and restore
     await page.goto('/plugins/devopsbridge/front/delivery.php?tickets_id=14&connections_id=16');
     const refresh = page.locator('button[name="action"][value="refresh"]');
     await expect(refresh).toBeVisible();
+    const pipelineForm = page.locator('[data-devopsbridge-pipeline-form]');
+    await expect(pipelineForm).toBeVisible();
+    const pipeline = pipelineForm.locator('[name="pipeline_id"]');
+    const run = pipelineForm.locator('[name="run_id"]');
+    await expect(pipeline).toHaveAttribute('min', '1');
+    await expect(run).toHaveAttribute('max', '2147483647');
+    for (const width of [1440, 844, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await expect.poll(() => pipelineForm.evaluate(element => {
+        const first = element.querySelector('[name="pipeline_id"]').getBoundingClientRect();
+        const second = element.querySelector('[name="run_id"]').getBoundingClientRect();
+        return Math.max(Math.abs(first.x - second.x), Math.abs(first.width - second.width));
+      })).toBeLessThanOrEqual(1);
+      const first = await pipeline.boundingBox();
+      expect(first.x + first.width).toBeLessThanOrEqual(width + 1);
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await pipeline.fill('112'); await run.fill('3014');
+    const deniedRun = page.waitForResponse(item => item.url().includes('/front/delivery.php') && item.request().method() === 'POST');
+    await pipelineForm.locator('button[name="action"][value="pipeline"]').click({ timeout: 180000 });
+    expect((await deniedRun).status()).toBe(400); // The synthetic run has no associated story.
+    await expect(page.locator('[data-devopsbridge-pipeline-report]')).toHaveCount(0);
+    await page.goto('/plugins/devopsbridge/front/delivery.php?tickets_id=14&connections_id=16');
     const response = page.waitForResponse(item => item.url().includes('/front/delivery.php') && item.request().method() === 'POST');
     await refresh.click({ timeout: 180000 });
     expect((await response).status()).toBe(200);

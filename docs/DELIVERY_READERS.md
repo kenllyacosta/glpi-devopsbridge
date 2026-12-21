@@ -75,3 +75,29 @@ Remaining US13 work: live sandbox fixtures and complete native qualification, pi
 branches/commits, build/test/release/deployment evidence, retained audit/retention policy,
 safe browser links, accessibility and entity isolation E2E. A successful pipeline result
 does not establish approval, production health, GLPI ticket resolution or change closure.
+
+## Associated pipeline run view
+
+The native ticket delivery page also accepts a pipeline ID and run ID. This is a GET-only
+observation, protected by the same ticket, synchronization, entity, connection and reviewed
+project policy as PR observations. Before requesting run metadata, the reader verifies the
+project GUID/name, the parent Work Item's project/type/revision and the build's associated
+Work Items. The parent must appear in that list; an unrelated run is rejected without
+reading or displaying its summary. Association lists are limited to 200 entries, with a
+201-entry sentinel request. Large, malformed or duplicate lists fail closed.
+
+Authorization is renewed around each remote operation. Associations and the story revision
+are read again before returning the report. This detects observed changes; it is not an
+atomic transaction across Azure requests. The result is interactive and not persisted.
+Only allowlisted run metadata is displayed, with an internally constructed HTTPS link;
+variables, YAML, resource contents, provider URLs, logs and artifacts are excluded.
+
+This view does not queue pipelines, approve deployments, discover all related runs or
+qualify Classic Releases. A pipeline succeeding is not a GLPI change approval and never
+closes a ticket. Positive native rendering uses synthetic data until a real associated
+run is qualified. The existing QA run 3014 has no Work Item association and is a negative
+integration fixture, not evidence of a positive linked-run observation.
+
+API sources checked 2026-12-21:
+[Build Work Item references](https://learn.microsoft.com/en-us/rest/api/azure/devops/build/builds/get-build-work-items-refs?view=azure-devops-rest-7.1)
+and [Pipeline run](https://learn.microsoft.com/en-us/rest/api/azure/devops/pipelines/runs/get?view=azure-devops-rest-7.1).

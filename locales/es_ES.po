@@ -547,3 +547,30 @@ msgstr "No se encontraron vínculos de Pull Requests compatibles en este element
 
 msgid "Draft"
 msgstr "Borrador"
+
+msgid "Pipeline run"
+msgstr "Ejecución de pipeline"
+
+msgid "Pipeline ID"
+msgstr "ID del pipeline"
+
+msgid "Run ID"
+msgstr "ID de ejecución"
+
+msgid "The run must reference this parent Work Item in Azure DevOps. No logs or artifacts are downloaded."
+msgstr "La ejecución debe referenciar este elemento padre en Azure DevOps. No se descargan registros ni artefactos."
+
+msgid "Read associated run"
+msgstr "Consultar ejecución asociada"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "Pending"
+msgstr "Pendiente"
+
+msgid "Created at"
+msgstr "Fecha de creación"
+
+msgid "Finished at"
+msgstr "Fecha de finalización"

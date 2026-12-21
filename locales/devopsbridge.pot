@@ -547,3 +547,30 @@ msgstr ""
 
 msgid "Draft"
 msgstr ""
+
+msgid "Pipeline run"
+msgstr ""
+
+msgid "Pipeline ID"
+msgstr ""
+
+msgid "Run ID"
+msgstr ""
+
+msgid "The run must reference this parent Work Item in Azure DevOps. No logs or artifacts are downloaded."
+msgstr ""
+
+msgid "Read associated run"
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Created at"
+msgstr ""
+
+msgid "Finished at"
+msgstr ""

@@ -16,9 +16,10 @@ if (GLPI_VERSION !== '12.0.3'
 $installed = realpath(Plugin::getPhpDir('devopsbridge'));
 if (!in_array($installed, [$root . '/plugins/devopsbridge', '/var/glpi/marketplace/devopsbridge'], true)) exit(2);
 foreach (['Provider\\Azure\\LinkedPullRequests', 'Provider\\Azure\\ArtifactRelations', 'Provider\\Azure\\RepositoryReader',
-    'Provider\\Azure\\DeliveryValue', 'NativeExecutionState', 'TicketDeliveries'] as $name) {
+    'Provider\\Azure\\DeliveryValue', 'NativeExecutionState', 'TicketDeliveries', 'Provider\\Azure\\LinkedPipelineRun'] as $name) {
     $class = new ReflectionClass('GlpiPlugin\\Devopsbridge\\' . $name);
     if (realpath($class->getFileName()) !== $installed . '/src/' . str_replace('\\', '/', $name) . '.php') exit(2);
 }
 require __DIR__ . '/linked-delivery.php';
-echo "PASS: native clone bootstrap and six installed linked-delivery class provenance checks. Synthetic transport only.\n";
+require __DIR__ . '/linked-pipeline.php';
+echo "PASS: native clone bootstrap and seven installed linked-delivery class provenance checks. Synthetic transport only.\n";
