@@ -2,6 +2,9 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Include the original PNG logo at GLPI's native plugin-list location, with runtime
+  inventory/SBOM coverage and native route checks in both installation layouts.
+
 - Import bounded project teams and complete Area/Iteration trees with verified project
   scope, pagination, duplicate/truncation checks and minimized administrator tables.
 

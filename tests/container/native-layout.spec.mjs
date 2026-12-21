@@ -20,6 +20,13 @@ test('container native configuration, plugin assets and PAT controls work in the
   for (const box of boxes) expect(box).not.toBeNull();
   expect(Math.max(...boxes.map(b => b.x)) - Math.min(...boxes.map(b => b.x))).toBeLessThanOrEqual(1);
   expect((await page.request.get('/plugins/devopsbridge/pics/devopsbridge.svg')).status()).toBe(200);
+  const logo = await page.request.get('/Plugin/devopsbridge/Logo');
+  expect(logo.status()).toBe(200);
+  expect(logo.headers()['content-type']).toContain('image/png');
+  const image = await logo.body();
+  expect(image.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect(image.readUInt32BE(16)).toBe(512);
+  expect(image.readUInt32BE(20)).toBe(512);
   const forged = await page.request.post('/front/config.form.php', { maxRedirects: 0,
     headers: { Origin: 'https://attacker.invalid', 'Sec-Fetch-Site': 'cross-site' },
     form: { update: '1', config_context: 'plugin:devopsbridge', config_class: 'GlpiPlugin\\Devopsbridge\\ConfigTab', connect_timeout: '1' } });
