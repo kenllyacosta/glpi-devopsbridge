@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Synthetic integration fixture only. No agent, checkout, deployment, script or secret.
+trigger: none
+pr: none
+jobs:
+  - job: DevOpsBridgeSyntheticQA
+    displayName: DevOps Bridge synthetic integration QA
+    pool: server
+    timeoutInMinutes: 5
+    steps:
+      - task: Delay@1
+        displayName: Complete synthetic server-side QA
+        inputs:
+          delayForMinutes: '0'

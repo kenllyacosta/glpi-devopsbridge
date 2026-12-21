@@ -1,0 +1,23 @@
+{
+  "name": "DevOpsBridge-QA-20261221-01",
+  "path": "\\DevOps Bridge QA",
+  "type": "build",
+  "queueStatus": "enabled",
+  "jobAuthorizationScope": "project",
+  "jobTimeoutInMinutes": 5,
+  "description": "Synthetic DevOps Bridge QA. Server-side delay only; no checkout, scripts, deployments or secrets.",
+  "repository": {
+    "id": "bcd8ef24-9886-44c4-b30b-8275e659b3e2",
+    "type": "TfsGit",
+    "name": "Aslan-Backlog-Central",
+    "defaultBranch": "refs/heads/devopsbridge-qa/20261221-01"
+  },
+  "process": {
+    "type": 2,
+    "yamlFilename": "/devopsbridge-qa/azure-pipelines.yml"
+  },
+  "queue": { "id": 1210 },
+  "triggers": [],
+  "variables": {},
+  "variableGroups": []
+}
