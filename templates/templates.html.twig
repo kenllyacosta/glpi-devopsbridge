@@ -22,7 +22,7 @@
       {{ fields.dropdownArrayField('request_type', form.request_type, {0: __('All request types', 'devopsbridge'), 1: __('Incident'), 2: __('Request')}, __('Type'), options) }}
       {{ fields.dropdownArrayField('is_active', form.is_active, {0: __('No'), 1: __('Yes')}, __('Active'), options) }}
       {% for item in forms %}<fieldset class="border rounded p-3 mb-3"><legend class="float-none w-auto px-2 h3">{{ __('Task', 'devopsbridge') }} {{ loop.index }}</legend>
-        {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': item.controls, 'index': loop.index0} only %}
+        {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': item.controls, 'index': loop.index0, 'require_description': false} only %}
         {% if forms|length > 1 %}<button class="btn btn-outline-danger" type="submit" name="remove_task" value="{{ loop.index0 }}" formnovalidate>{{ __('Remove task', 'devopsbridge') }}</button>{% endif %}
       </fieldset>{% endfor %}
     </div>

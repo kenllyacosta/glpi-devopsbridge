@@ -2,6 +2,14 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Use GLPI's bundled rich text editor for discovered HTML fields. Approval normalizes
+  formatting with native sanitizers and excludes media, active content and resource
+  styles. Outbound validation rejects payloads that no longer match their reviewed HTML.
+
+- Require an explicitly authored, non-empty Description for every new parent and Task
+  in native approval and Azure validate/create calls. Empty HTML and invisible-only
+  content are rejected. Incomplete templates remain editable before approval.
+
 - Added a native advisory ticket-mutex candidate with bounded nested ownership, primary
   database/physical-connection checks and safe cleanup. Isolated failure tests and native
   independent-process probes are wired into CI. No ticket hooks or field writes are enabled.

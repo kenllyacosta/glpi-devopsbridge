@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, expect } from '@playwright/test';
+import { fillNativeText } from '../helpers/work-item-editor.mjs';
 import fs from 'node:fs';
 
 const origin = 'http://192.168.160.143:8088';
@@ -71,6 +72,9 @@ test('authorized creator appends reviewed template Tasks without recreating the 
     const boxes = await Promise.all([0, 1].map(index => creator.locator(`[name="draft[${index}][System.Title]"]`).boundingBox()));
     expect(Math.abs(boxes[0].x - boxes[1].x)).toBeLessThanOrEqual(1);
     expect(Math.abs(boxes[0].width - boxes[1].width)).toBeLessThanOrEqual(1);
+    for (const description of await creator.locator('[name$="[System.Description]"]').all()) {
+      await fillNativeText(description, 'Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+    }
     await creator.getByRole('button', { name: 'Preview', exact: true }).click();
     const preview = creator.locator('[data-devopsbridge-preview]');
     await expect(preview).toContainText('Existing parent: User Story #2338');

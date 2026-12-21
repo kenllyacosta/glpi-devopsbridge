@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, expect } from '@playwright/test';
+import { fillNativeText } from '../helpers/work-item-editor.mjs';
 
 const baseURL = 'http://192.168.160.143:8088';
 const catalog = '/plugins/devopsbridge/front/templates.php';
@@ -106,6 +107,9 @@ test('literal template editor rejects stale and foreign writes; technician revie
     await technician.locator('[name="draft[2][System.Title]"]').fill('[QA] Technician edited template task');
     await technician.locator('button[name="remove_task"][value="3"]').click();
     await expect(technician.locator('[name="draft[3][System.Title]"]')).toHaveCount(0);
+    for (const description of await technician.locator('[name$="[System.Description]"]').all()) {
+      await fillNativeText(description, 'Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+    }
     await technician.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(technician.locator('[data-devopsbridge-preview]')).toContainText('[QA] Technician edited template task');
     await expect(technician.locator('[data-devopsbridge-preview]')).not.toContainText('SYNTHETIC TICKET BODY MUST NOT BE COPIED');

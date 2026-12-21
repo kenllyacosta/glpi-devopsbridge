@@ -64,7 +64,8 @@ try {
     $catalog = $record->cachedMetadata();
     foreach ([$record->fields['parent_type'], $record->fields['child_type']] as $type) {
         $fields = array_column($catalog['selected_types'][$type]['fields'] ?? [], null, 'reference');
-        if (!($fields['System.Title']['writable'] ?? false) || !($fields['System.Tags']['writable'] ?? false)) {
+        if (!($fields['System.Title']['writable'] ?? false) || !($fields['System.Tags']['writable'] ?? false)
+            || !($fields['System.Description']['writable'] ?? false)) {
             throw new RuntimeException('Required title/tag fields are not explicitly writable');
         }
     }
@@ -87,10 +88,16 @@ try {
     $gateway = $record->gatewayForTicket($policy);
     $approved = [['type' => $record->fields['parent_type'], 'fields' => [
         'System.Title' => '[GLPI QA #' . $ticketId . '] Synthetic hierarchy ' . $run,
+        'System.Description' => 'Synthetic QA: verify durable parent creation and the real hierarchy without copying customer data.',
     ]]];
     foreach (['Unit testing', 'Hierarchy verification'] as $task) {
-        $approved[] = ['type' => $record->fields['child_type'], 'fields' => ['System.Title' => '[QA] ' . $task . ' ' . $run]];
+        $approved[] = ['type' => $record->fields['child_type'], 'fields' => ['System.Title' => '[QA] ' . $task . ' ' . $run,
+            'System.Description' => 'Synthetic QA Task: verify the approved parent relation and unique correlation.']];
     }
+    foreach ($approved as &$entry) {
+        $entry['fields'] = GlpiPlugin\Devopsbridge\WorkItemHtml::normalize($catalog, $entry['type'], $entry['fields']);
+    }
+    unset($entry);
     $operation = $store->enqueue($approved);
     $processor = new WorkItemProcessor($store, $gateway, $policy->authorize(...));
     for ($i = 0; $i < count($approved); ++$i) {

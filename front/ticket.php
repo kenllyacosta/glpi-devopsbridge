@@ -8,6 +8,7 @@ use GlpiPlugin\Devopsbridge\Links\ExistingParent;
 use GlpiPlugin\Devopsbridge\TicketTab;
 use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
 use GlpiPlugin\Devopsbridge\WorkItemForm;
+use GlpiPlugin\Devopsbridge\WorkItemHtml;
 use GlpiPlugin\Devopsbridge\Work\WorkItemDraft;
 use GlpiPlugin\Devopsbridge\Work\WorkItemProcessor;
 
@@ -87,6 +88,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     array_splice($draft, $remove, 1);
                 }
             } elseif ($action === 'preview') {
+                $catalog = $connection->cachedMetadata();
+                if ($catalog === null) {
+                    throw new RuntimeException('Provider metadata is unavailable.');
+                }
+                foreach ($draft as $index => $fields) {
+                    $type = !$append && $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
+                    $draft[$index] = WorkItemHtml::normalize($catalog, $type, $fields);
+                }
                 $parent = null;
                 if ($append) {
                     $links = new NativeLinkStore($scope, $policy->authorize(...));
@@ -186,10 +195,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             throw new InvalidArgumentException('Unknown action.');
         }
-    } catch (Throwable) {
+    } catch (Throwable $error) {
         http_response_code(400);
-        $message = __('The operation could not proceed. Review permissions, connection policy and required fields.', 'devopsbridge')
-            . ' ' . __('Reconcile uncertain results before retrying.', 'devopsbridge');
+        $message = $error instanceof InvalidArgumentException
+            && $error->getCode() === GlpiPlugin\Devopsbridge\Work\WorkItemFields::DESCRIPTION_REQUIRED
+            ? __('Description') . ': ' . __('Required', 'devopsbridge')
+            : __('The operation could not proceed. Review permissions, connection policy and required fields.', 'devopsbridge')
+                . ' ' . __('Reconcile uncertain results before retrying.', 'devopsbridge');
     }
 }
 // Do not let a browser refresh repeat confirm/process/reconcile/retry POST actions.

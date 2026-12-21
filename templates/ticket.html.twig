@@ -50,7 +50,7 @@
       {% for item in preview.items %}
         <h4>{{ item.type }}</h4>
         {% if not loop.first or is_append %}<p>{{ __('Parent relation: the verified parent ID, using System.LinkTypes.Hierarchy-Reverse.', 'devopsbridge') }}</p>{% endif %}
-        <dl class="row">{% for field, value in item.fields %}<dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break"><pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre></dd>{% endfor %}</dl>
+        <dl class="row">{% for field, value in item.fields %}<dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break" data-devopsbridge-preview-field="{{ field }}">{% if field in html_fields[item.type]|default([]) %}<div class="rich_text_container">{{ value|safe_html }}</div>{% else %}<pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre>{% endif %}</dd>{% endfor %}</dl>
       {% endfor %}
       <p>{{ __('Azure DevOps may apply process defaults and rules. The server validates every item before creation.', 'devopsbridge') }}</p>
       <form method="post" action="{{ target }}">
