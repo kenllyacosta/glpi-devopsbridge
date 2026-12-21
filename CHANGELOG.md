@@ -2,6 +2,9 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Import bounded project teams and complete Area/Iteration trees with verified project
+  scope, pagination, duplicate/truncation checks and minimized administrator tables.
+
 - Refine the original bridge/ticket/branch SVG mark and apply consistent native page headings.
 - Group connection settings and align selector, template and Work Item form rows and actions.
 

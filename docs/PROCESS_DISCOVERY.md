@@ -15,6 +15,23 @@ workitemtypes/{type}/fields?$expand=All; workitemtypes/{type}/states. Each reque
 the shared bounded, verified-TLS, DNS-pinned transport. Bodies and credentials are not logged.
 Collection sizes, record shape, reference names and scalar value budgets are validated.
 
+The next routing-catalog increment also imports project teams using the documented
+`$top`/`$skip` API, plus complete bounded Area and Iteration classification trees. Calls
+are built from the verified project GUID on the fixed Azure origin; returned URLs,
+identity objects and descriptions are discarded. Team pagination is limited to 1,000
+records; classification imports reject missing children, excessive depth, duplicate IDs
+or paths and trees exceeding 1,024 nodes. Work Item paths are assembled from validated
+node names, excluding the classification-only Area/Iteration structural segment.
+No incomplete tree is represented as a complete catalog. Administrators can consult
+these routing facts alongside process metadata; existing connection defaults are never
+silently changed. This increment does not yet configure routing rules, discover assignable
+identities or list all organization projects. Those retain their separate acceptance gates.
+
+Routing facts participate in the metadata snapshot, so a changed import requires fresh
+review rather than retaining a previous approval under different process facts. Failed
+discovery does not replace the previous cache. Native and live qualification must identify
+the exact routing-catalog artifact; the earlier process-only evidence is not inherited.
+
 Connection metadata is cached using native DB APIs, with identity/credential/type fingerprint
 and one-hour expiry. Discovery saves with compare-and-swap identity predicates and rechecks
 the current connection. The cache is not an authorization grant. Rendering checks current

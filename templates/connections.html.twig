@@ -77,6 +77,20 @@
         <p>{{ __('Project', 'devopsbridge') }}: {{ catalog.project.name }}</p>
         {% if not catalog.parent_supported %}<div class="alert alert-warning">{{ __('The configured parent type is unavailable. Select an explicit supported type before creation.', 'devopsbridge') }}</div>{% endif %}
         <p>{{ __('Available work item types', 'devopsbridge') }}: {% for type in catalog.types %}{{ type.name }}{{ not type.enabled ? ' (' ~ __('Disabled') ~ ')' : '' }}{{ not loop.last ? ', ' : '' }}{% endfor %}</p>
+        {% if catalog.routing|default(null) %}
+          <div class="table-responsive mb-4"><table class="table table-striped">
+            <caption class="text-body">{{ __('Team', 'devopsbridge') }}</caption>
+            <thead><tr><th>{{ __('Name') }}</th><th>{{ __('ID') }}</th></tr></thead>
+            <tbody>{% for team in catalog.routing.teams %}<tr><td>{{ team.name }}</td><td class="text-break">{{ team.id }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+          {% for group, paths in {'areas': catalog.routing.areas, 'iterations': catalog.routing.iterations} %}
+            <div class="table-responsive mb-4"><table class="table table-striped">
+              <caption class="text-body">{{ group == 'areas' ? __('Area Path', 'devopsbridge') : __('Iteration Path', 'devopsbridge') }}</caption>
+              <thead><tr><th>{{ __('Name') }}</th><th>{{ __('ID') }}</th></tr></thead>
+              <tbody>{% for node in paths %}<tr><td class="text-break">{{ node.path }}</td><td>{{ node.id }}</td></tr>{% endfor %}</tbody>
+            </table></div>
+          {% endfor %}
+        {% endif %}
         {% for name, type in catalog.selected_types %}
           <h3 class="h4 mt-4">{{ name }}</h3>
           <p>{{ __('States', 'devopsbridge') }}: {% for state in type.states %}{{ state.name }}{{ not loop.last ? ', ' : '' }}{% endfor %}</p>
