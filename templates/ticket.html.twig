@@ -1,19 +1,22 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 <div class="container-xl" data-devopsbridge-ticket>
-  <h2>{{ __('DevOps Bridge', 'devopsbridge') }}</h2>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('DevOps Bridge', 'devopsbridge'), 'level': 2} only %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-outline-secondary mb-3" href="{{ links_url }}">{{ __('Work Item associations', 'devopsbridge') }}</a>
   <a class="btn btn-outline-secondary mb-3" href="{{ observations_url }}">{{ __('Azure Work Item status', 'devopsbridge') }}</a>
   {% if can_append and not is_append %}<a class="btn btn-outline-primary mb-3" href="{{ append_url }}">{{ __('Add Tasks to linked Work Item', 'devopsbridge') }}</a>{% endif %}
-  {% if is_append and existing_parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ existing_parent.type }} #{{ existing_parent.id }}</p>{% endif %}
   {% if can_manage_templates %}<a class="btn btn-outline-secondary mb-3" href="{{ templates_url }}">{{ __('Manage Task templates', 'devopsbridge') }}</a>{% endif %}
+  </div>
+  {% if is_append and existing_parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ existing_parent.type }} #{{ existing_parent.id }}</p>{% endif %}
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
   <p>{{ __('Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically.', 'devopsbridge') }}</p>
   <form method="get" action="{{ target }}" class="card mb-3">
-    <div class="card-body">
+    <div class="card-body"><div class="row">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
       <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
       {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
+    </div></div><div class="card-footer d-flex flex-wrap gap-2">
       <button class="btn btn-outline-primary" type="submit">{{ __('Open connection', 'devopsbridge') }}</button>
     </div>
   </form>

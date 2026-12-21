@@ -1,6 +1,6 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 <div class="container-xl" data-devopsbridge-authorization>
-  <h2>{{ __('Review pending authorization', 'devopsbridge') }}</h2>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Review pending authorization', 'devopsbridge'), 'level': 2} only %}
   <a class="btn btn-outline-secondary mb-3" href="{{ ticket_url }}">{{ __('Back to ticket integration', 'devopsbridge') }}</a>
   <p>{{ __('Renewal preserves approved fields and known IDs. Processing and reconciliation remain separate actions.', 'devopsbridge') }}</p>
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}

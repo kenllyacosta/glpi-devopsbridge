@@ -1,7 +1,7 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 <div class="container-xl" data-devopsbridge-connections>
-  <h1 class="h2 mb-3">{{ __('Azure DevOps connections', 'devopsbridge') }}</h1>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Azure DevOps connections', 'devopsbridge')} only %}
   <div class="alert alert-info">{{ __('Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval.', 'devopsbridge') }}</div>
   <div class="table-responsive mb-4">
     <table class="table table-striped">
@@ -20,9 +20,17 @@
     <div class="card-body col-12 col-xl-10">
       <input type="hidden" name="id" value="{{ connection.id }}">
       {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-5', 'input_class': 'col-12 col-md-7', 'align_label_right': false, 'mb': 'mb-3'} %}
-      <div class="row">
+      <fieldset class="mb-4">
+        <legend class="h3 mb-3">{{ __('General') }}</legend>
+        <div class="row">
         {{ fields.textField('name', connection.name, __('Name'), options|merge({'required': true, 'maxlength': 255})) }}
         {{ fields.dropdownArrayField('entities_id', connection.entities_id, entities, __('Entity'), options) }}
+        {{ fields.dropdownArrayField('is_active', connection.is_active, {0: __('No'), 1: __('Yes')}, __('Active'), options) }}
+        </div>
+      </fieldset>
+      <fieldset class="mb-4">
+        <legend class="h3 mb-3">{{ __('Azure DevOps project', 'devopsbridge') }}</legend>
+        <div class="row">
         {{ fields.textField('organization', connection.organization, __('Azure DevOps organization', 'devopsbridge'), options|merge({'required': true, 'maxlength': 50, 'helper': __('Organization name from https://dev.azure.com/{organization}. Enter the Entra tenant ID separately.', 'devopsbridge')})) }}
         {{ fields.textField('project', connection.project, __('Azure DevOps project', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128, 'helper': __('Azure DevOps project name or GUID. The Entra application display name identifies a different resource.', 'devopsbridge')})) }}
         {{ fields.textField('team', connection.team, __('Team', 'devopsbridge'), options|merge({'maxlength': 255})) }}
@@ -30,21 +38,31 @@
         {{ fields.textField('iteration_path', connection.iteration_path, __('Iteration Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
         {{ fields.textField('parent_type', connection.parent_type, __('Parent work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
         {{ fields.textField('child_type', connection.child_type, __('Child work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
-        {{ fields.dropdownArrayField('allow_ticket_transfer', connection.allow_ticket_transfer, {0: __('No'), 1: __('Yes')}, __('Allow approved ticket data transfers', 'devopsbridge'), options) }}
-        {{ fields.dropdownArrayField('sync_enabled', connection.sync_enabled, {0: __('No'), 1: __('Yes')}, __('Enable manual Work Item observation', 'devopsbridge'), options) }}
-        <p class="text-body">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
+        </div>
+      </fieldset>
+      <fieldset class="mb-4">
+        <legend class="h3 mb-3">{{ __('Authentication') }}</legend>
+        <div class="row">
         {{ fields.dropdownArrayField('auth_type', connection.auth_type, {'entra': 'Microsoft Entra ID', 'pat': 'PAT'}, __('Authentication'), options) }}
         {{ fields.textField('tenant_id', connection.tenant_id, __('Tenant ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
         {{ fields.textField('client_id', connection.client_id, __('Client ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
         {{ fields.passwordField('credential', '',
           connection.auth_type == 'pat' ? __('Personal access token (PAT)', 'devopsbridge') : __('Client secret', 'devopsbridge'),
           options|merge({'clearable': false, 'maxlength': 4096, 'additional_attributes': {'autocomplete': 'new-password'}})) }}
-        {{ fields.dropdownArrayField('is_active', connection.is_active, {0: __('No'), 1: __('Yes')}, __('Active'), options) }}
-      </div>
+        </div>
       <p class="text-body">{{ __('For PAT authentication, enter the token in the Personal access token (PAT) field. Tenant ID and Client ID are not required.', 'devopsbridge') }}</p>
       <p class="text-body">{{ __('Entra ID uses a service principal client secret. For PAT, leave tenant and client empty. An empty credential preserves the existing secret only when the connection identity is unchanged.', 'devopsbridge') }}</p>
       <p class="text-body">{{ __('Add the Entra enterprise application to your Azure DevOps organization and grant the required project permissions.', 'devopsbridge') }}</p>
       <p class="text-body">{{ __('Credentials are encrypted with the GLPI key and are never displayed. Save before testing. Inactive connections cannot be tested.', 'devopsbridge') }}</p>
+      </fieldset>
+      <fieldset class="mb-0">
+        <legend class="h3 mb-3">{{ __('Security boundaries', 'devopsbridge') }}</legend>
+        <div class="row">
+          {{ fields.dropdownArrayField('allow_ticket_transfer', connection.allow_ticket_transfer, {0: __('No'), 1: __('Yes')}, __('Allow approved ticket data transfers', 'devopsbridge'), options) }}
+          {{ fields.dropdownArrayField('sync_enabled', connection.sync_enabled, {0: __('No'), 1: __('Yes')}, __('Enable manual Work Item observation', 'devopsbridge'), options) }}
+        </div>
+        <p class="text-body mb-0">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
+      </fieldset>
     </div>
     <div class="card-footer d-flex gap-2 flex-wrap">
       <button class="btn btn-primary" name="action" value="save" type="submit">{{ __('Save') }}</button>

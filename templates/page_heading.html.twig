@@ -1,0 +1,5 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <img src="{{ asset_path('/plugins/devopsbridge/pics/devopsbridge.svg') }}" width="40" height="40" alt="" aria-hidden="true" class="flex-shrink-0">
+  {% if level|default(1) == 2 %}<h2 class="h2 mb-0">{{ title }}</h2>{% else %}<h1 class="h2 mb-0">{{ title }}</h1>{% endif %}
+</div>

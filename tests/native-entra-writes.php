@@ -15,7 +15,7 @@ use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
 
 if (getenv('DEVOPSBRIDGE_ENTRA_WRITE_QA') !== 'YES') exit(2);
 $mode = $argv[1] ?? '';
-if (!in_array($mode, ['prepare', 'faults', 'recover', 'negative', 'cleanup', 'verify-ui'], true)) exit(2);
+if (!in_array($mode, ['prepare', 'faults', 'recover', 'negative', 'cleanup', 'verify-ui', 'layout-prepare'], true)) exit(2);
 $run = getenv('DEVOPSBRIDGE_ENTRA_QA_RUN');
 $rich = getenv('DEVOPSBRIDGE_ENTRA_RICH_TEXT_QA') === 'YES';
 if (!is_string($run) || !preg_match('/\Aqa-[0-9]{8}-[a-z0-9]{1,16}\z/D', $run)) exit(2);
@@ -89,6 +89,32 @@ if ($mode === 'cleanup') {
     $change($qa, ['is_active' => 0, 'allow_ticket_transfer' => 0, 'sync_enabled' => 0]);
     $check($source->getFromDB(15) && $source->fields === $sourceBefore);
     echo "PASS: QA connection deactivated; original Entra connection unchanged.\n";
+    exit;
+}
+if ($mode === 'layout-prepare') {
+    $stage = 'layout_fixture';
+    $ready = false;
+    try {
+        $change($qa, ['is_active' => 1, 'allow_ticket_transfer' => 1, 'sync_enabled' => 0]);
+        $project = $qa->testConnection();
+        $check(strtolower($project['id']) === 'f38077f7-8b38-456c-b3f2-1c2fded79c65');
+        $catalog = $qa->discoverMetadata();
+        $check($catalog['parent_supported'] && $catalog['child_supported']);
+        $ticket = new Ticket();
+        $title = '[DevOps Bridge QA] Layout ' . $run;
+        if (!$ticket->getFromDBByCrit(['name' => $title, 'entities_id' => 0])) {
+            $id = $ticket->add(['name' => $title, 'content' => 'Synthetic layout QA. No customer data or remote creation.',
+                'entities_id' => 0, 'type' => Ticket::DEMAND_TYPE]);
+            $check($id > 0 && $ticket->getFromDB($id));
+        }
+        $check((int) $ticket->fields['entities_id'] === 0 && (int) $ticket->fields['is_deleted'] === 0);
+        $check($source->getFromDB(15) && $source->fields === $sourceBefore);
+        $ready = true;
+        echo json_encode(['result' => 'PASS', 'mode' => $mode, 'checks' => $checks, 'connection' => (int) $qa->fields['id'],
+            'ui_ticket' => (int) $ticket->fields['id'], 'remote_writes' => 0], JSON_THROW_ON_ERROR) . "\n";
+    } finally {
+        if (!$ready) $change($qa, ['is_active' => 0, 'allow_ticket_transfer' => 0, 'sync_enabled' => 0]);
+    }
     exit;
 }
 if ($mode === 'negative') {
