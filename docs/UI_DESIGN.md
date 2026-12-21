@@ -20,6 +20,13 @@ It is consumed through GLPI's native `asset_path` helper, with explicit 40×40 d
 and decorative alternative semantics beside the visible product name. Source artwork
 is code-native; no AI raster asset or third-party brand logo is claimed.
 
+The root `logo.png` is a 512px PNG rendered from the original SVG, with no text,
+EXIF or ancillary metadata. GLPI 12.0.3's Marketplace View prefers this local filename
+and its native `LogoController` serves it through `/Plugin/devopsbridge/Logo` with
+administrator access. The package allowlist, runtime manifest and SBOM include it.
+This enables native plugin-list branding; it does not imply catalog submission or
+Marketplace approval. The editable SVG remains the source for subsequent variants.
+
 Connection settings are grouped into semantic General, Project, Authentication and
 Security fieldsets. Each group uses the same label/control grid; do not change field
 widths between sections. Native macro rows sit inside a Bootstrap row so their gutters

@@ -63,6 +63,12 @@ test('candidate is reproducible and binds every packaged component to exact byte
   assert.ok(files.has('devopsbridge/setup.php'));
   assert.ok(files.has('devopsbridge/src/ConfigTab.php'));
   assert.ok(files.has('devopsbridge/RUNTIME-SHA256SUMS'));
+  const logo = files.get('devopsbridge/logo.png');
+  assert.ok(logo && logo.length < 100000);
+  assert.equal(logo.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(logo.readUInt32BE(16), 512);
+  assert.equal(logo.readUInt32BE(20), 512);
+  assert.match(first.runtimeManifest.toString(), /[0-9a-f]{64}  logo\.png\n/);
   for (const name of files.keys()) {
     assert.ok(!/\/(tools|tests|vendor|\.research|\.tools|\.github)\//.test(name));
     assert.ok(!name.endsWith('/devopsbridge.xml'), 'Non-publishable draft XML excluded');

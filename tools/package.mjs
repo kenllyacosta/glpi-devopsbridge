@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = ['setup.php', 'hook.php', 'composer.json', 'composer.lock', 'README.md',
-  'CHANGELOG.md', 'LICENSE', 'SECURITY.md', 'SUPPORT.md'];
+  'CHANGELOG.md', 'LICENSE', 'SECURITY.md', 'SUPPORT.md', 'logo.png'];
 const DIRECTORIES = ['src', 'front', 'templates', 'locales', 'docs', 'public', 'screenshots'];
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -86,7 +86,7 @@ export function buildCandidate(root = ROOT, epoch = 0) {
   const source = entries.find(entry => entry.name === 'setup.php').bytes.toString('utf8');
   const version = source.match(/define\('PLUGIN_DEVOPSBRIDGE_VERSION', '([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.]+)?)'\)/)?.[1];
   if (!version) throw new Error('Version constant missing');
-  const runtime = entries.filter(entry => /^(src\/|front\/|templates\/|locales\/|public\/|setup\.php$|hook\.php$)/.test(entry.name));
+  const runtime = entries.filter(entry => /^(src\/|front\/|templates\/|locales\/|public\/|setup\.php$|hook\.php$|logo\.png$)/.test(entry.name));
   const runtimeManifest = Buffer.from(runtime.map(entry => `${digest(entry.bytes)}  ${entry.name}\n`).join(''));
   const bom = {
     bomFormat: 'CycloneDX', specVersion: '1.6', version: 1,
