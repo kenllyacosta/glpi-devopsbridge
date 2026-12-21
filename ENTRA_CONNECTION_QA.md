@@ -32,9 +32,9 @@ The legacy PAT test connection was observed inactive. Its historical observation
 fixture failed its active-connection prerequisite; it was not reactivated to obtain
 a passing result. This does not establish a defect in Entra authentication.
 
-## Pending candidate qualification
+## Local candidate validation
 
-The unversioned connection guidance changes pass 835 offline checks, PHPStan and
+The connection guidance changes pass 835 offline checks, PHPStan and
 PHP_CodeSniffer locally. The new diagnostics use only fixed translation keys,
 HTTP/cURL numbers and fixed endpoint categories. They never display provider error
 bodies. English, Spanish and French message catalogs are present; all original
@@ -43,13 +43,50 @@ compiled Spanish/French translations and metadata were verified preserved.
 A browser baseline on the previously installed runtime failed the new 4.5 contrast
 threshold: helper paragraphs measured 3.3379 in the native dark theme. The failure
 is retained. Candidate changes use native body text and add keyboard-accessible
-native helper controls. Their browser checks still require execution against the
-exact new installed artifact; no corrected visual PASS is claimed here.
+native helper controls. The corrected checks were subsequently run against the
+exact installed artifact as recorded below; the failing baseline is retained.
 
 The generic `tests/native-entra-connection.php` requires explicit disposable-lab
 authorization and expected connection/project identifiers supplied through the
-environment. It is excluded from the installation archive. It must be rerun against
-the final candidate before closing this candidate's native connectivity gate.
+environment. It is excluded from the installation archive.
+
+## Exact candidate qualification
+
+Runtime source: `d90eddc85949402f4e29012769502482dac35815`.
+CI push run [50705654996](https://github.com/kenllyacosta/glpi-devopsbridge/actions/runs/50705654996)
+and PR run 50705660726 passed all 20 combined checks. The four container evidence
+artifacts were successfully retained after correcting the hidden-directory setting.
+
+Archive SHA-256:
+`ef3d5e95d1e47f986f32562588c52b48fead525e1cfc8e5104a1cb556c476531`.
+Runtime manifest SHA-256:
+`dbcb51bc14d3ccf8cce3c198b468e81b447cbaecf506239a8efffe0b5616ae3d`.
+The independently generated Windows archive matched CI. ZIP inventory/CRC, canonical
+bounded TAR paths, embedded/outer manifest and SBOM equality passed before extraction.
+The whole plugin directory was replaced after a private coordinated database/key
+backup; native forced installation and activation passed. All 163 installed files
+matched the exact archive, without extras or links.
+
+The commit-bound generic native Entra probe passed 19 connectivity checks and 21
+discovery checks, including a project scope check before remote requests. Credentials,
+authentication selection and transfer/synchronization settings were preserved.
+No remote Work Items were created or updated.
+
+Two Playwright tests passed on the VM: translated native connection helpers/configuration
+and actual Entra metadata import. The read-only metadata test explicitly selected
+the authorized Entra fixture, verified authentication type, User Story/Task headings,
+System.Title fields, empty credential input and disabled ticket transfer.
+
+Spanish dark-theme helpers measured 11.0153 contrast; configuration paragraphs ranged
+from 5.7452 to 11.0153. French light-theme helpers measured 14.6791; configuration
+paragraphs ranged from 10.3074 to 14.6791. All exceeded 4.5. Desktop input alignment,
+translated label associations, native keyboard tooltip access and 390px mobile bounds
+passed. These are bounded checks, not a complete accessibility audit. Administrator
+language/theme were restored to the standard QA preferences afterward.
+
+Private logs remain on the VM under `evidence/entra-d90eddc-*`; browser results are
+synthetic QA evidence and are not installation content. Later report/test-only commits
+must repeat CI and compare all four artifact members with this qualified candidate.
 
 ## Remaining limits
 
@@ -64,9 +101,8 @@ Container evidence uploads also initially warned that the hidden `.qa-tmp` path
 was excluded. The workflow now includes hidden files only within the scoped
 `container-*/evidence/` path, retains them seven days, and fails if absent. Database
 and key backups remain in the separate `rotation-private` directory outside that
-upload path. Successful evidence upload still requires confirmation in final CI.
+upload path. Successful evidence upload was confirmed for all four matrix entries.
 
-CI, exact artifact installation, browser guidance/contrast tests and final-candidate
-native Entra checks remain pending for these changes. Entra work-item writes require
+Entra work-item writes require
 separate permission authorization and live qualification. Broader roadmap and stable
 Marketplace gates remain open. No stable release or Marketplace approval is asserted.
