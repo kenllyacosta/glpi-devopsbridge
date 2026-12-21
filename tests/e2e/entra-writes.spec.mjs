@@ -9,6 +9,7 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const ticket = process.env.DEVOPSBRIDGE_ENTRA_QA_UI_TICKET;
   const run = process.env.DEVOPSBRIDGE_ENTRA_QA_RUN;
   const rich = process.env.DEVOPSBRIDGE_ENTRA_RICH_TEXT_QA === 'YES';
+  const layout = process.env.DEVOPSBRIDGE_ENTRA_LAYOUT_FIXTURE_QA === 'YES';
   const assignee = process.env.DEVOPSBRIDGE_ENTRA_QA_ASSIGNEE ?? '';
   if (!/^[1-9][0-9]{0,6}$/.test(connection ?? '') || !/^[1-9][0-9]{0,6}$/.test(ticket ?? '')
       || !/^qa-[0-9]{8}-[a-z0-9]{1,16}$/.test(run ?? '')) throw new Error('Bound synthetic fixtures required');
@@ -33,7 +34,8 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const route = '/plugins/devopsbridge/front/ticket.php';
   const url = route + '?tickets_id=' + ticket + '&connections_id=' + connection;
   await page.goto('/front/ticket.form.php?id=' + ticket + '&forcetab=' + encodeURIComponent('Ticket$main'));
-  await expect(page.getByText('[DevOps Bridge QA] Entra ' + (rich ? 'rich UI ' : 'UI ') + run, { exact: true }).first()).toBeVisible();
+  const fixtureTitle = '[DevOps Bridge QA] ' + (layout ? 'Layout ' : 'Entra ' + (rich ? 'rich UI ' : 'UI ')) + run;
+  await expect(page.getByText(fixtureTitle, { exact: true }).first()).toBeVisible();
   await page.goto(url);
   const headers = { Origin: 'http://192.168.160.143:8088', 'Sec-Fetch-Site': 'same-origin' };
   const missingDescription = await page.request.post(route, { headers, form: {

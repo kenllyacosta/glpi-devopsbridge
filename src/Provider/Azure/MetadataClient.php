@@ -115,6 +115,8 @@ final readonly class MetadataClient
             'parent_supported' => isset($selected[$parentType]),
             'child_supported' => isset($selected[$childType]),
             'selected_types' => $selected,
+            'routing' => (new ProjectCatalog($this->connection, $this->authentication, $this->transport, $this->limits))
+                ->discover($project['id'], $project['name']),
         ];
         $catalog['snapshot'] = hash('sha256', json_encode($catalog, JSON_THROW_ON_ERROR));
         return $catalog;

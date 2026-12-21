@@ -21,12 +21,17 @@ final class MetadataFixtureTransport implements JsonTransportInterface
         ]];
         $states = ['count' => 2, 'value' => [['name' => 'New', 'category' => 'Proposed'], ['name' => 'Done', 'category' => 'Completed']]];
         $this->responses = [
-            ['id' => 'project-id', 'name' => 'Synthetic Project'],
+            ['id' => '11111111-1111-4111-8111-111111111111', 'name' => 'Synthetic Project'],
             ['count' => 3, 'value' => [['name' => 'User Story', 'isDisabled' => false], ['name' => 'Task'], ['name' => 'Old', 'isDisabled' => true]]],
             ['count' => 2, 'value' => [
                 ['referenceName' => 'System.Title', 'name' => 'Title', 'type' => 'string', 'readOnly' => false],
                 ['referenceName' => 'Custom.Category', 'name' => 'Category', 'type' => 'string', 'readOnly' => false],
             ]], $typeFields, $states, $typeFields, $states,
+            ['count' => 0, 'value' => []],
+            ['id' => 1, 'identifier' => '22222222-2222-4222-8222-222222222222', 'name' => 'Synthetic Project',
+                'structureType' => 'area', 'hasChildren' => false],
+            ['id' => 2, 'identifier' => '33333333-3333-4333-8333-333333333333', 'name' => 'Synthetic Project',
+                'structureType' => 'iteration', 'hasChildren' => false],
         ];
     }
 
@@ -70,13 +75,19 @@ function metadataClient(MetadataFixtureTransport $transport): MetadataClient
 $fake = new MetadataFixtureTransport();
 $catalog = metadataClient($fake)->discover();
 metadataCheck($catalog['parent_supported'] && $catalog['child_supported']);
-metadataCheck(count($fake->requests) === 7);
+metadataCheck(count($fake->requests) === 10);
 metadataCheck(str_contains($fake->requests[3], '/User%20Story/fields?$expand=All&api-version=7.1'));
 metadataCheck($catalog['selected_types']['User Story']['fields'][0]['required']);
 metadataCheck($catalog['selected_types']['Task']['fields'][1]['allowed_values'] === ['A', 'B']);
 metadataCheck($catalog['selected_types']['User Story']['states'][1]['category'] === 'Completed');
 metadataCheck(strlen($catalog['snapshot']) === 64);
 metadataCheck($catalog['snapshot'] === metadataClient(new MetadataFixtureTransport())->discover()['snapshot']);
+$changed = new MetadataFixtureTransport();
+$changed->responses[8]['name'] = 'Foreign Project';
+metadataReject(fn () => metadataClient($changed)->discover());
+$changed = new MetadataFixtureTransport();
+$changed->responses[7] = ['count' => 1, 'value' => [['id' => '44444444-4444-4444-8444-444444444444', 'name' => 'Team']]];
+metadataCheck($catalog['snapshot'] !== metadataClient($changed)->discover()['snapshot']);
 
 $fake = new MetadataFixtureTransport();
 $fake->responses[1]['value'][0]['name'] = 'Product Backlog Item';
@@ -84,7 +95,7 @@ array_splice($fake->responses, 3, 2);
 $catalog = metadataClient($fake)->discover();
 metadataCheck(!$catalog['parent_supported'] && $catalog['child_supported']);
 metadataCheck($catalog['parent_type'] === 'User Story' && !isset($catalog['selected_types']['Product Backlog Item']));
-metadataCheck(count($fake->requests) === 5);
+metadataCheck(count($fake->requests) === 8);
 
 $fake = new MetadataFixtureTransport();
 $fake->responses[1]['value'][0]['isDisabled'] = true;
