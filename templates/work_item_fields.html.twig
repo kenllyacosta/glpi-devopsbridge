@@ -8,7 +8,12 @@
   {# The native editor validates every submit. Keep draft add/remove usable; the server validates HTML descriptions. #}
   {% set opts = options|merge({'required': control.reference == 'System.Title' or (description_required and control.type != 'html'), 'tpl_mark': description_required and control.type == 'html' ? '<span class="required">*</span>' : ''}) %}
   {% if control.type == 'boolean' or (control.allowed_values|length and not control.structured_values) %}
-    {{ fields.dropdownArrayField(name, control.value, control.choices, control.name, opts) }}
+    {# GLPI 12.0.3 dropdownArrayField sanitizes dots in its label ID but Dropdown keeps them. #}
+    {# Compose the same native control and horizontal field with its actual ID; preserve POST names. #}
+    {% set rand = random() %}
+    {% set id = ('dropdown_' ~ name ~ rand)|replace({'[': '_', ']': '_'}) %}
+    {% set dropdown %}{% do call('Dropdown::showFromArray', [name, control.choices, opts|merge({'value': control.value, 'rand': rand, 'width': '100%'})]) %}{% endset %}
+    {{ fields.horizontalField(control.name, dropdown, id, '', opts|merge({'name': name})) }}
   {% elseif control.type in ['html', 'plainText'] and control.reference != 'System.Tags' %}
     {{ fields.textareaField(name, control.value, control.name, opts|merge({'enable_richtext': control.type == 'html', 'enable_images': false, 'enable_fileupload': false, 'enable_mentions': false, 'aria_label': control.name, 'additional_attributes': control.type == 'html' ? {'data-devopsbridge-richtext': '1', 'aria-required': description_required ? 'true' : 'false'} : {}})) }}
   {% else %}

@@ -29,6 +29,14 @@ Work Item group, with the rich editor aligned to ordinary text controls. Adminis
 uses a 5/7 grid to accommodate longer translated labels. Both grids stack at the same
 mobile breakpoint. No custom global CSS is needed.
 
+The native GLPI 12.0.3 array-dropdown wrapper applies `safe_dom_id` to its label,
+while `Dropdown::showFromArray` uses `Html::cleanId` for the actual select. These
+transformations disagree on dots in Work Item reference names. For these controls,
+the plugin composes the verified native `Dropdown::showFromArray` output with
+`fields.horizontalField` and the actual bracket-cleaned ID. This preserves the POST
+field name, native Select2 behavior and native label markup without changing core
+or rewriting generated scripts. The browser matrix checks label targets directly.
+
 The configuration area currently stores bounded HTTP defaults only. It does not store
 credentials, create connections or enable remote writes. Native Config UPDATE rights
 are checked both when rendering and when accepting updates. Invalid submissions are

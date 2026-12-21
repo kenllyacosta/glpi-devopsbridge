@@ -50,6 +50,10 @@ test('native form sections, labels, gutters and actions stay usable across theme
           await page.goto('/plugins/devopsbridge/front' + route);
           const content = page.locator(marker);
           await expect(content).toBeVisible();
+          if (marker === '[data-devopsbridge-ticket]' || marker === '[data-devopsbridge-templates]') {
+            await expect(content.locator('[data-devopsbridge-fields]').first()).toBeVisible();
+            expect(await content.locator('[data-devopsbridge-fields] .form-field').count()).toBeGreaterThan(1);
+          }
           const icon = content.locator('img[src$="/pics/devopsbridge.svg"]');
           await expect(icon).toBeVisible();
           await expect.poll(() => icon.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
@@ -63,8 +67,12 @@ test('native form sections, labels, gutters and actions stay usable across theme
               if (await label.count()) {
                 const id = await label.getAttribute('for');
                 expect(id).toBeTruthy();
-                expect(await field.locator('[id]').evaluateAll((elements, expected) =>
-                  elements.some(element => element.id === expected), id)).toBe(true);
+                const associated = await field.locator('[id]').evaluateAll((elements, expected) =>
+                  elements.some(element => element.id === expected), id);
+                if (!associated) console.info(JSON.stringify({ language, palette, route,
+                  field: await field.getAttribute('data-testid'), labelTarget: id,
+                  targetIds: await field.locator('[id]').evaluateAll(elements => elements.map(element => element.id)) }));
+                expect(associated).toBe(true);
               }
               if (await container.isVisible()) boxes.push(await container.boundingBox());
             }
