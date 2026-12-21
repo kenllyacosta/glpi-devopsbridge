@@ -15,7 +15,7 @@ use GlpiPlugin\Devopsbridge\TicketWorkPolicy;
 
 if (getenv('DEVOPSBRIDGE_ENTRA_WRITE_QA') !== 'YES') exit(2);
 $mode = $argv[1] ?? '';
-if (!in_array($mode, ['prepare', 'faults', 'negative', 'cleanup'], true)) exit(2);
+if (!in_array($mode, ['prepare', 'faults', 'recover', 'negative', 'cleanup', 'verify-ui'], true)) exit(2);
 $run = getenv('DEVOPSBRIDGE_ENTRA_QA_RUN');
 if (!is_string($run) || !preg_match('/\Aqa-[0-9]{8}-[a-z0-9]{1,16}\z/D', $run)) exit(2);
 $checks = 0;
@@ -162,6 +162,55 @@ $approved = [
     ['type' => 'Task', 'fields' => ['System.Title' => '[QA Entra] Lost response child ' . $run]],
     ['type' => 'Task', 'fields' => ['System.Title' => '[QA Entra] Remaining child ' . $run]],
 ];
+if (in_array($mode, ['recover', 'verify-ui'], true)) {
+    $stage = 'existing_operation_read_only';
+    if ($mode === 'verify-ui') {
+        $check($ticket->getFromDBByCrit(['name' => '[DevOps Bridge QA] Entra UI ' . $run, 'entities_id' => 0]));
+        $ticketId = (int) $ticket->fields['id'];
+        $policy = new TicketWorkPolicy($ticketId, (int) $qa->fields['id']);
+        $store = new NativeWorkStore($policy->scope(), $policy->authorize(...));
+        $real = $qa->gatewayForTicket($policy);
+    }
+    $operations = $DB->request(['FROM' => WorkSchema::OPERATIONS,
+        'WHERE' => $policy->scope()->criteria() + ['kind' => 'create']]);
+    $check(count($operations) === 1);
+    $operation = (int) $operations->current()['id'];
+    if ($mode === 'recover') {
+        $processor = new WorkItemProcessor($store, $gateway, $policy->authorize(...));
+        $stage = 'existing_uncertain_reconciliation';
+        for ($attempt = 0; $attempt < 3; ++$attempt) {
+            $result = $processor->reconcile($operation);
+            if ($result->status === 'completed') break;
+            if ($result->code !== 'correlation_not_found') break;
+            sleep(2);
+        }
+        $check($result->status === 'completed' && $gateway->creates === 0);
+        $check($store->enqueue($approved) === $operation);
+        $changed = $approved;
+        $changed[0]['fields']['System.Title'] .= ' changed';
+        $denied = false;
+        try { $store->enqueue($changed); } catch (RuntimeException) { $denied = true; }
+        $check($denied);
+    }
+    $rows = array_values(iterator_to_array($DB->request(['FROM' => WorkSchema::NODES,
+        'WHERE' => ['operations_id' => $operation], 'ORDER' => ['sequence ASC']])));
+    $expected = $mode === 'recover' ? 3 : 2;
+    $check(count($rows) === $expected && array_column($rows, 'state') === array_fill(0, $expected, 'completed'));
+    $parent = (int) $rows[0]['remote_id'];
+    foreach ($rows as $index => $row) {
+        $item = $real->get((int) $row['remote_id']);
+        $check(in_array($row['correlation'], $item->correlations, true));
+        $check($item->type === ($index === 0 ? 'User Story' : 'Task'));
+        $check($index === 0 || $item->parents === [$parent]);
+        $check($real->findCorrelation($row['correlation']) === [(int) $row['remote_id']]);
+    }
+    $check($ticket->getFromDB($ticketId) && !in_array((int) $ticket->fields['status'], [Ticket::SOLVED, Ticket::CLOSED], true));
+    $check($source->getFromDB(15) && $source->fields === $sourceBefore);
+    echo json_encode(['result' => 'PASS', 'mode' => $mode, 'checks' => $checks, 'ticket' => $ticketId,
+        'operation' => $operation, 'parent' => $parent, 'remote_ids' => array_map('intval', array_column($rows, 'remote_id')),
+        'create_calls_this_mode' => 0], JSON_THROW_ON_ERROR) . "\n";
+    exit;
+}
 $operation = $store->enqueue($approved);
 $check($store->enqueue($approved) === $operation);
 $nodes = static fn(): array => array_values(iterator_to_array($DB->request(['FROM' => WorkSchema::NODES,
@@ -187,7 +236,8 @@ $rows = $nodes();
 $check($result->status === 'uncertain' && $gateway->lostId > 0 && (int) $rows[1]['remote_id'] === 0);
 $check($rows[0]['state'] === 'completed' && (int) $rows[0]['remote_id'] === $parent && $gateway->creates === 2);
 $gateway->fault = '';
-$check($processor->advance($operation)->status === 'idle' && $gateway->creates === 2);
+$stage = 'remaining_child_only';
+$check($processor->advance($operation)->status === 'completed' && $gateway->creates === 3);
 $stage = 'read_only_reconciliation';
 for ($attempt = 0; $attempt < 3; ++$attempt) {
     $result = $processor->reconcile($operation);
@@ -195,9 +245,7 @@ for ($attempt = 0; $attempt < 3; ++$attempt) {
     if ($result->code !== 'correlation_not_found') break;
     sleep(2);
 }
-$check($result->status === 'completed' && $result->remoteId === $gateway->lostId && $gateway->creates === 2);
-$stage = 'remaining_child_only';
-$check($processor->advance($operation)->status === 'completed' && $gateway->creates === 3);
+$check($result->status === 'completed' && $result->remoteId === $gateway->lostId && $gateway->creates === 3);
 $check($processor->advance($operation)->status === 'idle' && $gateway->creates === 3);
 $rows = $nodes();
 $check(array_column($rows, 'state') === ['completed', 'completed', 'completed']);
