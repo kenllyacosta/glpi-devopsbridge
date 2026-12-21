@@ -9,13 +9,20 @@
     document.documentElement.dataset.devopsbridgePluginLinks = '1';
     const repository = 'https://github.com/kenllyacosta/glpi-devopsbridge';
     const links = [
-      ['homepage', __('Homepage'), 'ti-home-2', repository],
-      ['help', __('Get help'), 'ti-bug', repository + '/issues'],
-      ['readme', __('Readme'), 'ti-book', repository + '/blob/main/README.md'],
-      ['changelog', __('Changelog'), 'ti-news', repository + '/blob/main/CHANGELOG.md'],
+      ['homepage', 'Homepage', 'ti-home-2', repository],
+      ['help', 'Get help', 'ti-bug', repository + '/issues'],
+      ['readme', 'Readme', 'ti-book', repository + '/blob/main/README.md'],
+      ['changelog', 'Changelog', 'ti-news', repository + '/blob/main/CHANGELOG.md'],
     ];
     const append = (container, definition) => {
-      const [key, label, icon, url] = definition;
+      const [key, message, icon, url] = definition;
+      const label = __(message);
+      const existing = container.querySelector(`[data-devopsbridge-link="${key}"]`);
+      if (existing) {
+        existing.title = label;
+        existing.setAttribute('aria-label', label);
+        return;
+      }
       // Keep links supplied by the official catalog, even when their destinations differ.
       if (container.querySelector(`[data-devopsbridge-link="${key}"], .${icon}`)) return;
       const anchor = document.createElement('a');
@@ -42,14 +49,18 @@
           const cell = home.closest('td');
           if (!cell || !home.closest('tr')?.textContent.includes('DevOps Bridge')) continue;
           home.dataset.devopsbridgeLink = 'homepage';
-          home.title = links[0][1];
-          home.setAttribute('aria-label', links[0][1]);
+          home.title = __(links[0][1]);
+          home.setAttribute('aria-label', __(links[0][1]));
           home.rel = 'noopener noreferrer';
           for (const definition of links.slice(1)) append(cell, definition);
         }
       }
     };
     refresh();
+    // GLPI loads its gettext catalogs asynchronously after DOM readiness.
+    $(document).on('ajaxSuccess.devopsbridgePluginLinks', (_event, _xhr, settings) => {
+      if (new URL(settings.url, location.href).pathname.endsWith('/front/locale.php')) refresh();
+    });
     new MutationObserver(refresh).observe(document.body, { childList: true, subtree: true });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });

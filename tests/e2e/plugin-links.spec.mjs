@@ -12,6 +12,12 @@ test('installed plugin listings expose four localized project links without chan
   await page.locator('#login_remember').uncheck();
   await page.locator('button[name="submit"]').click();
   await page.waitForURL('**/front/central.php');
+  // Complete GLPI's native sensitive-area reauthentication before changing language.
+  await page.goto('/front/plugin.php');
+  if (await page.locator('input[type="password"]').isVisible()) {
+    await page.locator('input[type="password"]').fill(process.env.GLPI_QA_ADMIN_PASSWORD);
+    await page.locator('button[type="submit"]').click();
+  }
   async function preferences(language, palette) {
     await page.goto('/front/preference.php?forcetab=' + encodeURIComponent('Config$1'));
     const form = page.locator('form').filter({ has: page.locator('[name="palette"]') });
