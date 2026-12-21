@@ -15,7 +15,7 @@ function fixture(operation) {
   const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   try {
     for (const name of ['src', 'front', 'templates', 'locales', 'docs', 'public', 'screenshots', 'setup.php', 'hook.php',
-      'composer.json', 'composer.lock', 'README.md', 'CHANGELOG.md', 'LICENSE', 'SECURITY.md', 'SUPPORT.md']) {
+      'composer.json', 'composer.lock', 'README.md', 'CHANGELOG.md', 'LICENSE', 'SECURITY.md', 'SUPPORT.md', 'logo.png']) {
       fs.cpSync(path.join(source, name), path.join(root, name), { recursive: true });
     }
     operation(root);
