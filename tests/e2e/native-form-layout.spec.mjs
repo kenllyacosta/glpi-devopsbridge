@@ -40,6 +40,7 @@ test('native form sections, labels, gutters and actions stay usable across theme
       for (const palette of ['auror', 'auror_dark']) {
         await preferences(language, palette);
         for (const [route, marker] of [
+          ['/config.php', '[data-devopsbridge-config]'],
           ['/connections.php', '[data-devopsbridge-connections]'],
           ['/templates.php?connections_id=' + connection, '[data-devopsbridge-templates]'],
           ['/ticket.php?tickets_id=' + ticket + '&connections_id=' + connection, '[data-devopsbridge-ticket]'],
@@ -48,8 +49,11 @@ test('native form sections, labels, gutters and actions stay usable across theme
         ]) {
           await page.setViewportSize({ width: 1440, height: 1000 });
           await page.goto('/plugins/devopsbridge/front' + route);
-          const content = page.locator(marker);
-          await expect(content).toBeVisible();
+          const heading = page.locator(marker);
+          await expect(heading).toBeVisible();
+          const content = marker === '[data-devopsbridge-config]'
+            ? page.locator('form').filter({ has: page.locator('[name="connect_timeout"]') }) : heading;
+          if (marker === '[data-devopsbridge-config]') await expect(content.locator('[name="connect_timeout"]')).toBeVisible();
           if (marker === '[data-devopsbridge-ticket]' || marker === '[data-devopsbridge-templates]') {
             await expect(content.locator('[data-devopsbridge-fields]').first()).toBeVisible();
             expect(await content.locator('[data-devopsbridge-fields] .form-field').count()).toBeGreaterThan(1);
