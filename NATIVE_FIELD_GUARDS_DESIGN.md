@@ -1,6 +1,6 @@
 # Native field coordination prerequisites
 
-Status: implementation candidate, not native-qualified. No ticket hooks, field mutation
+Status: native mutex qualified for the exact candidate in NATIVE_TICKET_MUTEX_QA.md. No ticket hooks, field mutation
 endpoints, per-ticket edit counters or schema changes are enabled by this increment.
 Stable remains HOLD.
 
@@ -64,10 +64,11 @@ revision predicate. Remote uncertainty is reconciled before retry.
 
 ## Qualification
 
-29 isolated failure/ownership checks pass; they do not prove native SQL behavior.
+29 isolated failure/ownership checks pass; native SQL behavior is qualified separately.
 `tests/native-ticket-mutex.php` loads the adapter only from the installed candidate path,
 spawns independent PHP contenders and checks contention, nested ownership, repeat release,
 COMMIT/ROLLBACK independence, abandoned process cleanup, recursion bounds, lost advisory
 ownership and physical reconnection. It changes no ticket, connection credential or remote
-Work Item. Native and four Docker database/location cells are wired to execute it before
-rotation/browser checks. Exact final artifact and traditional VM results remain required.
+Work Item. All 35 native probe checks pass in the traditional VM and native/four-cell Docker
+CI, alongside exact 162-file verification. See NATIVE_TICKET_MUTEX_QA.md for archive/source
+binding and scope limits. This does not qualify the future ticket hook or field mutations.
