@@ -11,10 +11,23 @@ Do not combine unrelated alignment rules or fixed pixel field widths. Use semant
 fieldset/legend groups, visible labels, native focus states and a reserved icon size.
 
 The tab/navigation uses the native `ti ti-git-branch` icon. The project mark is the
-original deterministic SVG `public/pics/devopsbridge.svg`, a bridge connecting two nodes.
+original deterministic SVG `public/pics/devopsbridge.svg`, a bridge above a service
+ticket and a development branch. The navy tile and white/cyan strokes keep the mark
+legible on both native themes. It includes no external resources, scripts, fonts or
+third-party product marks. The same 40px mark accompanies connection, template,
+ticket, association, authorization and observation page headings.
 It is consumed through GLPI's native `asset_path` helper, with explicit 40×40 dimensions
 and decorative alternative semantics beside the visible product name. Source artwork
 is code-native; no AI raster asset or third-party brand logo is claimed.
+
+Connection settings are grouped into semantic General, Project, Authentication and
+Security fieldsets. Each group uses the same label/control grid; do not change field
+widths between sections. Native macro rows sit inside a Bootstrap row so their gutters
+line up with the card body. Selector forms place actions in a distinct, wrapping card
+footer. Ticket and template fields retain the same 4/8 grid inside each bordered
+Work Item group, with the rich editor aligned to ordinary text controls. Administration
+uses a 5/7 grid to accommodate longer translated labels. Both grids stack at the same
+mobile breakpoint. No custom global CSS is needed.
 
 The configuration area currently stores bounded HTTP defaults only. It does not store
 credentials, create connections or enable remote writes. Native Config UPDATE rights

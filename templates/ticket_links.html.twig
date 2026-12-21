@@ -2,19 +2,21 @@
 {% import 'components/form/fields_macros.html.twig' as fields %}
 {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false} %}
 <div class="container-xl" data-devopsbridge-links>
-  <h2>{{ __('Work Item associations', 'devopsbridge') }}</h2>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Work Item associations', 'devopsbridge'), 'level': 2} only %}
   <a class="btn btn-outline-secondary mb-3" href="{{ ticket_url }}">{{ __('Back to ticket integration', 'devopsbridge') }}</a>
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
   <p>{{ __('Linking reads the selected Work Item. Ticket content is not sent to Azure DevOps.', 'devopsbridge') }}</p>
-  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body">
+  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body"><div class="row">
     <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
     {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), options) }}
+  </div></div><div class="card-footer d-flex flex-wrap gap-2">
     <button type="submit" class="btn btn-outline-primary">{{ __('Open connection', 'devopsbridge') }}</button>
   </div></form>
   {% if can_link %}
-  <form method="post" action="{{ target }}" class="card mb-3"><div class="card-body">
+  <form method="post" action="{{ target }}" class="card mb-3"><div class="card-body"><div class="row">
     <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
     {{ fields.numberField('remote_id', '', __('Work Item ID', 'devopsbridge'), options|merge({'min': 1, 'max': 2147483647, 'required': true})) }}
+  </div></div><div class="card-footer d-flex flex-wrap gap-2">
     <button type="submit" name="action" value="preview_link" class="btn btn-primary">{{ __('Preview existing Work Item', 'devopsbridge') }}</button>
   </div></form>
   {% endif %}

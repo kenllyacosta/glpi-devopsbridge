@@ -1,13 +1,14 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 <div class="container-xl" data-devopsbridge-observations>
-  <h2>{{ __('Azure Work Item status', 'devopsbridge') }}</h2>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Azure Work Item status', 'devopsbridge'), 'level': 2} only %}
   <a class="btn btn-outline-secondary mb-3" href="{{ ticket_url }}">{{ __('Back to ticket integration', 'devopsbridge') }}</a>
   <p>{{ __('Read current titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
-  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body">
+  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body"><div class="row">
     <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
     {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
+  </div></div><div class="card-footer d-flex flex-wrap gap-2">
     <button type="submit" class="btn btn-outline-primary">{{ __('Open connection', 'devopsbridge') }}</button>
   </div></form>
   {% if can_refresh %}<form method="post" action="{{ target }}" class="mb-3">

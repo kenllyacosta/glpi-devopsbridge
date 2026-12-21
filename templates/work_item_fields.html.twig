@@ -1,6 +1,7 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false, 'mb': 'mb-3', 'maxlength': 32768} %}
+<div class="row" data-devopsbridge-fields>
 {% for control in controls %}
   {% set name = 'draft[' ~ index ~ '][' ~ control.reference ~ ']' %}
   {% set description_required = control.reference == 'System.Description' and (require_description ?? true) %}
@@ -14,3 +15,4 @@
     {{ fields.textField(name, control.value, control.name, opts|merge({'maxlength': control.reference == 'System.Title' ? 255 : 32768})) }}
   {% endif %}
 {% endfor %}
+</div>

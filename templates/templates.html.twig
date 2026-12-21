@@ -1,15 +1,16 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
 <div class="container-xl" data-devopsbridge-templates>
-  <h1 class="h2">{{ __('Task templates', 'devopsbridge') }}</h1>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Task templates', 'devopsbridge')} only %}
   <p>{{ __('Templates add literal Tasks to an editable draft. They never approve a transfer or replace the parent.', 'devopsbridge') }}</p>
   {% if message %}<div class="alert alert-warning" role="alert">{{ message }}</div>{% endif %}
   <div class="table-responsive mb-3"><table class="table table-striped">
     <thead><tr><th>{{ __('Name') }}</th><th>{{ __('Connection', 'devopsbridge') }}</th><th>{{ __('Active') }}</th><th>{{ __('Version') }}</th></tr></thead>
     <tbody>{% for row in templates %}<tr><td><a href="{{ target }}?id={{ row.id }}">{{ row.name }}</a></td><td>{{ connections[row.connections_id]|default('—') }}</td><td>{{ row.is_active ? __('Yes') : __('No') }}</td><td>{{ row.version }}</td></tr>{% endfor %}</tbody>
   </table></div>
-  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body">
+  <form method="get" action="{{ target }}" class="card mb-3"><div class="card-body"><div class="row">
     {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
+  </div></div><div class="card-footer d-flex flex-wrap gap-2">
     <button class="btn btn-outline-primary" type="submit">{{ __('New template for this connection', 'devopsbridge') }}</button>
   </div></form>
   {% if can_edit %}
@@ -17,10 +18,12 @@
     <input type="hidden" name="id" value="{{ form.id }}"><input type="hidden" name="version" value="{{ form.version }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
     <div class="card-body">
       {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false, 'mb': 'mb-3'} %}
+      <div class="row">
       {{ fields.textField('name', form.name, __('Name'), options|merge({'required': true, 'maxlength': 255})) }}
       {{ fields.dropdownArrayField('itilcategories_id', form.itilcategories_id, categories, __('Category'), options) }}
       {{ fields.dropdownArrayField('request_type', form.request_type, {0: __('All request types', 'devopsbridge'), 1: __('Incident'), 2: __('Request')}, __('Type'), options) }}
       {{ fields.dropdownArrayField('is_active', form.is_active, {0: __('No'), 1: __('Yes')}, __('Active'), options) }}
+      </div>
       {% for item in forms %}<fieldset class="border rounded p-3 mb-3"><legend class="float-none w-auto px-2 h3">{{ __('Task', 'devopsbridge') }} {{ loop.index }}</legend>
         {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': item.controls, 'index': loop.index0, 'require_description': false} only %}
         {% if forms|length > 1 %}<button class="btn btn-outline-danger" type="submit" name="remove_task" value="{{ loop.index0 }}" formnovalidate>{{ __('Remove task', 'devopsbridge') }}</button>{% endif %}

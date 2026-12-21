@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
   <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
   <title id="title">DevOps Bridge</title>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1D4ED8"/>
-  <path d="M14 43V23m36 20V23M14 31h36M20 43c0-15 24-15 24 0M14 43h36" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="14" cy="21" r="4" fill="#fff"/>
-  <circle cx="50" cy="21" r="4" fill="#fff"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#102A43"/>
+  <g stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 31c10-18 30-18 40 0M12 34h40M20 23v11m12-16v16m12-11v11"/>
+  </g>
+  <g stroke="#67E8F9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="41" width="15" height="12" rx="2"/>
+    <path d="M17 45h5m-5 4h3m23-6v7m0-4h7v-3"/>
+    <circle cx="43" cy="41" r="2" fill="#102A43"/>
+    <circle cx="43" cy="52" r="2" fill="#102A43"/>
+    <circle cx="50" cy="41" r="2" fill="#102A43"/>
+  </g>
 </svg>

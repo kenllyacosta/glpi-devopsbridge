@@ -2,6 +2,9 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Refine the original bridge/ticket/branch SVG mark and apply consistent native page headings.
+- Group connection settings and align selector, template and Work Item form rows and actions.
+
 - Use GLPI's bundled rich text editor for discovered HTML fields. Approval normalizes
   formatting with native sanitizers and excludes media, active content and resource
   styles. Outbound validation rejects payloads that no longer match their reviewed HTML.
