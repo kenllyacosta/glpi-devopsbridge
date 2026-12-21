@@ -54,6 +54,9 @@ test('authorized technician creates without configuration rights and revocation 
     await technician.locator('[name="draft[0][System.Title]"]').fill('[GLPI QA #5] Minimum privilege parent');
     await technician.getByRole('button', { name: 'Add task', exact: true }).click();
     await technician.locator('[name="draft[1][System.Title]"]').fill('[QA] Child after explicit permission restoration');
+    for (const description of await technician.locator('[name$="[System.Description]"]').all()) {
+      await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+    }
     await technician.getByRole('button', { name: 'Preview', exact: true }).click();
     await technician.locator('[name="approved_transfer"]').check();
     await technician.getByRole('button', { name: 'Save approved operation', exact: true }).click();

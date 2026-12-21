@@ -52,6 +52,9 @@ test('stage a child-only approval before credential envelope change', async ({ p
       await login(creator, process.env.GLPI_QA_CREATOR_USER, process.env.GLPI_QA_CREATOR_PASSWORD);
       await creator.goto(ticket + '?tickets_id=6&connections_id=8&batch_mode=append');
       await creator.locator('[name="draft[0][System.Title]"]').fill('[QA] Explicit authorization renewal child');
+      for (const description of await creator.locator('[name$="[System.Description]"]').all()) {
+        await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+      }
       await creator.getByRole('button', { name: 'Preview', exact: true }).click();
       const preview = creator.locator('[data-devopsbridge-preview]');
       await expect(preview).toContainText('Existing parent: User Story #2338');

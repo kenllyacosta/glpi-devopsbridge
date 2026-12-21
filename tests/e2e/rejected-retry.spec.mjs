@@ -41,6 +41,9 @@ test('rejected child is explicitly retried under the same verified parent', asyn
     await technician.locator('[name="draft[0][System.Title]"]').fill('[GLPI QA #8] Preserve parent during rejected-child retry');
     await technician.getByRole('button', { name: 'Add task', exact: true }).click();
     await technician.locator('[name="draft[1][System.Title]"]').fill('[QA] Retry same approved child');
+    for (const description of await technician.locator('[name$="[System.Description]"]').all()) {
+      await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+    }
     await technician.getByRole('button', { name: 'Preview', exact: true }).click();
     await technician.locator('[name="approved_transfer"]').check();
     await technician.getByRole('button', { name: 'Save approved operation', exact: true }).click();

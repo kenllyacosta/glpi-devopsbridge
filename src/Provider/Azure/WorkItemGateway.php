@@ -202,6 +202,7 @@ final class WorkItemGateway implements WorkItemGatewayInterface
      */
     private function document(array $fields, string $correlation, ?int $parentId): array
     {
+        \GlpiPlugin\Devopsbridge\Work\WorkItemFields::requireDescription($fields);
         $forbiddenFields = \GlpiPlugin\Devopsbridge\Work\WorkItemFields::SERVER_CONTROLLED;
         foreach ($forbiddenFields as $forbidden) {
             if (array_key_exists($forbidden, $fields)) {

@@ -1,5 +1,7 @@
 # Guía de uso
 
+La User Story y cada Task requieren una **Description** redactada y revisada antes del envío. Una descripción vacía, solo espacios o HTML sin texto bloquea la aprobación y la creación. Complete también los campos disponibles del proceso que correspondan: criterios de aceptación, prioridad, estimación, actividad, horas, rutas, etiquetas y un responsable autorizado. Las plantillas incompletas deben completarse en la vista previa; los datos privados del ticket no se copian automáticamente.
+
 En la pestaña de configuración del plugin, **Administrar conexiones de Azure DevOps**
 permite crear y editar conexiones por entidad. Seleccione Entra ID y proporcione los GUID
 del inquilino y de la aplicación y su secreto; PAT es una alternativa explícita. Se requiere

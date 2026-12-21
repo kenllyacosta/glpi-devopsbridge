@@ -1,5 +1,7 @@
 # Ticket work-item creation — development increment
 
+Every new parent and Task requires an explicitly authored `System.Description`, even when the Azure process marks it optional. Native approval and Azure validation/creation reject missing, whitespace-only or empty-HTML descriptions. Templates may remain incomplete until the technician reviews and completes them before approval. Previously approved payloads are immutable; a blocked historical payload must be reviewed rather than silently filled.
+
 This implements the initial User Story → Tasks flow. It is not the complete 0.2 or 1.0
 acceptance decision. The current version remains 0.1.0-dev while qualification continues.
 

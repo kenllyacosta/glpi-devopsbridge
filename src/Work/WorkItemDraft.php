@@ -89,6 +89,7 @@ final class WorkItemDraft
             ) {
                 throw new InvalidArgumentException('Every work item requires an explicit title.');
             }
+            WorkItemFields::requireDescription($fields);
             // Server-required fields with defaults are left to native Azure process rules.
             // validateOnly is still authoritative; metadata alone cannot evaluate conditional rules.
             foreach ($definitions as $reference => $definition) {

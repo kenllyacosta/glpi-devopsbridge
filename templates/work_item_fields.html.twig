@@ -3,7 +3,7 @@
 {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false, 'mb': 'mb-3', 'maxlength': 32768} %}
 {% for control in controls %}
   {% set name = 'draft[' ~ index ~ '][' ~ control.reference ~ ']' %}
-  {% set opts = options|merge({'required': control.reference == 'System.Title'}) %}
+  {% set opts = options|merge({'required': control.reference == 'System.Title' or (control.reference == 'System.Description' and (require_description ?? true))}) %}
   {% if control.type == 'boolean' or (control.allowed_values|length and not control.structured_values) %}
     {{ fields.dropdownArrayField(name, control.value, control.choices, control.name, opts) }}
   {% elseif control.type in ['html', 'plainText'] and control.reference != 'System.Tags' %}

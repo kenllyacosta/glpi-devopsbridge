@@ -77,6 +77,9 @@ test('editable preview, explicit approval and real parent/child creation from na
     await page.getByRole('button', { name: 'Remove task', exact: true }).last().click();
     await expect(page.locator('[name="draft[2][System.Title]"]')).toHaveCount(0);
     await page.locator('[name="draft[1][System.Title]"]').fill('[QA] Edited and approved child');
+    for (const description of await page.locator('[name$="[System.Description]"]').all()) {
+      await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+    }
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     const preview = page.locator('[data-devopsbridge-preview]');
     await expect(preview).toContainText('[QA] Edited and approved child');

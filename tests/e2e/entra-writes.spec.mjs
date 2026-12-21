@@ -30,10 +30,18 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const route = '/plugins/devopsbridge/front/ticket.php';
   const url = route + '?tickets_id=' + ticket + '&connections_id=' + connection;
   await page.goto('/front/ticket.form.php?id=' + ticket);
-  await expect(page.locator('input[name="name"]')).toHaveValue('[DevOps Bridge QA] Entra UI ' + run);
+  await expect(page.getByText('[DevOps Bridge QA] Entra UI ' + run, { exact: true }).first()).toBeVisible();
+  await page.goto(url);
+  const headers = { Origin: 'http://192.168.160.143:8088', 'Sec-Fetch-Site': 'same-origin' };
+  const missingDescription = await page.request.post(route, { headers, form: {
+    tickets_id: ticket, connections_id: connection, action: 'preview',
+    'draft[0][System.Title]': '[QA Entra UI] Missing description rejection',
+  } });
+  expect(missingDescription.status()).toBe(400);
   await page.goto(url);
   const parent = page.locator('[name="draft[0][System.Title]"]');
   await expect(parent).toHaveValue('');
+  await expect(page.locator('[name="draft[0][System.Description]"]')).toHaveAttribute('required');
   await parent.fill('[QA Entra UI] Parent ' + run);
   await page.getByRole('button', { name: 'Add task', exact: true }).click();
   await page.locator('[name="draft[1][System.Title]"]').fill('[QA Entra UI] Initial Task ' + run);
@@ -42,13 +50,39 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   await page.getByRole('button', { name: 'Remove task', exact: true }).last().click();
   await expect(page.locator('[name="draft[2][System.Title]"]')).toHaveCount(0);
   await page.locator('[name="draft[1][System.Title]"]').fill('[QA Entra UI] Edited Task ' + run);
+  const filled = [];
+  const skipped = [];
+  async function complete(index, reference, value) {
+    const control = page.locator(`[name="draft[${index}][${reference}]"]`);
+    if (await control.count() === 0) { skipped.push({ index, reference }); return; }
+    if (await control.evaluate(element => element.tagName) === 'SELECT') {
+      await control.selectOption(value, { force: true });
+    } else {
+      await control.fill(value);
+    }
+    filled.push({ index, reference });
+  }
+  for (const index of [0, 1]) {
+    await complete(index, 'System.Description', index === 0
+      ? 'Synthetic Entra QA: approve an editable preview and create one parent with a verified child. No customer data.'
+      : 'Synthetic Entra QA Task: validate the real parent relation and unique correlation after concurrent form requests.');
+    await complete(index, 'System.AreaPath', 'Aslan-Backlog-Central');
+    await complete(index, 'System.IterationPath', 'Aslan-Backlog-Central');
+    await complete(index, 'System.Tags', 'DevOpsBridge-QA');
+    await complete(index, 'Microsoft.VSTS.Common.Priority', '2');
+  }
+  await complete(0, 'Microsoft.VSTS.Common.AcceptanceCriteria', 'One approved operation; one User Story and one child Task; each correlation resolves to one item; GLPI ticket stays open.');
+  await complete(0, 'Microsoft.VSTS.Scheduling.StoryPoints', '1');
+  await complete(1, 'Microsoft.VSTS.Common.Activity', 'Testing');
+  await complete(1, 'Microsoft.VSTS.Scheduling.OriginalEstimate', '2');
+  await complete(1, 'Microsoft.VSTS.Scheduling.RemainingWork', '2');
+  await complete(1, 'Microsoft.VSTS.Scheduling.CompletedWork', '0');
   await page.getByRole('button', { name: 'Preview', exact: true }).click();
   const preview = page.locator('[data-devopsbridge-preview]');
   await expect(preview).toContainText('System.LinkTypes.Hierarchy-Reverse');
   await expect(preview).toContainText('[QA Entra UI] Edited Task ' + run);
   await expect(preview).not.toContainText('Removed before approval');
   const approval = await preview.locator('[name="approval"]').inputValue();
-  const headers = { Origin: 'http://192.168.160.143:8088', 'Sec-Fetch-Site': 'same-origin' };
   const form = { tickets_id: ticket, connections_id: connection, action: 'confirm', approval, approved_transfer: '1' };
   const confirmations = await Promise.all([
     page.request.post(route, { headers, form, maxRedirects: 0 }),
@@ -78,6 +112,7 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   await expect(page.getByRole('button', { name: 'Process next item', exact: true })).toHaveCount(0);
   console.info(JSON.stringify({ result: 'PASS', ticket: Number(ticket), connection: Number(connection),
     operation: Number(operation), duplicateConfirmations: confirmations.map(response => response.status()),
-    concurrentAdvanceRequests: advances.length }));
+    concurrentAdvanceRequests: advances.length, filledFields: filled, unavailableFields: skipped,
+    assignment: 'Not set: no explicitly approved assignable identity fixture' }));
 });
 

@@ -23,21 +23,22 @@ $reject = static function (callable $action) use ($check): void {
 };
 $definitions = [];
 foreach (['System.Title' => 'string', 'System.Tags' => 'string', 'Custom.Required' => 'string',
-    'Custom.Estimate' => 'double', 'Custom.Priority' => 'integer', 'Custom.Boolean' => 'boolean', 'System.Id' => 'integer'] as $name => $type) {
+    'Custom.Estimate' => 'double', 'Custom.Priority' => 'integer', 'Custom.Boolean' => 'boolean', 'System.Id' => 'integer',
+    'System.Description' => 'html'] as $name => $type) {
     $definitions[] = ['reference' => $name, 'type' => $type, 'writable' => true, 'required' => $name === 'Custom.Required',
         'default_value' => null, 'allowed_values' => $name === 'Custom.Priority' ? [1, 2, 3] : []];
 }
 $catalog = ['parent_type' => 'User Story', 'child_type' => 'Task', 'selected_types' => [
     'User Story' => ['fields' => $definitions], 'Task' => ['fields' => $definitions]]];
 $row = ['System.Title' => 'Synthetic', 'Custom.Required' => 'Approved', 'Custom.Estimate' => '1.5',
-    'Custom.Priority' => '2', 'Custom.Boolean' => 'false'];
+    'Custom.Priority' => '2', 'Custom.Boolean' => 'false', 'System.Description' => 'Explicit synthetic QA description'];
 $approved = WorkItemDraft::approve($catalog, [$row, $row]);
 $check(count($approved) === 2 && $approved[0]['type'] === 'User Story' && $approved[1]['type'] === 'Task');
 $check($approved[0]['fields']['Custom.Estimate'] === 1.5 && $approved[0]['fields']['Custom.Priority'] === 2);
 $check($approved[0]['fields']['Custom.Boolean'] === false);
 $check($approved[0]['correlation'] !== $approved[1]['correlation']);
 $check($approved[0]['fields']['System.Tags'] === $approved[0]['correlation']);
-$check(!isset($approved[0]['fields']['System.Description']));
+$check($approved[0]['fields']['System.Description'] === $row['System.Description']);
 foreach ([[], [0 => $row, 2 => $row], ['bad'], array_fill(0, 52, $row)] as $rows) {
     $reject(static fn() => WorkItemDraft::approve($catalog, $rows));
 }
@@ -74,7 +75,7 @@ $tasks = WorkItemDraft::approveTasks($catalog, [$row, $row]);
 $check(count($tasks) === 2 && $tasks[0]['type'] === 'Task' && $tasks[1]['type'] === 'Task');
 $check($tasks[0]['correlation'] !== $tasks[1]['correlation']);
 $check($tasks[0]['fields']['Custom.Estimate'] === 1.5 && $tasks[0]['fields']['Custom.Boolean'] === false);
-$check(!isset($tasks[0]['fields']['System.Description']) && !isset($tasks[0]['fields']['System.TeamProject']));
+$check($tasks[0]['fields']['System.Description'] === $row['System.Description'] && !isset($tasks[0]['fields']['System.TeamProject']));
 $check(count(WorkItemDraft::approveTasks($catalog, array_fill(0, 50, $row))) === 50);
 $reject(static fn() => WorkItemDraft::approveTasks($catalog, array_fill(0, 51, $row)));
 $reject(static fn() => WorkItemDraft::approveTasks($catalog, []));
@@ -84,4 +85,15 @@ $childOnly = $catalog;
 unset($childOnly['selected_types']['User Story']);
 $check(WorkItemDraft::approveTasks($childOnly, [$row])[0]['type'] === 'Task');
 
+foreach (['', '   ', "\t\r\n", '<p><br></p>', '<p>&nbsp;</p>', "\u{200B}", "\u{FEFF}", "\xff"] as $empty) {
+    $invalid = array_replace($row, ['System.Description' => $empty]);
+    $reject(static fn() => WorkItemDraft::approve($catalog, [$invalid, $row]));
+    $reject(static fn() => WorkItemDraft::approve($catalog, [$row, $invalid]));
+    $reject(static fn() => WorkItemDraft::approveTasks($catalog, [$invalid]));
+}
+$missingDescription = $row;
+unset($missingDescription['System.Description']);
+$reject(static fn() => WorkItemDraft::approve($catalog, [$missingDescription]));
+$reject(static fn() => WorkItemDraft::approveTasks($catalog, [$missingDescription]));
+$check(WorkItemDraft::approveTasks($catalog, [array_replace($row, ['System.Description' => '<p>Reviewed QA text</p>'])])[0]['fields']['System.Description'] === '<p>Reviewed QA text</p>');
 echo "PASS: $checks explicit draft/metadata/privacy checks (offline).\n";

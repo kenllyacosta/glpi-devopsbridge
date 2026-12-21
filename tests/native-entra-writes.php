@@ -203,6 +203,23 @@ if (in_array($mode, ['recover', 'verify-ui'], true)) {
         $check($item->type === ($index === 0 ? 'User Story' : 'Task'));
         $check($index === 0 || $item->parents === [$parent]);
         $check($real->findCorrelation($row['correlation']) === [(int) $row['remote_id']]);
+        if ($mode === 'verify-ui') {
+            $check(is_string($item->fields['System.Description'] ?? null)
+                && str_contains($item->fields['System.Description'], 'Synthetic Entra QA'));
+            $check(($item->fields['System.AreaPath'] ?? '') === 'Aslan-Backlog-Central'
+                && ($item->fields['System.IterationPath'] ?? '') === 'Aslan-Backlog-Central');
+            $check(($item->fields['Microsoft.VSTS.Common.Priority'] ?? 0) === 2);
+            $check(str_contains($item->fields['System.Tags'] ?? '', 'DevOpsBridge-QA'));
+            if ($index === 0) {
+                $check((float) ($item->fields['Microsoft.VSTS.Scheduling.StoryPoints'] ?? -1) === 1.0);
+                $check(str_contains($item->fields['Microsoft.VSTS.Common.AcceptanceCriteria'] ?? '', 'One approved operation'));
+            } else {
+                $check(($item->fields['Microsoft.VSTS.Common.Activity'] ?? '') === 'Testing');
+                foreach (['OriginalEstimate' => 2, 'RemainingWork' => 2, 'CompletedWork' => 0] as $field => $value) {
+                    $check((float) ($item->fields['Microsoft.VSTS.Scheduling.' . $field] ?? -1) === (float) $value);
+                }
+            }
+        }
     }
     $check($ticket->getFromDB($ticketId) && !in_array((int) $ticket->fields['status'], [Ticket::SOLVED, Ticket::CLOSED], true));
     $check($source->getFromDB(15) && $source->fields === $sourceBefore);
@@ -211,6 +228,12 @@ if (in_array($mode, ['recover', 'verify-ui'], true)) {
         'create_calls_this_mode' => 0], JSON_THROW_ON_ERROR) . "\n";
     exit;
 }
+foreach ($approved as $index => &$entry) {
+    $entry['fields']['System.Description'] = 'Synthetic Entra QA: ' . ($index === 0
+        ? 'verify durable parent creation and preserve its identity during child recovery.'
+        : 'verify a real child relation and recovery without duplicate creation.');
+}
+unset($entry);
 $operation = $store->enqueue($approved);
 $check($store->enqueue($approved) === $operation);
 $nodes = static fn(): array => array_values(iterator_to_array($DB->request(['FROM' => WorkSchema::NODES,

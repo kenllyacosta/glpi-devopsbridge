@@ -85,7 +85,7 @@ function fixtureGateway(WorkItemFixtureTransport $transport): WorkItemGateway
 {
     return new WorkItemGateway(new Connection('sandbox', TEST_PROJECT_GUID), 'Synthetic Project', new EnvironmentToken('entra', 'synthetic'), $transport);
 }
-$fields = ['System.Title' => 'Synthetic task'];
+$fields = ['System.Title' => 'Synthetic task', 'System.Description' => 'Explicit synthetic QA Task description'];
 $fake = new WorkItemFixtureTransport();
 $gateway = fixtureGateway($fake);
 $gateway->validate('Task', $fields, TEST_CORRELATION, 42);
@@ -96,8 +96,8 @@ workItemCheck(str_contains($fake->requests[1]['url'], '/' . TEST_PROJECT_GUID . 
 workItemCheck(str_contains($fake->requests[1]['url'], 'validateOnly=true&bypassRules=false'));
 workItemCheck(str_contains($fake->requests[2]['url'], 'validateOnly=false&bypassRules=false'));
 workItemCheck($fake->requests[1]['document'] === $fake->requests[2]['document']);
-workItemCheck($fake->requests[2]['document'][2]['value']['rel'] === 'System.LinkTypes.Hierarchy-Reverse');
-workItemCheck($fake->requests[2]['document'][2]['value']['url'] === 'https://dev.azure.com/sandbox/_apis/wit/workItems/42');
+workItemCheck($fake->requests[2]['document'][3]['value']['rel'] === 'System.LinkTypes.Hierarchy-Reverse');
+workItemCheck($fake->requests[2]['document'][3]['value']['url'] === 'https://dev.azure.com/sandbox/_apis/wit/workItems/42');
 $remote = $gateway->get(43);
 workItemCheck($remote->parents === [42] && $remote->revision === 2);
 workItemCheck(Correlation::present($remote->fields, TEST_CORRELATION));
@@ -178,4 +178,14 @@ workItemCheck(!method_exists($reader, 'create') && !method_exists($reader, 'vali
 $readerTransport->item['fields']['System.TeamProject'] = 'Foreign Project';
 workItemReject(fn () => $reader->get(43));
 
+foreach (['User Story', 'Task'] as $requiredType) {
+    foreach (['', '   ', '<p>&nbsp;<br></p>', null] as $description) {
+        $deniedTransport = new WorkItemFixtureTransport();
+        $deniedGateway = fixtureGateway($deniedTransport);
+        $invalid = array_replace($fields, ['System.Description' => $description]);
+        workItemReject(fn () => $deniedGateway->validate($requiredType, $invalid, TEST_CORRELATION));
+        workItemReject(fn () => $deniedGateway->create($requiredType, $invalid, TEST_CORRELATION));
+        workItemCheck($deniedTransport->requests === []);
+    }
+}
 echo "PASS: $checks work item gateway/correlation/scope checks (synthetic responses; no live creates).\n";
