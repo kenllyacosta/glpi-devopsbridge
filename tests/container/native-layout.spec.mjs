@@ -39,4 +39,10 @@ test('container native configuration, plugin assets and PAT controls work in the
   await page.goto('/plugins/devopsbridge/front/templates.php');
   await expect(page.getByRole('heading', { name: 'Task templates', exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/container-native-catalog.png', fullPage: true });
+  await page.goto('/front/plugin.php');
+  const repository = 'https://github.com/kenllyacosta/glpi-devopsbridge';
+  const cell = page.locator(`td a[href="${repository}"]`).first().locator('xpath=ancestor::td[1]');
+  for (const url of [repository, repository + '/issues', repository + '/blob/main/README.md', repository + '/blob/main/CHANGELOG.md']) {
+    await expect(cell.locator(`a[href="${url}"]`)).toHaveCount(1);
+  }
 });

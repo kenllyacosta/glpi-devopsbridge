@@ -27,6 +27,21 @@ administrator access. The package allowlist, runtime manifest and SBOM include i
 This enables native plugin-list branding; it does not imply catalog submission or
 Marketplace approval. The editable SVG remains the source for subsequent variants.
 
+Installed-plugin navigation uses the verified GLPI 12 `homepage` metadata and the
+native JavaScript-file hook. The classic list has only a native homepage column;
+the installed Marketplace card obtains its four links exclusively from catalog API
+data. A narrowly scoped script adds missing links only to DevOps Bridge's installed
+card or its classic homepage cell. It uses core gettext labels and Tabler icons,
+preserves official catalog destinations and handles Ajax refresh without duplicates.
+No core file, remote catalog cache or other plugin card is changed. Navigation creates
+no requests until a link is followed and grants no additional authorization.
+
+The destinations are the existing project repository, Issues, README and Changelog.
+While the repository is private, GitHub access is required. Before official catalog
+registration, the supplemental links require the plugin to be active; GLPI does not
+load scripts from inactive plugins. The native homepage remains in local metadata.
+Catalog publication must provide all four URLs for native inactive-plugin support.
+
 Connection settings are grouped into semantic General, Project, Authentication and
 Security fieldsets. Each group uses the same label/control grid; do not change field
 widths between sections. Native macro rows sit inside a Bootstrap row so their gutters

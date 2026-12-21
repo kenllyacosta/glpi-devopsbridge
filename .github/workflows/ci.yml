@@ -68,6 +68,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --check public/js/connections.js
+      - run: node --check public/js/plugin-links.js
       - name: Validate browser test syntax
         shell: bash
         run: find tests -name '*.mjs' -print0 | xargs -0 -n1 node --check

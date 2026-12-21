@@ -2,6 +2,9 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Add Homepage, Get help, Readme and Changelog links to the installed plugin listing,
+  preserving official catalog links and using native translated labels and icons.
+
 - Include the original PNG logo at GLPI's native plugin-list location, with runtime
   inventory/SBOM coverage and native route checks in both installation layouts.
 

@@ -43,9 +43,12 @@ function plugin_init_devopsbridge(): void
         '#^/front/(links|authorization|observe)\.php$#',
         \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
     );
-    if (Session::haveRight('config', UPDATE) && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {
-        $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['devopsbridge'] = 'front/config.php';
-        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['devopsbridge'] = 'js/connections.js';
+    if (Session::haveRight('config', UPDATE)) {
+        $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['devopsbridge'] = ['js/plugin-links.js'];
+        if (GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CONFIGURE)) {
+            $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['devopsbridge'] = 'front/config.php';
+            $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['devopsbridge'][] = 'js/connections.js';
+        }
     }
 }
 
@@ -56,6 +59,7 @@ function plugin_version_devopsbridge(): array
         'version' => PLUGIN_DEVOPSBRIDGE_VERSION,
         'author' => 'ASOTECH',
         'license' => 'GPL-3.0-or-later',
+        'homepage' => 'https://github.com/kenllyacosta/glpi-devopsbridge',
         'requirements' => ['glpi' => ['min' => '12.0.3', 'max' => '12.0.99']],
     ];
 }
