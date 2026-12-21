@@ -215,6 +215,12 @@ if (in_array($mode, ['recover', 'verify-ui'], true)) {
                 && ($item->fields['System.IterationPath'] ?? '') === 'Aslan-Backlog-Central');
             $check(($item->fields['Microsoft.VSTS.Common.Priority'] ?? 0) === 2);
             $check(str_contains($item->fields['System.Tags'] ?? '', 'DevOpsBridge-QA'));
+            $assignee = getenv('DEVOPSBRIDGE_ENTRA_QA_ASSIGNEE');
+            if (is_string($assignee) && $assignee !== '') {
+                $identity = $item->fields['System.AssignedTo'] ?? [];
+                $check(is_array($identity) && count(array_filter(['uniqueName', 'displayName', 'id'],
+                    static fn(string $key): bool => isset($identity[$key]) && strcasecmp($identity[$key], $assignee) === 0)) > 0);
+            }
             if ($index === 0) {
                 $check((float) ($item->fields['Microsoft.VSTS.Scheduling.StoryPoints'] ?? -1) === 1.0);
                 $check(str_contains($item->fields['Microsoft.VSTS.Common.AcceptanceCriteria'] ?? '', 'One approved operation'));

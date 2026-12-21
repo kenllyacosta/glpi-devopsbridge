@@ -47,8 +47,9 @@ Native forms created User Story **2351** and child Task **2352** from synthetic 
 was rejected by a forged preview request. Two simultaneous confirmations produced
 302/400 and one saved operation. Concurrent processing requests completed one hierarchy.
 
-Description was explicitly authored for both items. Sixteen additional field entries
-were completed across the pair, with no requested supported field unavailable:
+Description was explicitly authored for both items. Sixteen authored field entries,
+including both Descriptions, were completed beyond the two titles (fourteen other
+entries), with no requested supported field unavailable:
 Area Path, Iteration Path, tags and priority on both items; acceptance criteria and
 Story Points on the parent; Activity, Original Estimate, Remaining Work and Completed
 Work on the Task. **35 independent native/API readback checks PASS**, including exact
@@ -92,10 +93,33 @@ checks** in the VM's explicitly isolated clone, including independent process co
 The main database was not used for destructive fixtures. A coordinated private clone
 database/key backup was taken first.
 
-The subsequent requested rich text increment has 895 offline checks, domain PHPStan
-and coding style PASS. Four native-library development smoke vectors pass, including
-format preservation, canonicality and unsafe-content/media removal. Those smoke checks
-do not qualify a new installed artifact. Exact rich-text CI/installation, the complete
-native HTML matrix, formatted preview/Azure readback and final RBAC/entity/browser
-checks remain pending for this increment. Full OWASP/accessibility and broader roadmap
-acceptance remain open. No 1.0.0 release or Marketplace approval is asserted.
+The rich-text candidate at `7c5572bf6aef82484c49db69ad341514805cbca7` passed all
+20 CI checks, including the four Docker database/distribution combinations. The VM
+installation was upgraded through native plugin commands after a coordinated database
+and encryption-key backup. All **164 installed files** exactly match the candidate.
+Archive SHA-256: `98da3884b3f9b5a30f4ebf63325958a0e642316b1f306116d5f80a732bdbb727`.
+Runtime manifest SHA-256: `5346a7d796506752e8c552325a764ee2db3008a7fa60dd362df3a3342ef0c6bc`.
+
+**39 native formatting/canonicality/XSS/media/privacy checks PASS** against the installed
+candidate in the isolated VM clone. The rich browser flow passed on synthetic ticket
+13, operation 16, creating User Story **2353** and Task **2354**. Both descriptions
+retain authored formatting; acceptance criteria use the native rich editor too.
+Desktop control alignment, a 390px viewport without page overflow, formatted preview,
+missing-Description rejection, draft editing, duplicate confirmation and concurrent
+processing requests all passed. Independent Azure readback passed **37 checks** for
+fields, markup, unique correlations, real parent relation and the still-open ticket.
+The same sixteen authored field entries were exercised; assignment remains unassigned
+pending an explicitly authorized assignable identity.
+
+The native browser permission test passed for anonymous access, denied profile,
+sibling-entity access and cross-origin mutation requests. Evidence and synthetic browser
+captures remain private on the VM. A missing disposable-lab environment flag caused
+preparation to exit before writes; the missing rich fixture was checked before the
+corrected, guarded preparation created ticket 13. No remote create was blindly retried.
+
+The rich increment has **895 offline checks**, domain PHPStan and coding style PASS.
+Full OWASP/accessibility and broader roadmap acceptance remain open. No 1.0.0 release
+or Marketplace approval is asserted.
+The dedicated write QA connection was deactivated after the rich-text tests; the
+original Entra connection was verified unchanged. A final exact-runtime verification
+passed for all 164 installed files.

@@ -9,6 +9,7 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const ticket = process.env.DEVOPSBRIDGE_ENTRA_QA_UI_TICKET;
   const run = process.env.DEVOPSBRIDGE_ENTRA_QA_RUN;
   const rich = process.env.DEVOPSBRIDGE_ENTRA_RICH_TEXT_QA === 'YES';
+  const assignee = process.env.DEVOPSBRIDGE_ENTRA_QA_ASSIGNEE ?? '';
   if (!/^[1-9][0-9]{0,6}$/.test(connection ?? '') || !/^[1-9][0-9]{0,6}$/.test(ticket ?? '')
       || !/^qa-[0-9]{8}-[a-z0-9]{1,16}$/.test(run ?? '')) throw new Error('Bound synthetic fixtures required');
   await page.goto('/');
@@ -77,6 +78,7 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
     await complete(index, 'System.IterationPath', 'Aslan-Backlog-Central');
     await complete(index, 'System.Tags', 'DevOpsBridge-QA');
     await complete(index, 'Microsoft.VSTS.Common.Priority', '2');
+    if (assignee !== '') await complete(index, 'System.AssignedTo', assignee);
   }
   await complete(0, 'Microsoft.VSTS.Common.AcceptanceCriteria', '<ol><li>One approved operation; one User Story and one child Task.</li><li>Each correlation resolves to one item.</li><li>GLPI ticket stays open.</li></ol>');
   await complete(0, 'Microsoft.VSTS.Scheduling.StoryPoints', '1');
@@ -135,6 +137,6 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   console.info(JSON.stringify({ result: 'PASS', ticket: Number(ticket), connection: Number(connection),
     operation: Number(operation), duplicateConfirmations: confirmations.map(response => response.status()),
     concurrentAdvanceRequests: advances.length, filledFields: filled, unavailableFields: skipped,
-    assignment: 'Not set: no explicitly approved assignable identity fixture' }));
+    assignment: assignee === '' ? 'Not set: no explicitly approved assignable identity fixture' : 'Explicit QA identity; value omitted from logs' }));
 });
 
