@@ -4,6 +4,7 @@
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Devopsbridge\ConnectionRecord;
 use GlpiPlugin\Devopsbridge\Configuration\ConnectionTestReadiness;
+use GlpiPlugin\Devopsbridge\Configuration\ConnectionDiagnostics;
 
 if (!defined('GLPI_ROOT')) {
     http_response_code(404);
@@ -62,11 +63,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $record->testConnection();
                     Session::addMessageAfterRedirect(__('Connection successful.', 'devopsbridge'));
                 }
-            } catch (Throwable) {
+            } catch (Throwable $error) {
                 Session::addMessageAfterRedirect(
                     $action === 'discover'
                         ? __('Metadata import failed. Check work item read permissions and HTTP limits.', 'devopsbridge')
-                        : __('Connection failed. Check credentials, project permissions and network access.', 'devopsbridge'),
+                        : __(ConnectionDiagnostics::messageKey($error, $record->fields['auth_type']), 'devopsbridge'),
                     false,
                     ERROR
                 );

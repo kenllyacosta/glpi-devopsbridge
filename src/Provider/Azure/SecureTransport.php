@@ -184,7 +184,12 @@ final class SecureTransport implements WorkItemTransportInterface
         unset($handle); // CurlHandle destruction releases resources; curl_close is deprecated in PHP 8.5.
         if ($ok === false || $status !== 200) {
             // Never include the response, URL, credentials or cURL diagnostics.
-            throw new RemoteRequestException($status, $curlCode, $retryAfter);
+            throw new RemoteRequestException(
+                $status,
+                $curlCode,
+                $retryAfter,
+                $host === 'login.microsoftonline.com' ? 'entra_token' : 'azure'
+            );
         }
         try {
             $data = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
