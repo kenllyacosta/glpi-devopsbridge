@@ -45,6 +45,8 @@ try {
     }
     // GLPI accepts a project name or GUID. Bind the actual response to the sandbox GUID below.
     $check(strcasecmp($connection->fields['organization'], $expected['ORGANIZATION']) === 0);
+    $check(strcasecmp($connection->fields['project'], $expected['PROJECT_NAME']) === 0
+        || strcasecmp($connection->fields['project'], $expected['PROJECT_GUID']) === 0);
     $stage = 'encrypted_credential';
     $before = $connection->fields;
     $key = new GLPIKey();
