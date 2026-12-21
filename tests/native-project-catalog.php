@@ -15,8 +15,23 @@ $check = static function (bool $ok) use (&$checks): void {
     if (!$ok) throw new RuntimeException('Project catalog QA invariant failed.');
     ++$checks;
 };
-set_exception_handler(static function () use (&$checks): void {
-    echo "FAIL: project catalog checks=$checks; provider diagnostics redacted.\n";
+set_exception_handler(static function (Throwable $error) use (&$checks): void {
+    $messages = [
+        'Incomplete project team catalog.' => 'team_collection',
+        'Invalid project team record.' => 'team_record',
+        'Project team catalog exceeds its complete import budget.' => 'team_budget',
+        'Classification tree does not match the verified project.' => 'tree_project',
+        'Classification tree is incomplete or exceeds its import budget.' => 'tree_budget',
+        'Invalid or truncated classification node.' => 'tree_node',
+        'Invalid classification child.' => 'tree_child',
+        'A verified project catalog identifier is required.' => 'identifier',
+        'Invalid project catalog text.' => 'text',
+        'Invalid classification path segment.' => 'path_segment',
+    ];
+    $remote = $error instanceof GlpiPlugin\Devopsbridge\Provider\Azure\RemoteRequestException;
+    echo json_encode(['result' => 'FAIL', 'checks' => $checks,
+        'diagnostic' => $remote ? 'http_failure' : ($messages[$error->getMessage()] ?? 'other_redacted'),
+        'http' => $remote ? $error->httpStatus : 0], JSON_THROW_ON_ERROR) . "\n";
     exit(1);
 });
 $check(realpath((new ReflectionClass(ProjectCatalog::class))->getFileName())

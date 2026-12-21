@@ -192,7 +192,8 @@ $approved = [
 if (in_array($mode, ['recover', 'verify-ui'], true)) {
     $stage = 'existing_operation_read_only';
     if ($mode === 'verify-ui') {
-        $check($ticket->getFromDBByCrit(['name' => '[DevOps Bridge QA] Entra ' . ($rich ? 'rich UI ' : 'UI ') . $run, 'entities_id' => 0]));
+        $prefix = getenv('DEVOPSBRIDGE_ENTRA_LAYOUT_FIXTURE_QA') === 'YES' ? 'Layout ' : 'Entra ' . ($rich ? 'rich UI ' : 'UI ');
+        $check($ticket->getFromDBByCrit(['name' => '[DevOps Bridge QA] ' . $prefix . $run, 'entities_id' => 0]));
         $ticketId = (int) $ticket->fields['id'];
         $policy = new TicketWorkPolicy($ticketId, (int) $qa->fields['id']);
         $store = new NativeWorkStore($policy->scope(), $policy->authorize(...));
