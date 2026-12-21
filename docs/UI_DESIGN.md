@@ -41,6 +41,9 @@ While the repository is private, GitHub access is required. Before official cata
 registration, the supplemental links require the plugin to be active; GLPI does not
 load scripts from inactive plugins. The native homepage remains in local metadata.
 Catalog publication must provide all four URLs for native inactive-plugin support.
+The install hook refreshes only this plugin's homepage through the native Plugin
+model. GLPI's scanner otherwise refreshes metadata only when its version changes,
+which would leave an existing same-version development installation without a homepage.
 
 Connection settings are grouped into semantic General, Project, Authentication and
 Security fieldsets. Each group uses the same label/control grid; do not change field

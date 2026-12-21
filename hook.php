@@ -54,6 +54,15 @@ function plugin_devopsbridge_install(): bool
         return false;
     }
     Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.8']);
+    // GLPI refreshes plugin metadata only when its version changes. Development upgrades keep one version.
+    $plugin = new Plugin();
+    if (
+        $plugin->getFromDBByCrit(['directory' => 'devopsbridge'])
+        && ($plugin->fields['homepage'] ?? '') !== plugin_version_devopsbridge()['homepage']
+        && !$plugin->update(['id' => $plugin->getID(), 'homepage' => plugin_version_devopsbridge()['homepage']])
+    ) {
+        return false;
+    }
     return true;
 }
 
