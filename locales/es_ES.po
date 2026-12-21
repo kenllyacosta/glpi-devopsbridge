@@ -493,3 +493,39 @@ msgstr "No se pudo completar la observación. Revise los permisos, la conexión,
 
 msgid "Refreshing requires synchronization rights and an enabled, reviewed connection."
 msgstr "La actualización requiere permisos de sincronización y una conexión habilitada y revisada."
+
+msgid "Azure DevOps organization"
+msgstr "Organización de Azure DevOps"
+
+msgid "Azure DevOps project"
+msgstr "Proyecto de Azure DevOps"
+
+msgid "Organization name from https://dev.azure.com/{organization}. Enter the Entra tenant ID separately."
+msgstr "Nombre de la organización en https://dev.azure.com/{organization}. Ingrese el Tenant ID de Entra por separado."
+
+msgid "Azure DevOps project name or GUID. The Entra application display name identifies a different resource."
+msgstr "Nombre o GUID del proyecto de Azure DevOps. El nombre de la aplicación Entra identifica otro recurso."
+
+msgid "Add the Entra enterprise application to your Azure DevOps organization and grant the required project permissions."
+msgstr "Agregue la aplicación empresarial de Entra a su organización de Azure DevOps y concédale los permisos necesarios sobre el proyecto."
+
+msgid "Development version. Use only authorized test environments until stable qualification is complete."
+msgstr "Versión de desarrollo. Utilice solo entornos de pruebas autorizados hasta completar la validación estable."
+
+msgid "The secure connection failed. Check DNS, network access and trusted TLS certificates."
+msgstr "La conexión segura falló. Revise DNS, el acceso de red y los certificados TLS de confianza."
+
+msgid "Microsoft limited this request. Wait before trying again."
+msgstr "Microsoft limitó esta solicitud. Espere antes de volver a intentarlo."
+
+msgid "Entra ID could not issue an access token. Check the tenant, client ID and client secret validity."
+msgstr "Entra ID no pudo emitir un token de acceso. Revise el Tenant ID, Client ID y la vigencia del secreto del cliente."
+
+msgid "Azure DevOps denied project access. Check the enterprise application membership, tenant, access level and project permissions."
+msgstr "Azure DevOps denegó el acceso al proyecto. Revise la pertenencia de la aplicación empresarial, el tenant, el nivel de acceso y los permisos del proyecto."
+
+msgid "Azure DevOps denied project access. Check PAT validity, scopes and project permissions."
+msgstr "Azure DevOps denegó el acceso al proyecto. Revise la vigencia del PAT, sus ámbitos y los permisos del proyecto."
+
+msgid "Azure DevOps organization or project was not found. Check the organization and project values."
+msgstr "No se encontró la organización o el proyecto de Azure DevOps. Revise los valores de organización y proyecto."

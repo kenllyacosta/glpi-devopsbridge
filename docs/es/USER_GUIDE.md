@@ -5,6 +5,17 @@ permite crear y editar conexiones por entidad. Seleccione Entra ID y proporcione
 del inquilino y de la aplicación y su secreto; PAT es una alternativa explícita. Se requiere
 el permiso nativo de actualizar la configuración y la reautenticación de GLPI.
 
+**Organización** es el nombre que aparece en `https://dev.azure.com/{organizacion}`.
+**Proyecto** es el nombre o GUID del proyecto de Azure DevOps. **Tenant ID**, **Client ID**
+y **Client secret** corresponden a la aplicación de Entra; escriba el valor del secreto
+únicamente en GLPI. El formulario incluye ayudas accesibles para organización y proyecto.
+
+Agregue la aplicación empresarial desde **Organization settings → Users → Add users**
+de Azure DevOps y seleccione solo el proyecto autorizado. Para buscar por identificador,
+utilice su **Object ID de Enterprise applications**. Consulte la
+[guía de acceso de la aplicación](../AZURE_DEVOPS.md#entra-application-access) para los
+permisos de proyecto, Area Path y etiquetas que requiere el plugin.
+
 Las credenciales se cifran con la clave de GLPI y no se muestran al editar. Dejar la
 credencial vacía conserva el valor solo si no cambia la identidad de la conexión. Guarde
 antes de probarla y actívela para habilitar la consulta del proyecto. La prueba no crea

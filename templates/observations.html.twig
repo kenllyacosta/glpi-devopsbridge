@@ -13,7 +13,7 @@
   {% if can_refresh %}<form method="post" action="{{ target }}" class="mb-3">
     <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
     <button type="submit" name="action" value="refresh" class="btn btn-primary">{{ __('Refresh Work Item status', 'devopsbridge') }}</button>
-  </form>{% elseif connection_id > 0 %}<p class="text-muted">{{ __('Refreshing requires synchronization rights and an enabled, reviewed connection.', 'devopsbridge') }}</p>{% endif %}
+  </form>{% elseif connection_id > 0 %}<p class="text-body">{{ __('Refreshing requires synchronization rights and an enabled, reviewed connection.', 'devopsbridge') }}</p>{% endif %}
   {% if snapshot %}
   <section class="card mb-3" data-devopsbridge-observation-snapshot><div class="card-body">
     <h3><a href="{{ snapshot.parent.url }}" target="_blank" rel="noopener noreferrer">{{ snapshot.parent.type }} #{{ snapshot.parent.id }}</a></h3>

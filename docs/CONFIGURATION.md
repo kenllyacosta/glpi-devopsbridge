@@ -22,6 +22,20 @@ principal client secret. Explicit PAT fallback clears tenant/client identifiers.
 application identities must be added to Azure DevOps with the required project permissions.
 Federated identity and certificate-based credentials remain future extensions.
 
+Use these sources for the five connection values:
+
+| GLPI field | Source |
+|---|---|
+| Azure DevOps organization | The organization segment in `https://dev.azure.com/{organization}` |
+| Azure DevOps project | The project name or canonical project GUID in Azure DevOps |
+| Tenant ID | Directory (tenant) ID of the Entra application |
+| Client ID | Application (client) ID of the Entra application |
+| Client secret | The secret **value** entered only into GLPI's protected credential field |
+
+The application display name belongs to Entra. Organization/project routing belongs to
+Azure DevOps. The native form exposes keyboard-focusable help for both routing fields.
+See [Azure application access](AZURE_DEVOPS.md#entra-application-access) before testing.
+
 The authentication selector updates the credential label immediately: PAT uses
 **Personal access token (PAT)** and disables the irrelevant tenant/client fields;
 Entra uses **Client secret** and requires both identifiers. Switching methods clears

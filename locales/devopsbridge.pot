@@ -493,3 +493,39 @@ msgstr ""
 
 msgid "Refreshing requires synchronization rights and an enabled, reviewed connection."
 msgstr ""
+
+msgid "Azure DevOps organization"
+msgstr ""
+
+msgid "Azure DevOps project"
+msgstr ""
+
+msgid "Organization name from https://dev.azure.com/{organization}. Enter the Entra tenant ID separately."
+msgstr ""
+
+msgid "Azure DevOps project name or GUID. The Entra application display name identifies a different resource."
+msgstr ""
+
+msgid "Add the Entra enterprise application to your Azure DevOps organization and grant the required project permissions."
+msgstr ""
+
+msgid "Development version. Use only authorized test environments until stable qualification is complete."
+msgstr ""
+
+msgid "The secure connection failed. Check DNS, network access and trusted TLS certificates."
+msgstr ""
+
+msgid "Microsoft limited this request. Wait before trying again."
+msgstr ""
+
+msgid "Entra ID could not issue an access token. Check the tenant, client ID and client secret validity."
+msgstr ""
+
+msgid "Azure DevOps denied project access. Check the enterprise application membership, tenant, access level and project permissions."
+msgstr ""
+
+msgid "Azure DevOps denied project access. Check PAT validity, scopes and project permissions."
+msgstr ""
+
+msgid "Azure DevOps organization or project was not found. Check the organization and project values."
+msgstr ""

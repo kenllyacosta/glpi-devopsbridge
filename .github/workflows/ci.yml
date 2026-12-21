@@ -267,7 +267,8 @@ jobs:
         with:
           name: container-qa-${{ matrix.engine }}-${{ matrix.location }}
           path: .qa-tmp/container-*/evidence/
+          include-hidden-files: true
           retention-days: 7
-          if-no-files-found: warn
+          if-no-files-found: error
   # Live Azure E2E and external Marketplace acceptance
   # remain release gates. Candidate artifacts do not attest stable readiness.

@@ -1,11 +1,11 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
-<div class="container-xl">
+<div class="container-xl" data-devopsbridge-connections>
   <h1 class="h2 mb-3">{{ __('Azure DevOps connections', 'devopsbridge') }}</h1>
   <div class="alert alert-info">{{ __('Connections are scoped to one entity. Ticket transfers require an enabled policy and explicit approval.', 'devopsbridge') }}</div>
   <div class="table-responsive mb-4">
     <table class="table table-striped">
-      <caption>{{ __('Configured connections', 'devopsbridge') }}</caption>
+      <caption class="text-body">{{ __('Configured connections', 'devopsbridge') }}</caption>
       <thead><tr><th>{{ __('Name') }}</th><th>{{ __('Organization', 'devopsbridge') }}</th><th>{{ __('Project', 'devopsbridge') }}</th><th>{{ __('Active') }}</th></tr></thead>
       <tbody>{% for row in connections %}<tr>
         <td><a href="{{ target }}?id={{ row.id }}">{{ row.name }}</a></td><td>{{ row.organization }}</td><td>{{ row.project }}</td>
@@ -23,8 +23,8 @@
       <div class="row">
         {{ fields.textField('name', connection.name, __('Name'), options|merge({'required': true, 'maxlength': 255})) }}
         {{ fields.dropdownArrayField('entities_id', connection.entities_id, entities, __('Entity'), options) }}
-        {{ fields.textField('organization', connection.organization, __('Organization', 'devopsbridge'), options|merge({'required': true, 'maxlength': 50})) }}
-        {{ fields.textField('project', connection.project, __('Project', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
+        {{ fields.textField('organization', connection.organization, __('Azure DevOps organization', 'devopsbridge'), options|merge({'required': true, 'maxlength': 50, 'helper': __('Organization name from https://dev.azure.com/{organization}. Enter the Entra tenant ID separately.', 'devopsbridge')})) }}
+        {{ fields.textField('project', connection.project, __('Azure DevOps project', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128, 'helper': __('Azure DevOps project name or GUID. The Entra application display name identifies a different resource.', 'devopsbridge')})) }}
         {{ fields.textField('team', connection.team, __('Team', 'devopsbridge'), options|merge({'maxlength': 255})) }}
         {{ fields.textField('area_path', connection.area_path, __('Area Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
         {{ fields.textField('iteration_path', connection.iteration_path, __('Iteration Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
@@ -32,7 +32,7 @@
         {{ fields.textField('child_type', connection.child_type, __('Child work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
         {{ fields.dropdownArrayField('allow_ticket_transfer', connection.allow_ticket_transfer, {0: __('No'), 1: __('Yes')}, __('Allow approved ticket data transfers', 'devopsbridge'), options) }}
         {{ fields.dropdownArrayField('sync_enabled', connection.sync_enabled, {0: __('No'), 1: __('Yes')}, __('Enable manual Work Item observation', 'devopsbridge'), options) }}
-        <p class="text-muted">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
+        <p class="text-body">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
         {{ fields.dropdownArrayField('auth_type', connection.auth_type, {'entra': 'Microsoft Entra ID', 'pat': 'PAT'}, __('Authentication'), options) }}
         {{ fields.textField('tenant_id', connection.tenant_id, __('Tenant ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
         {{ fields.textField('client_id', connection.client_id, __('Client ID', 'devopsbridge'), options|merge({'maxlength': 36})) }}
@@ -41,9 +41,10 @@
           options|merge({'clearable': false, 'maxlength': 4096, 'additional_attributes': {'autocomplete': 'new-password'}})) }}
         {{ fields.dropdownArrayField('is_active', connection.is_active, {0: __('No'), 1: __('Yes')}, __('Active'), options) }}
       </div>
-      <p class="text-muted">{{ __('For PAT authentication, enter the token in the Personal access token (PAT) field. Tenant ID and Client ID are not required.', 'devopsbridge') }}</p>
-      <p class="text-muted">{{ __('Entra ID uses a service principal client secret. For PAT, leave tenant and client empty. An empty credential preserves the existing secret only when the connection identity is unchanged.', 'devopsbridge') }}</p>
-      <p class="text-muted">{{ __('Credentials are encrypted with the GLPI key and are never displayed. Save before testing. Inactive connections cannot be tested.', 'devopsbridge') }}</p>
+      <p class="text-body">{{ __('For PAT authentication, enter the token in the Personal access token (PAT) field. Tenant ID and Client ID are not required.', 'devopsbridge') }}</p>
+      <p class="text-body">{{ __('Entra ID uses a service principal client secret. For PAT, leave tenant and client empty. An empty credential preserves the existing secret only when the connection identity is unchanged.', 'devopsbridge') }}</p>
+      <p class="text-body">{{ __('Add the Entra enterprise application to your Azure DevOps organization and grant the required project permissions.', 'devopsbridge') }}</p>
+      <p class="text-body">{{ __('Credentials are encrypted with the GLPI key and are never displayed. Save before testing. Inactive connections cannot be tested.', 'devopsbridge') }}</p>
     </div>
     <div class="card-footer d-flex gap-2 flex-wrap">
       <button class="btn btn-primary" name="action" value="save" type="submit">{{ __('Save') }}</button>
@@ -61,9 +62,9 @@
         {% for name, type in catalog.selected_types %}
           <h3 class="h4 mt-4">{{ name }}</h3>
           <p>{{ __('States', 'devopsbridge') }}: {% for state in type.states %}{{ state.name }}{{ not loop.last ? ', ' : '' }}{% endfor %}</p>
-          <div class="table-responsive"><table class="table table-striped"><caption>{{ __('Fields discovered for this work item type', 'devopsbridge') }}</caption>
+          <div class="table-responsive"><table class="table table-striped"><caption class="text-body">{{ __('Fields discovered for this work item type', 'devopsbridge') }}</caption>
             <thead><tr><th>{{ __('Field', 'devopsbridge') }}</th><th>{{ __('Type') }}</th><th>{{ __('Required', 'devopsbridge') }}</th><th>{{ __('Read only', 'devopsbridge') }}</th></tr></thead>
-            <tbody>{% for field in type.fields %}<tr><td>{{ field.name }}<br><small class="text-muted">{{ field.reference }}</small></td><td>{{ field.type }}</td><td>{{ field.required ? __('Yes') : __('No') }}</td><td>{{ field.read_only is null ? __('Unknown', 'devopsbridge') : (field.read_only ? __('Yes') : __('No')) }}</td></tr>{% endfor %}</tbody>
+            <tbody>{% for field in type.fields %}<tr><td>{{ field.name }}<br><small class="text-body">{{ field.reference }}</small></td><td>{{ field.type }}</td><td>{{ field.required ? __('Yes') : __('No') }}</td><td>{{ field.read_only is null ? __('Unknown', 'devopsbridge') : (field.read_only ? __('Yes') : __('No')) }}</td></tr>{% endfor %}</tbody>
           </table></div>
         {% endfor %}
       </div>
