@@ -49,3 +49,9 @@ have 88 local checks. `tests/native-ticket-locking.php` has 18 storage-only VM c
 is wired into native/four-cell Docker CI. See `FIELD_SYNCHRONIZATION_QA.md`. These checks
 do not qualify native field mutation or close R07/US10; per-ticket revision, policy UI,
 encrypted intent/baselines, revision-tested remote writes and live reconciliation remain open.
+
+Native coordination candidate: `NativeTicketMutex`, `tests/ticket-mutex.php` and
+`tests/native-ticket-mutex.php` add explicit advisory ownership and failure handling.
+29 isolated checks pass; native/four-cell Docker qualification and exact VM artifact are
+pending. `NATIVE_FIELD_GUARDS_DESIGN.md` records verified APIs and boundaries. No ticket
+hook, edit revision counter, authorization grant or business mutation is introduced.

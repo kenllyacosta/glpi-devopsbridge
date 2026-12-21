@@ -2,6 +2,10 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Added a native advisory ticket-mutex candidate with bounded nested ownership, primary
+  database/physical-connection checks and safe cleanup. Isolated failure tests and native
+  independent-process probes are wired into CI. No ticket hooks or field writes are enabled.
+
 - Added field-reconciliation foundations with explicit directional maps, confirmed baselines,
   authority, revision and conflict holds. Added an isolated independent-process ticket-row
   locking experiment to native and Docker CI. These foundations do not enable field writes;
