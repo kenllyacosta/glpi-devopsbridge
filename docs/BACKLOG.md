@@ -32,6 +32,11 @@ S01 is in progress. The initial scaffold partially addresses US01/US02/US05/US06
 none is marked fully accepted solely because source files exist. Sprint dates are unassigned.
 Capacity and live-service access are unknown; do not interpret S26 as a promised date.
 
+US13 increment: GET-only pipeline run and PR summary adapters plus bounded native PR
+artifact parsing have synthetic qualification. Native authorization/views and real delivery
+evidence remain pending; see DELIVERY_READERS.md. No Actions run is required to execute
+their Composer tests locally; no stable gate is waived while CI is unavailable.
+
 ## Sprint completion policy
 
 The initial ticket creation increment now has a native tab, editable/approved draft,
