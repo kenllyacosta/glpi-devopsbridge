@@ -9,15 +9,17 @@ set_exception_handler(static function (Throwable $error) use (&$stage): void {
 $context = require __DIR__ . '/native-delivery-context.php';
 require __DIR__ . '/qa-delivery-http.php';
 $stage = 'lookup';
-$data = (new QaDeliveryHttp($context['authentication']))->call('GET', 'Kenlly Acosta', identity: true);
+$data = (new QaDeliveryHttp($context['authentication']))->call('GET', 'kenllyacosta@hotmail.com', identity: true);
 if (!is_array($data['value'] ?? null) || !array_is_list($data['value']) || count($data['value']) > 10) exit(2);
 $matches = [];
 foreach ($data['value'] as $identity) {
     $name = $identity['customDisplayName'] ?? $identity['providerDisplayName'] ?? '';
-    if (strcasecmp(preg_replace('/\s+/u', ' ', trim($name)), 'Kenlly Acosta') !== 0 || ($identity['isActive'] ?? false) !== true) continue;
+    if (($identity['isActive'] ?? false) !== true) continue;
     $id = GlpiPlugin\Devopsbridge\Provider\Azure\DeliveryValue::guid($identity['id'] ?? null);
     if (($identity['properties']['SchemaClassName']['$value'] ?? '') !== 'User') continue;
     $account = $identity['properties']['Account']['$value'] ?? $identity['properties']['Mail']['$value'] ?? null;
+    $mail = $identity['properties']['Mail']['$value'] ?? '';
+    if (strcasecmp((string) $account, 'kenllyacosta@hotmail.com') !== 0 && strcasecmp($mail, 'kenllyacosta@hotmail.com') !== 0) continue;
     $matches[$id] = ['id' => $id, 'display_name' => $name, 'unique_name' => is_string($account) && $account !== '' ? $account : $id];
 }
 if (count($matches) !== 1) {

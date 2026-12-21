@@ -1,5 +1,9 @@
 # Approved assignment and pipeline QA preflight — 2026-12-21
 
+Historical preflight. The owner subsequently supplied the exact account and approved the
+single branch/YAML change. See [completed qualification](APPROVED_DELIVERY_QA.md); original
+failures below remain preserved and are not rewritten as successes.
+
 Status: **BLOCKED on exact identity and minimum code-change approval**. No pipeline,
 repository, branch, commit or Work Item was created or modified. Product runtime remains
 the previously qualified 179-file candidate (`ce4c6d7`, manifest

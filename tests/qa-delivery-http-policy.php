@@ -22,4 +22,27 @@ foreach (['Kenlly', 'Other Person', 'Kenlly Acosta?extra=1', 'https://attacker.i
     try { $client->call('GET', $name, identity: true); } catch (RuntimeException) { ++$checks; continue; }
     throw new RuntimeException('Broader identity request accepted.');
 }
-echo "PASS: $checks operator QA endpoint, identity and no-repository-write boundary checks; zero network calls.\n";
+$validRef = [['name' => QaApprovedBranch::BRANCH, 'oldObjectId' => str_repeat('0', 40), 'newObjectId' => str_repeat('a', 40)]];
+QaApprovedBranch::check('git/repositories/' . QaApprovedBranch::REPOSITORY . '/refs?api-version=7.1', $validRef); ++$checks;
+$badRef = $validRef; $badRef[0]['name'] = 'refs/heads/main';
+$rejected = false;
+try { QaApprovedBranch::check('git/repositories/' . QaApprovedBranch::REPOSITORY . '/refs?api-version=7.1', $badRef); }
+catch (RuntimeException) { $rejected = true; }
+if (!$rejected) throw new RuntimeException('Main mutation accepted.');
+++ $checks;
+$yaml = file_get_contents(__DIR__ . '/fixtures/azure-pipelines-qa.yml');
+$validPush = ['refUpdates' => [['name' => QaApprovedBranch::BRANCH, 'oldObjectId' => str_repeat('a', 40)]],
+    'commits' => [['comment' => 'Synthetic QA', 'changes' => [['changeType' => 'add', 'item' => ['path' => QaApprovedBranch::PATH],
+        'newContent' => ['content' => $yaml, 'contentType' => 'rawtext']]]]]];
+QaApprovedBranch::check('git/repositories/' . QaApprovedBranch::REPOSITORY . '/pushes?api-version=7.1', $validPush); ++$checks;
+foreach (['main', 'path', 'content', 'extra-change'] as $kind) {
+    $bad = $validPush;
+    if ($kind === 'main') $bad['refUpdates'][0]['name'] = 'refs/heads/main';
+    if ($kind === 'path') $bad['commits'][0]['changes'][0]['item']['path'] = '/other.yml';
+    if ($kind === 'content') $bad['commits'][0]['changes'][0]['newContent']['content'] .= "\n# altered";
+    if ($kind === 'extra-change') $bad['commits'][0]['changes'][] = $bad['commits'][0]['changes'][0];
+    try { QaApprovedBranch::check('git/repositories/' . QaApprovedBranch::REPOSITORY . '/pushes?api-version=7.1', $bad); }
+    catch (RuntimeException) { ++$checks; continue; }
+    throw new RuntimeException('Unapproved source mutation accepted.');
+}
+echo "PASS: $checks operator QA endpoint, exact branch/YAML and identity boundary checks; zero network calls.\n";

@@ -2,6 +2,7 @@
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Test-only Microsoft API transport. Never shipped or registered as a plugin capability.
+require_once __DIR__ . '/qa-approved-branch.php';
 final class QaDeliveryHttp
 {
     public function __construct(private GlpiPlugin\Devopsbridge\Contract\AuthenticationProviderInterface $authentication) {}
@@ -9,7 +10,7 @@ final class QaDeliveryHttp
     public function call(string $method, string $resource, ?array $body = null, bool $identity = false): array
     {
         if ($identity) {
-            if ($method !== 'GET' || $body !== null || $resource !== 'Kenlly Acosta') {
+            if ($method !== 'GET' || $body !== null || !in_array($resource, ['Kenlly Acosta', 'kenllyacosta@hotmail.com'], true)) {
                 throw new RuntimeException('QA identity request rejected.');
             }
             $host = 'vssps.dev.azure.com';
@@ -18,7 +19,7 @@ final class QaDeliveryHttp
         } else {
             $host = 'dev.azure.com';
             $guid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
-            $paths = '(?:git/repositories(?:/' . $guid . '(?:/(?:pushes|refs|items))?)?'
+            $paths = '(?:git/repositories(?:/' . $guid . '(?:/(?:pushes|refs|items|commits/[0-9a-f]{40}/changes))?)?'
                 . '|build/definitions(?:/[1-9][0-9]*)?|pipelines/[1-9][0-9]*(?:/runs(?:/[1-9][0-9]*)?)?)';
             if (!in_array($method, ['GET', 'POST'], true)
                 || !preg_match('~\A' . $paths . '\?[^\x00-\x20#]*api-version=7\.1\z~', $resource)
@@ -26,7 +27,7 @@ final class QaDeliveryHttp
                 throw new RuntimeException('QA delivery endpoint rejected.');
             }
             if ($method === 'POST' && !preg_match('~\A(?:build/definitions|pipelines/[1-9][0-9]*/runs)\?~', $resource)) {
-                throw new RuntimeException('Repository and source mutations are outside this QA capability.');
+                QaApprovedBranch::check($resource, $body);
             }
             $url = 'https://dev.azure.com/kacosta/f38077f7-8b38-456c-b3f2-1c2fded79c65/_apis/' . $resource;
         }

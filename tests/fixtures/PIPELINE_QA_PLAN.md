@@ -1,8 +1,10 @@
 # Proposed first delivery qualification pipeline
 
-Status: prepared, **not created**. Owner authorized a new QA pipeline and assignment to
-Kenlly Acosta. Additional repository/code changes require explicit approval after automatic
-review rejected the proposed new repository and YAML push. No such changes were executed.
+Status: **executed after explicit owner approval on 2026-12-21**. Pipeline 112 / run 3014
+succeeded. The owner approved only the branch and single YAML described below; no new
+repository was created and main was unchanged. Earlier automatic-review rejections and
+preflight failures remain recorded in the historical report. Full results are in
+[APPROVED_DELIVERY_QA.md](../../APPROVED_DELIVERY_QA.md).
 
 The minimum proposed alternative uses the existing `Aslan-Backlog-Central` repository
 (`bcd8ef24-9886-44c4-b30b-8275e659b3e2`) inside the approved project with the same name,
@@ -19,8 +21,8 @@ in organization `kacosta`:
 - CI/PR triggers disabled. No agents, checkout, scripts, deployment, secrets, variable
   groups, service connections, production resources or log/artifact downloads.
 
-The default branch is not updated and no repository is created. Do not execute the branch
-or file changes until the owner approves them. Read-only checks may inspect existing YAML
+The default branch is not updated and no repository is created. Do not execute additional
+branch or file changes beyond the owner's recorded scope. Read-only checks may inspect existing YAML
 metadata as an alternative; do not reference or run an unreviewed deployment pipeline.
 
 Before each authorized POST, persist its exact target/body hash and correlation in a
@@ -29,7 +31,7 @@ before follow-up checks. If an outcome is uncertain, stop and reconcile with GET
 blindly repeat creation or queue another run. Keep pipeline/repository metadata and
 identity lookup separate so one unavailable prerequisite does not impersonate acceptance.
 
-Kenlly Acosta must resolve to a unique active assignable identity and be verified by ID
-after Work Item creation. The exact display-name searches returned no identity, and an
-Azure validateOnly request returned HTTP 400. Obtain the exact Azure account identifier
-before assigning; do not enumerate/disclose unrelated identities or choose by approximation.
+The exact owner-supplied email resolved to one active identity, displayed by Azure as
+Kenlly Acosta HTM. The same identity ID was verified on both newly created Work Items.
+Earlier exact display-name lookups returned zero records and were not used to guess a
+person. No unrelated identities were enumerated or disclosed.
