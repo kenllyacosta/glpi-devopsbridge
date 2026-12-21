@@ -82,6 +82,12 @@ metadataCheck($catalog['selected_types']['Task']['fields'][1]['allowed_values'] 
 metadataCheck($catalog['selected_types']['User Story']['states'][1]['category'] === 'Completed');
 metadataCheck(strlen($catalog['snapshot']) === 64);
 metadataCheck($catalog['snapshot'] === metadataClient(new MetadataFixtureTransport())->discover()['snapshot']);
+$changed = new MetadataFixtureTransport();
+$changed->responses[8]['name'] = 'Foreign Project';
+metadataReject(fn () => metadataClient($changed)->discover());
+$changed = new MetadataFixtureTransport();
+$changed->responses[7] = ['count' => 1, 'value' => [['id' => '44444444-4444-4444-8444-444444444444', 'name' => 'Team']]];
+metadataCheck($catalog['snapshot'] !== metadataClient($changed)->discover()['snapshot']);
 
 $fake = new MetadataFixtureTransport();
 $fake->responses[1]['value'][0]['name'] = 'Product Backlog Item';

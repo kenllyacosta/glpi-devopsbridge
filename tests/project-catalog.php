@@ -133,5 +133,32 @@ catalogReject(fn() => catalogRead($fake));
 $fake = new ProjectCatalogFixture();
 $fake->responses[1]['children'] = array_map(fn($id) => catalogNode($id, 'area', 'Node' . $id), range(100, 1123));
 catalogReject(fn() => catalogRead($fake));
+$fake = new ProjectCatalogFixture();
+$fake->responses[1]['children'] = array_map(fn($id) => catalogNode($id, 'area', 'Node' . $id), range(100, 1122));
+catalogCheck(count(catalogRead($fake)['areas']) === 1024);
+$fake = new ProjectCatalogFixture();
+$fake->responses[1]['children'][0]['name'] = str_repeat('a', 255);
+catalogReject(fn() => catalogRead($fake));
+$fake = new ProjectCatalogFixture();
+$fake->responses[1]['children'][0]['name'] = 'Équipe QA';
+catalogCheck(catalogRead($fake)['areas'][1]['path'] === 'Synthetic Project\\Équipe QA');
+
+foreach ([1000, 1001] as $total) {
+    $fake = new ProjectCatalogFixture();
+    $trees = array_slice($fake->responses, 1);
+    $fake->responses = [];
+    $rows = [];
+    for ($id = 1; $id <= $total; ++$id) $rows[] = ['id' => catalogGuid($id), 'name' => 'Team ' . $id];
+    foreach (array_chunk($rows, 100) as $chunk) $fake->responses[] = ['count' => count($chunk), 'value' => $chunk];
+    if ($total === 1000) $fake->responses[] = ['count' => 0, 'value' => []];
+    $fake->responses = array_merge($fake->responses, $trees);
+    if ($total === 1000) {
+        catalogCheck(count(catalogRead($fake)['teams']) === 1000);
+        catalogCheck(count($fake->requests) === 13);
+    } else {
+        catalogReject(fn() => catalogRead($fake));
+        catalogCheck(count($fake->requests) === 11);
+    }
+}
 
 echo "PASS: $checks bounded project team/path catalog checks; synthetic GET responses only.\n";
