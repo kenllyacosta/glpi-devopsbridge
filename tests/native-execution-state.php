@@ -3,15 +3,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 if (PHP_SAPI !== 'cli' || getenv('DEVOPSBRIDGE_DISPOSABLE_LAB') !== 'YES') exit(2);
 $root = getenv('GLPI_ROOT');
-if ($root !== '/var/www/devopsbridge-lab/glpi' || getenv('GLPI_CONFIG_DIR') !== $root . '/tests/config'
-    || getenv('GLPI_VAR_DIR') !== $root . '/tests/files') exit(2);
+if (!in_array($root, ['/var/www/devopsbridge-lab/glpi', '/var/www/glpi'], true)) exit(2);
+$config = $root === '/var/www/glpi' ? '/var/glpi/devopsbridge-qa/config' : $root . '/tests/config';
+$files = $root === '/var/www/glpi' ? '/var/glpi/devopsbridge-qa/files' : $root . '/tests/files';
+if (getenv('GLPI_CONFIG_DIR') !== $config || getenv('GLPI_VAR_DIR') !== $files) exit(2);
 require $root . '/vendor/autoload.php';
 global $kernel, $DB, $CFG_GLPI;
 $kernel = new Glpi\Kernel\Kernel(); $kernel->boot();
-if (GLPI_VERSION !== '12.0.3' || $DB->dbdefault !== 'devopsbridge_catalog_lifecycle'
+if (GLPI_VERSION !== '12.0.3'
+    || $DB->dbdefault !== ($root === '/var/www/glpi' ? 'devopsbridge_container' : 'devopsbridge_catalog_lifecycle')
     || getenv('DEVOPSBRIDGE_TEST_DATABASE') !== $DB->dbdefault || $DB->isReplica()) exit(2);
 $class = new ReflectionClass(GlpiPlugin\Devopsbridge\NativeExecutionState::class);
-if (realpath($class->getFileName()) !== $root . '/plugins/devopsbridge/src/NativeExecutionState.php') exit(2);
+$installed = realpath(Plugin::getPhpDir('devopsbridge'));
+if (!in_array($installed, [$root . '/plugins/devopsbridge', '/var/glpi/marketplace/devopsbridge'], true)
+    || realpath($class->getFileName()) !== $installed . '/src/NativeExecutionState.php') exit(2);
 $plugin = new Plugin();
 if (!$plugin->getFromDBByCrit(['directory' => 'devopsbridge']) || (int) $plugin->fields['state'] !== Plugin::ACTIVATED) exit(2);
 $originalPlugin = $plugin->fields;

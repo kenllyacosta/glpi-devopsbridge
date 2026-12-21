@@ -150,6 +150,19 @@ source tools/lab/container-rotation.sh | tee "$work/evidence/rotation.txt"
   GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
   DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-rich-text.php \
   | tee "$work/evidence/rich-text.txt"
+mkdir -p "$work/delivery-qa/tests" "$work/delivery-qa/tools"
+cp tests/linked-delivery.php tests/native-linked-delivery.php tests/native-execution-state.php \
+  tests/native-container-delivery-fixture.php "$work/delivery-qa/tests/"
+cp tools/bootstrap.php "$work/delivery-qa/tools/"
+find "$work/delivery-qa" -type d -exec chmod 755 {} +
+find "$work/delivery-qa" -type f -exec chmod 644 {} +
+docker cp "$work/delivery-qa" "$glpi_container:/tmp/devopsbridge-delivery-qa"
+for delivery_probe in native-linked-delivery native-execution-state native-container-delivery-fixture; do
+  "${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
+    GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
+    DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php \
+    "/tmp/devopsbridge-delivery-qa/tests/$delivery_probe.php" | tee "$work/evidence/$delivery_probe.txt"
+done
 if [[ -d test-results ]]; then mv -- test-results "$work/evidence/prior-browser-results"; fi
 browser_started=1
 DEVOPSBRIDGE_CONTAINER_QA=YES npx playwright test --config=playwright.container.config.mjs \

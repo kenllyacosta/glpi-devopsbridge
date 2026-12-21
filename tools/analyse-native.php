@@ -11,7 +11,7 @@ if (!is_dir($temporaryDirectory) && !mkdir($temporaryDirectory, 0700, true)) {
 }
 $configuration = $temporaryDirectory . '/phpstan-native.neon';
 file_put_contents($configuration, "parameters:\n    level: 1\n    scanDirectories:\n"
-    . "        - /var/www/devopsbridge-lab/glpi/src\n    bootstrapFiles:\n"
+    . "        - /var/www/devopsbridge-lab/glpi/src\n        - " . $projectRoot . "/src\n    bootstrapFiles:\n"
     . '        - ' . $projectRoot . "/tools/phpstan-native-bootstrap.php\n");
 chdir($projectRoot);
 $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($projectRoot . '/vendor/phpstan/phpstan/phpstan')
