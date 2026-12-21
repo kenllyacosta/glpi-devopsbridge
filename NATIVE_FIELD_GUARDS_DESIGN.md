@@ -54,6 +54,48 @@ activation/deactivation generation must invalidate baselines spanning inactive i
 GLPI calls plugin-specific activate/deactivate functions before changing the plugin state.
 No counter/hook is registered until these lifecycle, concurrency and scope cases pass.
 
+### Global suspension is a separate lifecycle boundary
+
+Verified against pinned GLPI 12.0.3 on 2026-12-21: `Plugin::suspendAllPluginsExecution`
+and `resumeAllPluginsExecution` update core `plugins_execution_mode` through native
+Config. They leave the plugin's own activation state unchanged. `Plugin::doHook`
+returns before dispatch while execution is suspended, so plugin activation/deactivation
+callbacks alone cannot invalidate a baseline spanning that interval. The mandatory
+database-upgrade suspension path also bypasses ordinary Config hooks.
+
+`Config::post_updateItem` records its own native history even when plugin hooks are
+suspended. `Config::getLogTypeID` binds these records to `Config`, item 1; the old value
+contains the setting name. A future guard must bind the exact native setting row,
+raw current mode, retained history witness and a monotonic history identifier, not
+just the current string `on` or a second-resolution date. Missing/changed witnesses,
+queued/unverifiable history, incompatible GLPI versions and backup/restore intervals
+must hold for explicit review. A current configuration value is not proof that hooks
+ran continuously. Privileged direct database edits remain outside a cooperative model.
+
+`tests/native-plugin-suspension.php` has **35 PASS** in the explicitly isolated
+MariaDB VM clone. Two suspend/resume cycles preserve the same setting row/value and
+the plugin's active state while callbacks stop and restart. Native history IDs advance
+even when the fixture clock is identical. The exact original core setting and the
+in-memory probe hook/clock are restored in finally; no ticket, credential or provider
+data is touched. A private coordinated clone database/key backup precedes the probe.
+The initial attempt called a private DB method during its preflight and stopped before
+any mutation; the corrected probe uses public APIs only. MySQL/four-cell qualification,
+retention/recovery cases, cross-process barriers and a production counter remain open.
+
+Private VM evidence: `native-plugin-suspension-attempt-01.log` (preflight failure) and
+`native-plugin-suspension-attempt-02.log` (35 PASS). This is core-behavior research,
+not authorization or acceptance of bidirectional writes.
+
+### Native completion notices need their own scope review
+
+Pinned `ITILFollowup::post_addItem` invokes a private `addToMergedTickets` method,
+which propagates followups to merged tickets. Its ParentStatus trait may reopen
+items unless the caller uses the verified native no-reopen control; pending reasons
+and notification handling add further side effects. Future private completion notices
+must prove scope, permissions, fan-out and state preservation before using this model.
+Setting `is_private` alone is insufficient to prove all of those boundaries. The
+current observation increment creates no followups or automatic ticket transitions.
+
 The eventual operation must freshly authorize actor/entity/connection/project/canonical
 ownership and transfer policy; acquire cooperative and ordered transactional fences before
 the first consistent table read; compare reviewed policy and native revisions; update only
