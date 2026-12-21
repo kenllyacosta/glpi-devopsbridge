@@ -85,6 +85,7 @@ final class TicketTab extends CommonGLPI
         $canCreate = false;
         $canAppend = false;
         $existingParent = null;
+        $htmlFields = [];
         if ($connectionId > 0) {
             try {
                 $policy = new TicketWorkPolicy($ticketId, $connectionId);
@@ -94,6 +95,9 @@ final class TicketTab extends CommonGLPI
                     throw new RuntimeException('Provider metadata expired.');
                 }
                 $templateChoices += NativeTemplateCatalog::choices($policy);
+                foreach (array_keys($catalog['selected_types']) as $type) {
+                    $htmlFields[$type] = WorkItemHtml::references($catalog, $type);
+                }
                 $links = new \GlpiPlugin\Devopsbridge\Persistence\NativeLinkStore($policy->scope(), $policy->authorize(...));
                 try {
                     $parent = $links->linkedParent();
@@ -190,7 +194,7 @@ final class TicketTab extends CommonGLPI
         TemplateRenderer::getInstance()->display('@devopsbridge/ticket.html.twig', [
             'target' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php', 'ticket_id' => $ticketId,
             'connections' => $connections, 'connection_id' => $connectionId, 'forms' => $forms, 'can_create' => $canCreate,
-            'preview' => $preview, 'message' => $message, 'operations' => $operations,
+            'preview' => $preview, 'message' => $message, 'operations' => $operations, 'html_fields' => $htmlFields,
             'task_templates' => $templateChoices, 'can_manage_templates' => Rights::allowed(Rights::CATALOG),
             'templates_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/templates.php',
             'is_append' => $append, 'can_append' => $canAppend, 'existing_parent' => $existingParent,

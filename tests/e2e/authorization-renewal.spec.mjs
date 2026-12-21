@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, expect } from '@playwright/test';
+import { fillNativeText } from '../helpers/work-item-editor.mjs';
 import fs from 'node:fs';
 
 const origin = 'http://192.168.160.143:8088';
@@ -53,7 +54,7 @@ test('stage a child-only approval before credential envelope change', async ({ p
       await creator.goto(ticket + '?tickets_id=6&connections_id=8&batch_mode=append');
       await creator.locator('[name="draft[0][System.Title]"]').fill('[QA] Explicit authorization renewal child');
       for (const description of await creator.locator('[name$="[System.Description]"]').all()) {
-        await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+        await fillNativeText(description, 'Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
       }
       await creator.getByRole('button', { name: 'Preview', exact: true }).click();
       const preview = creator.locator('[data-devopsbridge-preview]');

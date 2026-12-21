@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, expect } from '@playwright/test';
+import { fillNativeText } from '../helpers/work-item-editor.mjs';
 
 const route = '/plugins/devopsbridge/front/ticket.php';
 const headers = { Origin: 'http://192.168.160.143:8088', 'Sec-Fetch-Site': 'same-origin' };
@@ -78,7 +79,7 @@ test('editable preview, explicit approval and real parent/child creation from na
     await expect(page.locator('[name="draft[2][System.Title]"]')).toHaveCount(0);
     await page.locator('[name="draft[1][System.Title]"]').fill('[QA] Edited and approved child');
     for (const description of await page.locator('[name$="[System.Description]"]').all()) {
-      await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+      await fillNativeText(description, 'Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
     }
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     const preview = page.locator('[data-devopsbridge-preview]');

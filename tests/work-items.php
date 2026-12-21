@@ -81,9 +81,9 @@ function workItemReject(callable $call): void
     }
     workItemCheck(false);
 }
-function fixtureGateway(WorkItemFixtureTransport $transport): WorkItemGateway
+function fixtureGateway(WorkItemFixtureTransport $transport, ?Closure $guard = null): WorkItemGateway
 {
-    return new WorkItemGateway(new Connection('sandbox', TEST_PROJECT_GUID), 'Synthetic Project', new EnvironmentToken('entra', 'synthetic'), $transport);
+    return new WorkItemGateway(new Connection('sandbox', TEST_PROJECT_GUID), 'Synthetic Project', new EnvironmentToken('entra', 'synthetic'), $transport, fieldGuard: $guard);
 }
 $fields = ['System.Title' => 'Synthetic task', 'System.Description' => 'Explicit synthetic QA Task description'];
 $fake = new WorkItemFixtureTransport();
@@ -188,4 +188,24 @@ foreach (['User Story', 'Task'] as $requiredType) {
         workItemCheck($deniedTransport->requests === []);
     }
 }
+foreach (['validate', 'create'] as $method) {
+    $guardTransport = new WorkItemFixtureTransport();
+    $guardCalls = 0;
+    $guarded = fixtureGateway($guardTransport, static function (string $type, array $actual) use (&$guardCalls, $fields): void {
+        ++$guardCalls;
+        workItemCheck($type === 'Task' && $actual === $fields);
+        throw new InvalidArgumentException('Synthetic unreviewed HTML rejection');
+    });
+    workItemReject(fn () => $guarded->$method('Task', $fields, TEST_CORRELATION));
+    workItemCheck($guardCalls === 1 && $guardTransport->requests === []);
+}
+$guardTransport = new WorkItemFixtureTransport();
+$guardCalls = 0;
+$guarded = fixtureGateway($guardTransport, static function (string $type, array $actual) use (&$guardCalls, $fields): void {
+    ++$guardCalls;
+    workItemCheck($type === 'Task' && $actual === $fields);
+});
+$guarded->validate('Task', $fields, TEST_CORRELATION);
+$guarded->create('Task', $fields, TEST_CORRELATION);
+workItemCheck($guardCalls === 2 && count($guardTransport->requests) === 3);
 echo "PASS: $checks work item gateway/correlation/scope checks (synthetic responses; no live creates).\n";

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 namespace GlpiPlugin\Devopsbridge\Provider\Azure;
 
+use Closure;
 use GlpiPlugin\Devopsbridge\Contract\AuthenticationProviderInterface;
 use GlpiPlugin\Devopsbridge\Contract\WorkItemGatewayInterface;
 use GlpiPlugin\Devopsbridge\Contract\WorkItemTransportInterface;
@@ -18,6 +19,7 @@ final class WorkItemGateway implements WorkItemGatewayInterface
 
     /** Connection must use the discovered canonical project GUID, never a mutable name.
      * @param array<string, mixed> $limits
+     * @param null|Closure(string, array<string, scalar>): void $fieldGuard
      */
     public function __construct(
         private readonly Connection $connection,
@@ -25,6 +27,7 @@ final class WorkItemGateway implements WorkItemGatewayInterface
         private readonly AuthenticationProviderInterface $authentication,
         private readonly WorkItemTransportInterface $transport = new SecureTransport(),
         private readonly array $limits = [],
+        private readonly ?Closure $fieldGuard = null,
     ) {
         if (!preg_match('/\A[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\z/', $connection->project)) {
             throw new InvalidArgumentException('A canonical project GUID is required before remote writes.');
@@ -34,6 +37,9 @@ final class WorkItemGateway implements WorkItemGatewayInterface
 
     public function validate(string $type, array $fields, string $correlation, ?int $parentId = null): void
     {
+        if ($this->fieldGuard !== null) {
+            ($this->fieldGuard)($type, $fields);
+        }
         $url = $this->createUrl($type, true);
         $document = $this->document($fields, $correlation, $parentId);
         $this->verifyProject();
@@ -52,6 +58,9 @@ final class WorkItemGateway implements WorkItemGatewayInterface
 
     public function create(string $type, array $fields, string $correlation, ?int $parentId = null): CreatedWorkItem
     {
+        if ($this->fieldGuard !== null) {
+            ($this->fieldGuard)($type, $fields);
+        }
         $url = $this->createUrl($type, false);
         $document = $this->document($fields, $correlation, $parentId);
         $this->verifyProject();

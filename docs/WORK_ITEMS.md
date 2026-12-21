@@ -5,6 +5,15 @@ Every new parent and Task requires an explicitly authored `System.Description`, 
 This implements the initial User Story → Tasks flow. It is not the complete 0.2 or 1.0
 acceptance decision. The current version remains 0.1.0-dev while qualification continues.
 
+Discovered HTML fields use GLPI's bundled rich text editor. Description and acceptance
+criteria support emphasis, lists, headings, tables and permitted absolute links. Review
+the sanitized formatted preview before approving. Images, file uploads, embedded media,
+active content, resource styles and relative links are excluded from transfer. Plain-text
+fields retain plain-text controls. HTML descriptions use native required markers and
+server validation so adding/removing draft Tasks remains possible before all fields are
+complete. Previously approved content is never silently sanitized during sending: any
+noncanonical HTML requires a fresh review.
+
 ## Administrator preparation
 
 Create an entity-scoped connection, save credentials, activate it and test connectivity.

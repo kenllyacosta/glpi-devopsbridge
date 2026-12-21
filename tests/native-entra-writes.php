@@ -17,6 +17,7 @@ if (getenv('DEVOPSBRIDGE_ENTRA_WRITE_QA') !== 'YES') exit(2);
 $mode = $argv[1] ?? '';
 if (!in_array($mode, ['prepare', 'faults', 'recover', 'negative', 'cleanup', 'verify-ui'], true)) exit(2);
 $run = getenv('DEVOPSBRIDGE_ENTRA_QA_RUN');
+$rich = getenv('DEVOPSBRIDGE_ENTRA_RICH_TEXT_QA') === 'YES';
 if (!is_string($run) || !preg_match('/\Aqa-[0-9]{8}-[a-z0-9]{1,16}\z/D', $run)) exit(2);
 $checks = 0;
 $stage = 'bootstrap';
@@ -65,7 +66,7 @@ if ($mode === 'prepare') {
     $catalog = $qa->discoverMetadata();
     $check($catalog['parent_supported'] && $catalog['child_supported']);
     $ids = [];
-    foreach ([$ticketName, '[DevOps Bridge QA] Entra UI ' . $run] as $title) {
+    foreach ([$ticketName, '[DevOps Bridge QA] Entra ' . ($rich ? 'rich UI ' : 'UI ') . $run] as $title) {
         $ticket = new Ticket();
         if (!$ticket->getFromDBByCrit(['name' => $title, 'entities_id' => 0])) {
             $id = $ticket->add(['name' => $title, 'content' => 'Synthetic authorized Entra QA. No customer data.',
@@ -165,7 +166,7 @@ $approved = [
 if (in_array($mode, ['recover', 'verify-ui'], true)) {
     $stage = 'existing_operation_read_only';
     if ($mode === 'verify-ui') {
-        $check($ticket->getFromDBByCrit(['name' => '[DevOps Bridge QA] Entra UI ' . $run, 'entities_id' => 0]));
+        $check($ticket->getFromDBByCrit(['name' => '[DevOps Bridge QA] Entra ' . ($rich ? 'rich UI ' : 'UI ') . $run, 'entities_id' => 0]));
         $ticketId = (int) $ticket->fields['id'];
         $policy = new TicketWorkPolicy($ticketId, (int) $qa->fields['id']);
         $store = new NativeWorkStore($policy->scope(), $policy->authorize(...));
@@ -206,6 +207,10 @@ if (in_array($mode, ['recover', 'verify-ui'], true)) {
         if ($mode === 'verify-ui') {
             $check(is_string($item->fields['System.Description'] ?? null)
                 && str_contains($item->fields['System.Description'], 'Synthetic Entra QA'));
+            if ($rich) {
+                $check(str_contains($item->fields['System.Description'], '<strong>')
+                    && str_contains($item->fields['System.Description'], '<ul>'));
+            }
             $check(($item->fields['System.AreaPath'] ?? '') === 'Aslan-Backlog-Central'
                 && ($item->fields['System.IterationPath'] ?? '') === 'Aslan-Backlog-Central');
             $check(($item->fields['Microsoft.VSTS.Common.Priority'] ?? 0) === 2);
@@ -232,6 +237,7 @@ foreach ($approved as $index => &$entry) {
     $entry['fields']['System.Description'] = 'Synthetic Entra QA: ' . ($index === 0
         ? 'verify durable parent creation and preserve its identity during child recovery.'
         : 'verify a real child relation and recovery without duplicate creation.');
+    $entry['fields'] = GlpiPlugin\Devopsbridge\WorkItemHtml::normalize($qa->cachedMetadata(), $entry['type'], $entry['fields']);
 }
 unset($entry);
 $operation = $store->enqueue($approved);

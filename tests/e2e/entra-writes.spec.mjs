@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, expect } from '@playwright/test';
+import { fillNativeText } from '../helpers/work-item-editor.mjs';
 
 test('Entra approved native preview rejects duplicate confirmation and creates one real hierarchy', async ({ page }) => {
   test.setTimeout(180000);
@@ -7,6 +8,7 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const connection = process.env.DEVOPSBRIDGE_ENTRA_QA_CONNECTION;
   const ticket = process.env.DEVOPSBRIDGE_ENTRA_QA_UI_TICKET;
   const run = process.env.DEVOPSBRIDGE_ENTRA_QA_RUN;
+  const rich = process.env.DEVOPSBRIDGE_ENTRA_RICH_TEXT_QA === 'YES';
   if (!/^[1-9][0-9]{0,6}$/.test(connection ?? '') || !/^[1-9][0-9]{0,6}$/.test(ticket ?? '')
       || !/^qa-[0-9]{8}-[a-z0-9]{1,16}$/.test(run ?? '')) throw new Error('Bound synthetic fixtures required');
   await page.goto('/');
@@ -29,8 +31,8 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   await expect(page.locator('input[name="credential"]')).toHaveValue('');
   const route = '/plugins/devopsbridge/front/ticket.php';
   const url = route + '?tickets_id=' + ticket + '&connections_id=' + connection;
-  await page.goto('/front/ticket.form.php?id=' + ticket);
-  await expect(page.getByText('[DevOps Bridge QA] Entra UI ' + run, { exact: true }).first()).toBeVisible();
+  await page.goto('/front/ticket.form.php?id=' + ticket + '&forcetab=' + encodeURIComponent('Ticket$main'));
+  await expect(page.getByText('[DevOps Bridge QA] Entra ' + (rich ? 'rich UI ' : 'UI ') + run, { exact: true }).first()).toBeVisible();
   await page.goto(url);
   const headers = { Origin: 'http://192.168.160.143:8088', 'Sec-Fetch-Site': 'same-origin' };
   const missingDescription = await page.request.post(route, { headers, form: {
@@ -41,7 +43,12 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   await page.goto(url);
   const parent = page.locator('[name="draft[0][System.Title]"]');
   await expect(parent).toHaveValue('');
-  await expect(page.locator('[name="draft[0][System.Description]"]')).toHaveAttribute('required');
+  const description = page.locator('[name="draft[0][System.Description]"]');
+  await expect(description).toHaveAttribute('data-devopsbridge-richtext', '1');
+  await expect.poll(() => description.evaluate(element => Boolean(window.tinymce?.get(element.id)?.initialized))).toBe(true);
+  await expect(description).toHaveAttribute('aria-required', 'true');
+  const descriptionId = await description.getAttribute('id');
+  await expect(page.locator(`label[for="${descriptionId}"] .required`)).toBeVisible();
   await parent.fill('[QA Entra UI] Parent ' + run);
   await page.getByRole('button', { name: 'Add task', exact: true }).click();
   await page.locator('[name="draft[1][System.Title]"]').fill('[QA Entra UI] Initial Task ' + run);
@@ -58,30 +65,45 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
     if (await control.evaluate(element => element.tagName) === 'SELECT') {
       await control.selectOption(value, { force: true });
     } else {
-      await control.fill(value);
+      await fillNativeText(control, value);
     }
     filled.push({ index, reference });
   }
   for (const index of [0, 1]) {
     await complete(index, 'System.Description', index === 0
-      ? 'Synthetic Entra QA: approve an editable preview and create one parent with a verified child. No customer data.'
-      : 'Synthetic Entra QA Task: validate the real parent relation and unique correlation after concurrent form requests.');
+      ? '<p><strong>Synthetic Entra QA</strong>: approve an editable preview and create one parent with a verified child.</p><ul><li>No customer data.</li><li>Preserve reviewed formatting.</li></ul>'
+      : '<p><strong>Synthetic Entra QA Task</strong>: validate the real parent relation and unique correlation.</p><ul><li>Verify concurrent form requests.</li><li>Preserve reviewed formatting.</li></ul>');
     await complete(index, 'System.AreaPath', 'Aslan-Backlog-Central');
     await complete(index, 'System.IterationPath', 'Aslan-Backlog-Central');
     await complete(index, 'System.Tags', 'DevOpsBridge-QA');
     await complete(index, 'Microsoft.VSTS.Common.Priority', '2');
   }
-  await complete(0, 'Microsoft.VSTS.Common.AcceptanceCriteria', 'One approved operation; one User Story and one child Task; each correlation resolves to one item; GLPI ticket stays open.');
+  await complete(0, 'Microsoft.VSTS.Common.AcceptanceCriteria', '<ol><li>One approved operation; one User Story and one child Task.</li><li>Each correlation resolves to one item.</li><li>GLPI ticket stays open.</li></ol>');
   await complete(0, 'Microsoft.VSTS.Scheduling.StoryPoints', '1');
   await complete(1, 'Microsoft.VSTS.Common.Activity', 'Testing');
   await complete(1, 'Microsoft.VSTS.Scheduling.OriginalEstimate', '2');
   await complete(1, 'Microsoft.VSTS.Scheduling.RemainingWork', '2');
   await complete(1, 'Microsoft.VSTS.Scheduling.CompletedWork', '0');
+  const titleBox = await parent.boundingBox();
+  const editorBox = await description.evaluate(element => {
+    const rect = window.tinymce.get(element.id).getContainer().getBoundingClientRect();
+    return { x: rect.x, width: rect.width };
+  });
+  expect(Math.abs(titleBox.x - editorBox.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(titleBox.width - editorBox.width)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: 'Preview', exact: true }).click();
   const preview = page.locator('[data-devopsbridge-preview]');
   await expect(preview).toContainText('System.LinkTypes.Hierarchy-Reverse');
   await expect(preview).toContainText('[QA Entra UI] Edited Task ' + run);
   await expect(preview).not.toContainText('Removed before approval');
+  await expect(preview.locator('[data-devopsbridge-preview-field="System.Description"] strong')).toHaveCount(2);
+  await expect(preview.locator('[data-devopsbridge-preview-field="System.Description"] ul')).toHaveCount(2);
+  await expect(preview.locator('[data-devopsbridge-preview-field="Microsoft.VSTS.Common.AcceptanceCriteria"] ol')).toHaveCount(1);
+  await expect(preview.locator('img, iframe, object')).toHaveCount(0);
+  await expect(page.locator('[data-devopsbridge-ticket] input[type="file"]')).toHaveCount(0);
   const approval = await preview.locator('[name="approval"]').inputValue();
   const form = { tickets_id: ticket, connections_id: connection, action: 'confirm', approval, approved_transfer: '1' };
   const confirmations = await Promise.all([

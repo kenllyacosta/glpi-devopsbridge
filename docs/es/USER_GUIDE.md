@@ -2,6 +2,8 @@
 
 La User Story y cada Task requieren una **Description** redactada y revisada antes del envío. Una descripción vacía, solo espacios o HTML sin texto bloquea la aprobación y la creación. Complete también los campos disponibles del proceso que correspondan: criterios de aceptación, prioridad, estimación, actividad, horas, rutas, etiquetas y un responsable autorizado. Las plantillas incompletas deben completarse en la vista previa; los datos privados del ticket no se copian automáticamente.
 
+Los campos HTML utilizan el editor enriquecido nativo de GLPI. Puede redactar descripciones y criterios con negritas, listas, encabezados, tablas y enlaces permitidos. Revise el formato sanitizado antes de aprobar. La transferencia excluye imágenes, adjuntos, medios embebidos, contenido activo, estilos de recursos y enlaces relativos. Las acciones de agregar y quitar Tasks siguen disponibles mientras completa el borrador.
+
 En la pestaña de configuración del plugin, **Administrar conexiones de Azure DevOps**
 permite crear y editar conexiones por entidad. Seleccione Entra ID y proporcione los GUID
 del inquilino y de la aplicación y su secreto; PAT es una alternativa explícita. Se requiere

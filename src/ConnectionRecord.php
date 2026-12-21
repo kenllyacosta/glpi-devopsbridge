@@ -218,6 +218,9 @@ final class ConnectionRecord extends CommonDBTM
             $catalog['project']['name'],
             $authorized->credentialAuthentication(),
             limits: Config::getConfigurationValues('plugin:devopsbridge'),
+            fieldGuard: static function (string $type, array $fields) use ($catalog): void {
+                WorkItemHtml::assertCanonical($catalog, $type, $fields);
+            },
         );
     }
 

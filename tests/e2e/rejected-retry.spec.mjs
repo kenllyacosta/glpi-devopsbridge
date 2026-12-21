@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { test, expect } from '@playwright/test';
+import { fillNativeText } from '../helpers/work-item-editor.mjs';
 import fs from 'node:fs';
 
 const baseURL = 'http://192.168.160.143:8088';
@@ -42,7 +43,7 @@ test('rejected child is explicitly retried under the same verified parent', asyn
     await technician.getByRole('button', { name: 'Add task', exact: true }).click();
     await technician.locator('[name="draft[1][System.Title]"]').fill('[QA] Retry same approved child');
     for (const description of await technician.locator('[name$="[System.Description]"]').all()) {
-      await description.fill('Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
+      await fillNativeText(description, 'Synthetic QA: verify the approved Work Item operation and its parent-child relationship.');
     }
     await technician.getByRole('button', { name: 'Preview', exact: true }).click();
     await technician.locator('[name="approved_transfer"]').check();
