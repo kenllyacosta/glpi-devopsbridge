@@ -38,7 +38,7 @@ namespace {
         public function request(array $query): object
         {
             $name = $query['FROM']->values[0] ?? null;
-            return new class (['connection_id' => $this->connection, 'lock_owner' => $this->locks[$name] ?? null]) {
+            return new class (['connection_id' => $this->connection, 'lock_owner' => $name === null ? null : ($this->locks[$name] ?? null)]) {
                 public function __construct(private array $row) {}
                 public function current(): array { return $this->row; }
             };

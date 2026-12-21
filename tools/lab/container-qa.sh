@@ -110,6 +110,7 @@ docker cp tests/native-rich-text.php "$glpi_container:/tmp/devopsbridge-native-r
 "${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php /tmp/devopsbridge-native-observations.php /tmp/devopsbridge-native-key-rotation.php
 "${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-ticket-locking.php
 "${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-ticket-mutex.php
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-rich-text.php
 {
   cli plugin:install devopsbridge --username=glpi
   cli plugin:activate devopsbridge
