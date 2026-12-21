@@ -53,6 +53,19 @@ the final candidate before closing this candidate's native connectivity gate.
 
 ## Remaining limits
 
+The first candidate pipeline passed PHP, native lifecycle and all four container
+matrices, but failed its exact GNU gettext comparison before artifact publication.
+The Python-generated MO catalogs preserved translations but had a different binary
+layout. Both catalogs were rebuilt with GNU gettext 0.21 from PO files whose hashes
+matched the working source exactly. Original translations and all twelve added
+messages were reverified. The initial failed pipeline remains part of the evidence.
+
+Container evidence uploads also initially warned that the hidden `.qa-tmp` path
+was excluded. The workflow now includes hidden files only within the scoped
+`container-*/evidence/` path, retains them seven days, and fails if absent. Database
+and key backups remain in the separate `rotation-private` directory outside that
+upload path. Successful evidence upload still requires confirmation in final CI.
+
 CI, exact artifact installation, browser guidance/contrast tests and final-candidate
 native Entra checks remain pending for these changes. Entra work-item writes require
 separate permission authorization and live qualification. Broader roadmap and stable
