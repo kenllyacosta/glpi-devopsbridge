@@ -72,7 +72,8 @@ Back up the GLPI key with the database; database-only recovery cannot recover cr
 Save before testing. **Test connection** reads project identity; it does not create remote
 items, validate write access or import process metadata. It requires an active connection.
 Failures expose a generic message. Tests are limited to one attempt per browser session
-per ten seconds; durable organization-wide quotas remain a stable-release gate.
+per ten seconds. Limits are session-local; they are not durable organization-wide quotas.
+Apply GLPI/reverse-proxy rate policy appropriate to authorized users and provider capacity.
 
 Use HTTPS for real credentials. The private HTTP lab is for synthetic form tests only;
 configure a trusted TLS endpoint or securely provision lab credentials through SSH before

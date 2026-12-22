@@ -1,3 +1,26 @@
+# Current release acceptance
+
+The owner narrowed scope on 2026-12-21; docs/V1_SCOPE.md and docs/TRACEABILITY.md govern
+current acceptance. Older status tables below are historical planning, not today's results.
+The current exact-package decision is RELEASE_ACCEPTANCE_1_0_0.md in the repository root.
+No GitHub Actions runs are used for this candidate, per owner instruction.
+
+Run offline suites with Composer qa and supported PHP binaries. Native reproduction uses
+tools/lab/container-qa.sh with the explicit candidate archive, engine and installation location.
+It includes native-interrupted-upgrade.php (empty split-DDL checkpoint), native-recovery-keys.php
+(verified disposable key only), lifecycle, real DB concurrency, rotation/restore and browser
+checks. The main VM clone has separately guarded paths/database; never substitute production.
+
+The isolated transport harness tools/lab/transport-qa.sh uses a pinned existing Docker image,
+network none, only loopback with public-shaped fixture DNS, empty allowlisted environment,
+read-only copied code and dummy certs, low CPU/memory/PID/file/disk/time limits and scratch-only
+writes. It exercises actual SecureTransport without changing origin/TLS/SSRF policy. It has
+no provider credentials or live egress. Its tests are not shipped in the install archive.
+
+Source security audit, offline tests, synthetic transport, native integration and real Azure
+read/write evidence are different validation layers. Do not relabel one as another.
+
+---
 # Testing and quality gates
 
 CI also emits a separate `devopsbridge-qa-sources` artifact after its prerequisite gates.

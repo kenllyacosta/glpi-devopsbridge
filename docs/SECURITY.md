@@ -1,6 +1,6 @@
 # Security design and verification
 
-The current build is a development scaffold. The following controls are mandatory before
+Version 1.0.0 is subject to exact-package acceptance before distribution. The following controls are mandatory before
 shipping their corresponding capabilities; a design statement is not an audit result.
 
 | Boundary | Required control | Verification |
@@ -21,8 +21,10 @@ login.microsoftonline.com. The transport disables proxies/redirects, validates T
 time/response size and pins a validated public IPv4 DNS address to the TLS connection.
 Private, reserved, multicast, shared-address and link-local addresses are rejected.
 IPv6-only networks and corporate proxies are currently unsupported. Host validation and
-address policy have offline negative tests; live TLS/redirect/oversize fault injection is
-still required for stable acceptance. Additional hosts require individual review.
+address policy have offline negative tests. The actual transport also passed isolated local
+TLS/hostname/redirect/header/body/deadline/JSON fault fixtures without production policy
+overrides. This does not certify a deployed proxy or certificate infrastructure. Additional
+hosts require individual review.
 
 Audit records contain actor/source, entity/connection, action, correlation, result, timestamps
 and redacted field references. Do not log bearer/PAT headers, client secrets, raw webhook bodies,
@@ -41,3 +43,11 @@ The plugin relies on this verified native mechanism rather than a redundant hidd
 The E2E regression submits more than 1,100 fields, expects the native rejection, checks
 unchanged template name/version, then performs a complete valid edit. Body/draft limits,
 native CSRF, scoped authorization and bounded Task/field counts remain independent controls.
+
+## Source review and contact
+
+A standard-profile, multi-reviewer source audit of runtime e7cd798 closed 14 coverage units
+with no surviving confirmed or needs-validation vulnerability candidates. Structured evidence
+is maintained separately from functional QA; this is not a zero-defect or deployment guarantee.
+Report privately to seguridad@aslan.com.do. Version-only candidate promotion requires exact
+package acceptance and preserves the audit's source/runtime limits.

@@ -1,14 +1,12 @@
 # Security policy
 
-No version is supported for production yet. Development builds receive best-effort fixes.
+Public security contact: **seguridad@aslan.com.do** (approved by the owner).
+Send vulnerability reports privately to this address. Do not disclose credentials, customer
+data or exploitable details in public issues. Include affected plugin/GLPI/PHP versions,
+impact, synthetic reproduction and proposed mitigation. Do not send production tokens.
 
-Do not disclose credentials, customer data or exploitable details in public issues.
-Use the repository's private vulnerability reporting facility once the public repository
-is configured. If unavailable, request a private reporting channel without including
-sensitive details. A dedicated public security contact must be set before release.
-
-Reports should identify affected version, impact, synthetic reproduction and suggested
-mitigation. Maintainers triage severity, coordinate remediation and publish advisories
-after a coordinated disclosure decision. Response SLAs are not yet established.
-
-High or critical unresolved findings block stable release. See [security design](docs/SECURITY.md).
+Security fixes target the current 1.0.x line once published with an approved acceptance report.
+Unapproved local QA archives are not production distribution. Report compatibility
+only for the GLPI patches explicitly declared by the package. Community support has no SLA.
+Maintainers triage severity, coordinate remediation and disclose advisories after a coordinated
+decision. High/critical unresolved findings block stable promotion. See docs/SECURITY.md.

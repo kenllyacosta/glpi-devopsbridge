@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Development publication proposal only; public URL availability is not yet qualified. -->
+<!-- Prepared publication proposal only; public URL availability is not yet qualified. -->
 <root>
   <name>DevOps Bridge</name>
   <key>devopsbridge</key>
-  <state>alpha</state>
+  <state>stable</state>
   <logo>https://raw.githubusercontent.com/kenllyacosta/glpi-devopsbridge/main/logo.png</logo>
   <description>
     <short>
@@ -12,9 +12,9 @@
       <fr>Intégration GLPI par entité avec Azure DevOps Boards et indicateurs locaux.</fr>
     </short>
     <long>
-      <en>Create reviewed parent Work Items and real child Tasks from tickets, use templates, link existing items, recover partial creation and consult retained progress, bounded delivery summaries and a permission-aware local dashboard. Entra ID and limited PAT authentication are supported. Zabbix, bidirectional sync, webhooks and deployment approval gates are deferred. Development candidate; not approved for production or Marketplace.</en>
-      <es>Permite revisar y crear elementos padre y Tasks hijas desde tickets, usar plantillas, vincular elementos existentes, recuperar creaciones parciales y consultar avance guardado, resúmenes de entregas y un panel local con permisos. Admite Entra ID y PAT limitado. Zabbix, sincronización bidireccional, webhooks y aprobación de despliegues se aplazan. Candidata de desarrollo sin aprobación de producción ni Marketplace.</es>
-      <fr>Création révisée d’éléments parents et Tasks enfants depuis les tickets, modèles, liens existants, reprise partielle, progression conservée, résumés de livraison et tableau local respectant les droits. Authentification Entra ID et PAT limité. Zabbix, synchronisation bidirectionnelle, webhooks et approbation des déploiements reportés. Candidate de développement sans approbation de production ni Marketplace.</fr>
+      <en>Create reviewed parent Work Items and real child Tasks from tickets, use templates, link existing items, recover partial creation and consult retained progress, bounded delivery summaries and a permission-aware local dashboard. Entra ID and limited PAT authentication are supported. Zabbix, bidirectional sync, webhooks and deployment approval gates are deferred. Use the exact-package acceptance report and official release; Marketplace approval is not implied.</en>
+      <es>Permite revisar y crear elementos padre y Tasks hijas desde tickets, usar plantillas, vincular elementos existentes, recuperar creaciones parciales y consultar avance guardado, resúmenes de entregas y un panel local con permisos. Admite Entra ID y PAT limitado. Zabbix, sincronización bidireccional, webhooks y aprobación de despliegues se aplazan. Consulte el informe de aceptación y la publicación oficial; no implica aprobación de Marketplace.</es>
+      <fr>Création révisée d’éléments parents et Tasks enfants depuis les tickets, modèles, liens existants, reprise partielle, progression conservée, résumés de livraison et tableau local respectant les droits. Authentification Entra ID et PAT limité. Zabbix, synchronisation bidirectionnelle, webhooks et approbation des déploiements reportés. Consulter le rapport d’acceptation et la publication officielle ; aucune approbation Marketplace n’est implicite.</fr>
     </long>
   </description>
   <homepage>https://github.com/kenllyacosta/glpi-devopsbridge</homepage>
@@ -25,9 +25,9 @@
   <authors><author>ASOTECH</author></authors>
   <versions>
     <version>
-      <num>0.1.0-dev</num>
+      <num>1.0.0</num>
       <compatibility>&gt;=12.0.3 &lt;12.0.4</compatibility>
-      <download_url>https://github.com/kenllyacosta/glpi-devopsbridge/releases/download/0.1.0-dev/glpi-devopsbridge-0.1.0-dev.tar.gz</download_url>
+      <download_url>https://github.com/kenllyacosta/glpi-devopsbridge/releases/download/1.0.0/glpi-devopsbridge-1.0.0.tar.gz</download_url>
     </version>
   </versions>
   <langs><lang>en_GB</lang><lang>es_ES</lang><lang>fr_FR</lang></langs>

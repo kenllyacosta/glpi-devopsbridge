@@ -4,10 +4,10 @@
 
 Generic, modular integration of GLPI 12 with Azure DevOps Services, by ASOTECH.
 Technical directory: `devopsbridge`. Namespace: `GlpiPlugin\Devopsbridge`.
-License: GPL-3.0-or-later. Current development version: **0.1.0-dev**.
+License: GPL-3.0-or-later. Prepared version: **1.0.0**.
 
-**Development candidate: HOLD for production and publication.** No stable release,
-Marketplace approval or full-product certification is claimed.
+Release qualification and publication status are recorded in the repository acceptance report.
+Local QA archives are not approved distribution. Marketplace approval is not implied.
 The proposed name remains provisional pending catalog confirmation.
 
 The owner's revised [1.0 scope](docs/V1_SCOPE.md) retains current Boards/connection/manual
@@ -66,7 +66,7 @@ curl and mbstring. GLPI 12 requires a 64-bit PHP installation,
 its own mandatory extensions and MySQL 8.0+ or MariaDB 10.11+.
 Native evidence now includes the traditional VM and four official-image Docker scenarios
 covering MySQL 8.4 / MariaDB 10.11 and both plugin locations. This does not certify every
-GLPI/PHP/database patch or complete the stable feature roadmap.
+GLPI/PHP/database patch or imply approval of deferred features.
 
 ```sh
 composer install

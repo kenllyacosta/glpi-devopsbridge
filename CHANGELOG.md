@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.1.0-dev — Unreleased
+## 1.0.0 — Prepared 2026-12-21
+
+- Freeze the owner-approved Boards/connections/templates/manual-observation/delivery-read/dashboard scope.
+- Complete source security review and isolated production-transport TLS/redirect/size/deadline fault checks.
+- Add native interrupted additive-upgrade and missing/mismatched-key/quarantine recovery regression tests.
+- Establish the approved public security contact and reconcile release acceptance evidence.
+- Keep Zabbix, bidirectional sync, hooks/polling, deployment gates and routing administration deferred.
+- Qualification and publication status are governed by the exact-package acceptance report; no Marketplace approval is implied.
+
+## 0.1.0-dev — Development history
 
 - Add a local permission-aware dashboard with entity, recorded-project and UTC-period
   filters, shared-parent deduplication, explicit unknown data and bounded/rate-limited reads.

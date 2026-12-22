@@ -1,6 +1,6 @@
 # Instalación en laboratorio
 
-Estado: esqueleto experimental 0.1.0-dev. Se probaron instalación, activación,
+Versión preparada: 1.0.0. Verifique el SHA-256 y el informe de aceptación de la publicación oficial; un paquete local de QA no equivale a una publicación aprobada. Se probaron instalación, activación,
 reinstalación, desactivación y desinstalación en una VM con GLPI 12.0.3. Consulte
 [el informe](../VM_QA_REPORT.md). No usar sistemas ni credenciales productivas.
 

@@ -1,7 +1,7 @@
 {
   "name": "devopsbridge-qa",
   "private": true,
-  "version": "0.1.0-dev",
+  "version": "1.0.0",
   "description": "Development-only native GLPI UI tests; never shipped in plugin archives",
   "scripts": {"test:package": "node --test tests/package.test.mjs", "test:e2e": "playwright test"},
   "devDependencies": {"@playwright/test": "1.66.1"}
