@@ -19,9 +19,10 @@ openssl req -newkey rsa:2048 -nodes -subj '/CN=dev.azure.com' \
 printf 'subjectAltName=DNS:dev.azure.com\nextendedKeyUsage=serverAuth\n' > "$private/extensions"
 openssl x509 -req -in "$private/server.csr" -CA "$private/ca.pem" -CAkey "$private/ca.key" \
   -CAcreateserial -days 1 -extfile "$private/extensions" -out "$private/server.pem" >/dev/null 2>&1
-mkdir "$private/fixture"
+mkdir "$private/fixture" "$private/empty-app-data"
 cp "$private/ca.pem" "$private/server.pem" "$private/server.key" "$private/fixture/"
 chmod 755 "$private/fixture"
+chmod 555 "$private/empty-app-data"
 chmod 644 "$private/fixture/"*
 mkdir -p "$private/source/src" "$private/source/tests" "$private/source/tools"
 cp -R "$root/src/." "$private/source/src/"
@@ -33,17 +34,18 @@ container=''
 cleanup() {
   status=$?
   trap - EXIT
-  if [[ -n "$container" ]]; then sudo -n docker rm -f "$container" >/dev/null; fi
+  if [[ -n "$container" ]]; then sudo -n docker rm -fv "$container" >/dev/null; fi
   exit "$status"
 }
 trap cleanup EXIT
-container="$(sudo -n docker run -d --name "$name" --network none --read-only --user 65534:65534 \
+container="$(sudo -n docker run -d --name "$name" --network none --read-only --ipc none --user 65534:65534 \
   --cap-drop ALL --security-opt no-new-privileges --cpus 1 --memory 128m --memory-swap 128m \
   --pids-limit 32 --ulimit nofile=64:64 --ulimit fsize=1048576:1048576 \
   --sysctl net.ipv4.ip_unprivileged_port_start=0 --tmpfs /scratch:rw,noexec,nosuid,nodev,size=16m,mode=1777 \
   --add-host dev.azure.com:8.8.8.8 --add-host login.microsoftonline.com:8.8.8.8 \
   --mount "type=bind,src=$private/source,dst=/source,readonly" \
   --mount "type=bind,src=$private/fixture,dst=/fixture,readonly" \
+  --mount "type=bind,src=$private/empty-app-data,dst=/var/glpi,readonly" \
   --entrypoint /usr/bin/env "$image" -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/scratch TMPDIR=/scratch \
   DEVOPSBRIDGE_ISOLATED_TRANSPORT=YES sh -c \
   'set -eu; sleep 3; php -d memory_limit=32M /source/tests/transport-tls-server.php & responder=$!; trap "kill $responder 2>/dev/null || true" EXIT; sleep 1; php -d memory_limit=32M -d curl.cainfo=/fixture/ca.pem /source/tests/secure-transport-loopback.php; test ! -e /scratch/redirect-followed; php -d memory_limit=32M -d curl.cainfo=/etc/ssl/certs/ca-certificates.crt /source/tests/secure-transport-loopback.php untrusted; echo "PASS: redirect target never requested; empty environment, read-only source and isolated loopback only."')"

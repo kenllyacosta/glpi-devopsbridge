@@ -1,3 +1,5 @@
+> Historical increment: see RELEASE_ACCEPTANCE_1_0_0.md for the final prepared1.0.0 package and current GO/HOLD decision. Original evidence below is retained.
+
 # Dashboard and distribution qualification — 2026-12-21
 
 Decision: **GO for this development increment; HOLD for stable publication.**
