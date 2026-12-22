@@ -1,22 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Development draft only. Public URLs and approved releases intentionally absent. -->
+<!-- Development publication proposal only; public URL availability is not yet qualified. -->
 <root>
   <name>DevOps Bridge</name>
   <key>devopsbridge</key>
-  <state>development</state>
+  <state>alpha</state>
+  <logo>https://raw.githubusercontent.com/kenllyacosta/glpi-devopsbridge/main/logo.png</logo>
   <description>
     <short>
-      <en>Modular integration between GLPI and Azure DevOps Services.</en>
-      <es>Integración modular entre GLPI y Azure DevOps Services.</es>
-      <fr>Intégration modulaire entre GLPI et Azure DevOps Services.</fr>
+      <en>Entity-scoped GLPI integration with Azure DevOps Boards and local indicators.</en>
+      <es>Integración de GLPI por entidad con Azure DevOps Boards e indicadores locales.</es>
+      <fr>Intégration GLPI par entité avec Azure DevOps Boards et indicateurs locaux.</fr>
     </short>
     <long>
-      <en>Development scaffold. Not ready for production or Marketplace submission.</en>
+      <en>Create reviewed parent Work Items and real child Tasks from tickets, use templates, link existing items, recover partial creation and consult retained progress, bounded delivery summaries and a permission-aware local dashboard. Entra ID and limited PAT authentication are supported. Zabbix, bidirectional sync, webhooks and deployment approval gates are deferred. Development candidate; not approved for production or Marketplace.</en>
+      <es>Permite revisar y crear elementos padre y Tasks hijas desde tickets, usar plantillas, vincular elementos existentes, recuperar creaciones parciales y consultar avance guardado, resúmenes de entregas y un panel local con permisos. Admite Entra ID y PAT limitado. Zabbix, sincronización bidireccional, webhooks y aprobación de despliegues se aplazan. Candidata de desarrollo sin aprobación de producción ni Marketplace.</es>
+      <fr>Création révisée d’éléments parents et Tasks enfants depuis les tickets, modèles, liens existants, reprise partielle, progression conservée, résumés de livraison et tableau local respectant les droits. Authentification Entra ID et PAT limité. Zabbix, synchronisation bidirectionnelle, webhooks et approbation des déploiements reportés. Candidate de développement sans approbation de production ni Marketplace.</fr>
     </long>
   </description>
+  <homepage>https://github.com/kenllyacosta/glpi-devopsbridge</homepage>
+  <download>https://github.com/kenllyacosta/glpi-devopsbridge/releases</download>
+  <issues>https://github.com/kenllyacosta/glpi-devopsbridge/issues</issues>
+  <readme>https://raw.githubusercontent.com/kenllyacosta/glpi-devopsbridge/main/README.md</readme>
+  <changelog>https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/CHANGELOG.md</changelog>
   <authors><author>ASOTECH</author></authors>
-  <versions />
+  <versions>
+    <version>
+      <num>0.1.0-dev</num>
+      <compatibility>&gt;=12.0.3 &lt;12.0.4</compatibility>
+      <download_url>https://github.com/kenllyacosta/glpi-devopsbridge/releases/download/0.1.0-dev/glpi-devopsbridge-0.1.0-dev.tar.gz</download_url>
+    </version>
+  </versions>
   <langs><lang>en_GB</lang><lang>es_ES</lang><lang>fr_FR</lang></langs>
   <license>GPL-3.0-or-later</license>
-  <screenshots />
+  <tags><en><tag>Azure DevOps</tag><tag>Work Items</tag><tag>Dashboard</tag></en><es><tag>Azure DevOps</tag><tag>Tickets</tag></es><fr><tag>Azure DevOps</tag><tag>Tickets</tag></fr></tags>
+  <screenshots>
+    <screenshot>https://raw.githubusercontent.com/kenllyacosta/glpi-devopsbridge/main/screenshots/configuration-desktop.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/kenllyacosta/glpi-devopsbridge/main/screenshots/configuration-mobile.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/kenllyacosta/glpi-devopsbridge/main/screenshots/configuration-spanish-dark.png</screenshot>
+  </screenshots>
 </root>

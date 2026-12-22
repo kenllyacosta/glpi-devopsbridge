@@ -1,3 +1,5 @@
+> Historical scope: the owner's later decision explicitly defers Zabbix and other unfinished epics. See docs/V1_SCOPE.md and DASHBOARD_MARKETPLACE_QA.md for current scope and evidence. This earlier report is retained without rewriting its historical acceptance results.
+
 # Stable 1.0 acceptance reconciliation — 2026-12-21
 
 Decision: **HOLD**. This is a reconciliation of committed requirements, not a reduced

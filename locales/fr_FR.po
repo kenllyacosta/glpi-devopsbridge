@@ -574,3 +574,93 @@ msgstr "Date de création"
 
 msgid "Finished at"
 msgstr "Date de fin"
+
+msgid "Integration dashboard"
+msgstr "Tableau de bord de l’intégration"
+
+msgid "Indicators use authorized local tickets and retained observations. Opening this page makes no external requests."
+msgstr "Les indicateurs utilisent les tickets locaux autorisés et les observations conservées. Cette page n’effectue aucune requête externe."
+
+msgid "From (UTC)"
+msgstr "Du (UTC)"
+
+msgid "To (UTC)"
+msgstr "Au (UTC)"
+
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+msgid "Period selects ticket creation dates. Choose one exact entity and connection/project; shorten the period if the query exceeds its budget."
+msgstr "La période filtre les dates de création des tickets. Choisissez une entité et une connexion/projet ; réduisez la période si la requête dépasse sa limite."
+
+msgid "Connection configuration"
+msgstr "Configuration de la connexion"
+
+msgid "Generated at"
+msgstr "Généré le"
+
+msgid "Active configuration is not a live connectivity or service-health test."
+msgstr "Une configuration active ne constitue pas un test de connectivité ou de santé en temps réel."
+
+msgid "Visible tickets in period"
+msgstr "Tickets visibles dans la période"
+
+msgid "Tickets linked to this connection"
+msgstr "Tickets liés à cette connexion"
+
+msgid "Unlinked open tickets"
+msgstr "Tickets ouverts non liés"
+
+msgid "Observed open parent Work Items"
+msgstr "Éléments parents ouverts observés"
+
+msgid "Observed completed parent Work Items"
+msgstr "Éléments parents terminés observés"
+
+msgid "Observed pending Tasks"
+msgstr "Tasks en attente observées"
+
+msgid "Observed completed Tasks"
+msgstr "Tasks terminées observées"
+
+msgid "Parents without usable observations"
+msgstr "Parents sans observations exploitables"
+
+msgid "Pending Work Item operations"
+msgstr "Opérations de Work Items en attente"
+
+msgid "Operations requiring review"
+msgstr "Opérations nécessitant une vérification"
+
+msgid "Timing and evidence"
+msgstr "Délais et preuves"
+
+msgid "Mean time to integration intent (seconds)"
+msgstr "Délai moyen jusqu’à l’intention d’intégration (secondes)"
+
+msgid "Mean time to ticket resolution (seconds)"
+msgstr "Délai moyen de résolution du ticket (secondes)"
+
+msgid "Oldest included observation (UTC)"
+msgstr "Observation incluse la plus ancienne (UTC)"
+
+msgid "Unavailable"
+msgstr "Indisponible"
+
+msgid "Work Item counts use retained process completion categories, not guessed state names. Missing evidence remains unknown; shared parents are counted once."
+msgstr "Les comptes utilisent les catégories de fin du processus conservé. Les données absentes restent inconnues ; les parents partagés sont comptés une seule fois."
+
+msgid "Deployment results and executed-change indicators are unavailable in this version. No success is inferred from missing data."
+msgstr "Les résultats de déploiement et les changements exécutés ne sont pas disponibles dans cette version. L’absence de données n’indique pas une réussite."
+
+msgid "Dashboard unavailable. Review permissions and filters, or select a shorter period."
+msgstr "Tableau de bord indisponible. Vérifiez les droits et les filtres ou choisissez une période plus courte."
+
+msgid "All recorded projects"
+msgstr "Tous les projets enregistrés"
+
+msgid "Recorded project GUID"
+msgstr "GUID du projet enregistré"
+
+msgid "Connection project setting"
+msgstr "Projet configuré dans la connexion"

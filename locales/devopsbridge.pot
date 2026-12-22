@@ -574,3 +574,93 @@ msgstr ""
 
 msgid "Finished at"
 msgstr ""
+
+msgid "Integration dashboard"
+msgstr ""
+
+msgid "Indicators use authorized local tickets and retained observations. Opening this page makes no external requests."
+msgstr ""
+
+msgid "From (UTC)"
+msgstr ""
+
+msgid "To (UTC)"
+msgstr ""
+
+msgid "Apply filters"
+msgstr ""
+
+msgid "Period selects ticket creation dates. Choose one exact entity and connection/project; shorten the period if the query exceeds its budget."
+msgstr ""
+
+msgid "Connection configuration"
+msgstr ""
+
+msgid "Generated at"
+msgstr ""
+
+msgid "Active configuration is not a live connectivity or service-health test."
+msgstr ""
+
+msgid "Visible tickets in period"
+msgstr ""
+
+msgid "Tickets linked to this connection"
+msgstr ""
+
+msgid "Unlinked open tickets"
+msgstr ""
+
+msgid "Observed open parent Work Items"
+msgstr ""
+
+msgid "Observed completed parent Work Items"
+msgstr ""
+
+msgid "Observed pending Tasks"
+msgstr ""
+
+msgid "Observed completed Tasks"
+msgstr ""
+
+msgid "Parents without usable observations"
+msgstr ""
+
+msgid "Pending Work Item operations"
+msgstr ""
+
+msgid "Operations requiring review"
+msgstr ""
+
+msgid "Timing and evidence"
+msgstr ""
+
+msgid "Mean time to integration intent (seconds)"
+msgstr ""
+
+msgid "Mean time to ticket resolution (seconds)"
+msgstr ""
+
+msgid "Oldest included observation (UTC)"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Work Item counts use retained process completion categories, not guessed state names. Missing evidence remains unknown; shared parents are counted once."
+msgstr ""
+
+msgid "Deployment results and executed-change indicators are unavailable in this version. No success is inferred from missing data."
+msgstr ""
+
+msgid "Dashboard unavailable. Review permissions and filters, or select a shorter period."
+msgstr ""
+
+msgid "All recorded projects"
+msgstr ""
+
+msgid "Recorded project GUID"
+msgstr ""
+
+msgid "Connection project setting"
+msgstr ""

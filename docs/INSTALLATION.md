@@ -23,7 +23,7 @@ disable/reactivation and uninstall/reinstall passed on a GLPI 12.0.3 VM; see
    plugin schema marker and HTTP defaults are removed,
    GLPI data is intact and no remote calls are made. Reinstall to verify repeatability.
 
-The current lifecycle writes `schema_version=0.1.3` in the native
+The current lifecycle writes `schema_version=0.1.8` in the native
 `plugin:devopsbridge` config context and creates `glpi_plugin_devopsbridge_connectionrecords`
 idempotently, adds metadata/type/transfer fields, initializes separate profile rights and
 creates `workoperations`/`worknodes` for encrypted approved operations.

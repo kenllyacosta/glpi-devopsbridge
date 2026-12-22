@@ -1,6 +1,7 @@
 # Optional Zabbix maintenance
 
-Status: planned for 0.7; no Zabbix requests or dependency are present.
+Status: explicitly deferred beyond 1.0 by the owner on 2026-12-21. No Zabbix requests,
+endpoint, schema, credential or dependency are shipped. The design below is future work.
 
 Flow: revalidate the approved GLPI change and deployment → resolve only explicitly authorized
 hosts → create a bounded maintenance with data collection enabled → run the authorized

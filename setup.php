@@ -40,7 +40,7 @@ function plugin_init_devopsbridge(): void
     ];
     \Glpi\Http\Firewall::addPluginStrategyForLegacyScripts(
         'devopsbridge',
-        '#^/front/(links|authorization|observe)\.php$#',
+        '#^/front/(links|authorization|observe|dashboard)\.php$#',
         \Glpi\Http\Firewall::STRATEGY_CENTRAL_ACCESS
     );
     if (Session::haveRight('config', UPDATE)) {
@@ -60,7 +60,7 @@ function plugin_version_devopsbridge(): array
         'author' => 'ASOTECH',
         'license' => 'GPL-3.0-or-later',
         'homepage' => 'https://github.com/kenllyacosta/glpi-devopsbridge',
-        'requirements' => ['glpi' => ['min' => '12.0.3', 'max' => '12.0.99']],
+        'requirements' => ['glpi' => ['min' => '12.0.3', 'max' => '12.0.4']],
     ];
 }
 
@@ -72,8 +72,7 @@ function plugin_devopsbridge_check_prerequisites(): bool
         && extension_loaded('curl')
         && extension_loaded('mbstring')
         && defined('GLPI_VERSION')
-        && version_compare(GLPI_VERSION, '12.0.3', '>=')
-        && version_compare(GLPI_VERSION, '12.0.99', '<');
+        && GLPI_VERSION === '12.0.3';
 }
 
 function plugin_devopsbridge_check_config(): bool

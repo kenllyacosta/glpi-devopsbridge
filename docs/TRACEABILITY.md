@@ -1,6 +1,9 @@
 # Requirements → implementation → tests → evidence
 
 Source requirement IDs refer to sections 1–22 of the project specification.
+The owner revised the stable scope on 2026-12-21: [V1_SCOPE.md](V1_SCOPE.md) supersedes
+the original functional commitment below. Deferred epics remain future product requirements,
+not missing 1.0 features. Security/QA/distribution requirements remain mandatory.
 `DESIGN` means documented, not implemented; `PARTIAL` never means accepted.
 
 | Requirement | Stories | Implementation / design | Required verification | Current evidence/status |

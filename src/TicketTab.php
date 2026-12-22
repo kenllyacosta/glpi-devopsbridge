@@ -192,6 +192,8 @@ final class TicketTab extends CommonGLPI
             $forms = [];
         }
         TemplateRenderer::getInstance()->display('@devopsbridge/ticket.html.twig', [
+            'dashboard_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/dashboard.php?entities_id='
+                . (int) $ticket->fields['entities_id'] . '&connections_id=' . $connectionId,
             'target' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php', 'ticket_id' => $ticketId,
             'connections' => $connections, 'connection_id' => $connectionId, 'forms' => $forms, 'can_create' => $canCreate,
             'preview' => $preview, 'message' => $message, 'operations' => $operations, 'html_fields' => $htmlFields,

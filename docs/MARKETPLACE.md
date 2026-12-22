@@ -4,6 +4,8 @@ Checked 2026-12-19 against the [developer tutorial](https://glpi-developer-docum
 [example metadata](https://github.com/pluginsGLPI/example/blob/main/example.xml) and
 [catalog](https://plugins.glpi-project.org/). Recheck requirements immediately before submission.
 Catalog listing does not imply Marketplace acceptance. No submission has been made.
+Scope revised by the owner on 2026-12-21: [V1_SCOPE.md](V1_SCOPE.md). Zabbix and the
+unfinished automation/deployment modules are deferred, not advertised as available.
 Rechecked the current developer tutorial on 2026-12-20. Exact-name catalog search returned
 no indexed match, but direct catalog access failed through the research tool; this does not
 confirm name availability. Maintainer/name confirmation remains pending.
@@ -13,17 +15,17 @@ confirm name availability. Maintainer/name confirmation remains pending.
 | Unique technical key and public identity | Catalog/name rules | devopsbridge proposed | PENDING maintainer/name confirmation |
 | Public open-source repository and license | Official tutorial | GPL-3.0-or-later; standard LICENSE; kenllyacosta/glpi-devopsbridge exists privately | PARTIAL; public visibility deferred until authorized stable publication gates pass |
 | setup.php, hook.php, native namespace | Developer API | native GLPI 12.0.3 lifecycle/probes | PASS for tested development scaffold |
-| GLPI constraints and prerequisites | Developer API | 12.0.3 ≤ GLPI <12.0.99; PHP 8.3–8.5 | Native VM baseline 12.0.3; broader runtime matrix pending |
+| GLPI constraints and prerequisites | Developer API | Only GLPI 12.0.3; PHP 8.3–8.5 | Exact patch declaration; additional patches require qualification before widening |
 | Raw publicly reachable XML | Catalog | devopsbridge.xml draft | BLOCKED public URLs absent |
-| XML root/name/key/description/authors | Example structure | English/Spanish/French short text | PARTIAL; official parser not exercised |
-| Version/compatibility entries | Tutorial, composer constraint syntax | versions intentionally empty | BLOCKED no validated release |
-| homepage/download/issues/readme links | Example structure | none invented | BLOCKED set authorized final URLs |
+| XML root/name/key/description/authors | Pinned official parser | English/Spanish/French descriptions, complete required tags | Structural validation PASS; no remote catalog submission |
+| Version/compatibility entries | Official parser and core max-exclusive check | Development 0.1.0-dev proposal; >=12.0.3 <12.0.4 | Structure/current-runtime agreement PASS; final stable version and published download pending |
+| homepage/download/issues/readme links | Official parser/example | Owner's repository and proposed release URL | HTTPS shape PASS; repository remains private, public reachability unqualified |
 | License/languages | Example structure | GPL-3.0-or-later, PO/MO catalogs, native Spanish/French rendering | Baseline PASS; public metadata still pending |
 | Logo and screenshots | Tutorial/example | original SVG mark, native icon and synthetic desktop/mobile/dark screenshots | Native capture/review PASS; final public URLs pending |
 | Single technical archive root | Catalog install convention | allowlisted devopsbridge/ archive | Packaging and native installation PASS |
 | Stable public download, dependency completeness | Marketplace | no archive published | BLOCKED |
 | Marketplace team review/contact | Official tutorial | no approval received | BLOCKED after catalog readiness |
-| Reproducible archive + SHA-256 | Product requirement | tools/package.mjs, seven packaging tests | Local tests PASS; native final-artifact acceptance tracked separately |
+| Reproducible archive + SHA-256 | Product requirement | tools/package.mjs, ten packaging tests | Local tests PASS; native final-artifact acceptance tracked separately |
 | SBOM and dependency/secret scans | Product QA | CycloneDX 1.6 official schema, lock/audits, Gitleaks CLI | Tested baseline PASS; full release review still required |
 | Security/RBAC/Twig/DB compliance | Product + developer guidance | native Config UPDATE, guarded front, Twig/native Config APIs | Native config authorization/CSRF PASS; full product audit pending |
 | Support/security/changelog/install guides | Product requirement | initial documents | PARTIAL public contacts and release rehearsal |
@@ -33,6 +35,27 @@ Do not treat requested XML fields as permission to invent new schema elements. U
 current catalog parser and accepted example when finalizing versioned download URLs and
 metadata. `state=development` is a local draft marker, not an assertion that the catalog
 accepts that value. Validate accepted state values before submission.
+
+## Official parser qualification — 2026-12-21
+
+Inspected `glpi-project/plugins` revision `7efb0608eb2372a70417a4a66950b0098de8b4b0`,
+including `ValidableXMLPluginDescription`, `BackgroundTasks` and the official example XML.
+The current development proposal uses `state=alpha`. Required fields include homepage,
+download and multilingual tags; versions support num, compatibility and download_url.
+The repository is represented by the accepted homepage URL, not an invented XML extension.
+
+The unmodified upstream parser and its two exception classes ran in a read-only Docker
+sandbox without network, credentials or host writable mounts. The process used an empty
+allowlisted environment, unprivileged UID, dropped capabilities, CPU/memory/PID limits,
+private bounded tmpfs and PHP execution/file-access limits. No backend dependencies installed.
+All 21 structural/required-field/version/URL-shape/example/negative checks passed. Own input
+guards reject DTD/entity declarations. Evidence: private lab
+`dashboard-catalog-parser-attempt-01.log`; harness: `tests/catalog-structure.php` (not shipped).
+
+This proves compatibility with that parser revision, not acceptance by the live service.
+Name reservation, publicly reachable XML/assets/downloads, final publication metadata and
+external Marketplace approval remain separate unqualified steps. The development XML is
+excluded from plugin archives; its proposed URLs are not assertions of existing public assets.
 
 Release archive target: `glpi-devopsbridge-1.0.0.tar.gz`, containing exactly one root
 `devopsbridge`. Exclude .git, .research, .tools, credentials, caches and lab data.

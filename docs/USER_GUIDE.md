@@ -29,8 +29,8 @@ Full target workflow (items beyond WORK_ITEMS.md remain planned):
    relationship. It does not delete a remote story or close the GLPI ticket.
 
 Availability depends on RBAC, entity scope and privacy policy. Permission errors must not
-reveal another entity's tickets or connection details. Imported Azure comments remain private
-unless an explicitly authorized policy says otherwise.
+reveal another entity's tickets or connection details. Comments are not imported in this
+version. Future comment import requires a separate reviewed privacy policy.
 
 ## Linked Pull Requests
 
@@ -41,3 +41,22 @@ linked parent Work Item. Only native PR links on that parent are consulted, up t
 The current response shows IDs, titles, states and draft flags. No code, logs, artifacts,
 comments or attachments are imported. A failed or changed association discards the result;
 refresh after reviewing the cause. No Work Item, pipeline or GLPI ticket is changed.
+
+## Pipeline run summaries
+
+The delivery page also accepts a pipeline ID and run ID. A summary is returned only after
+Azure confirms that the run references this authorized parent Work Item in the same project.
+An unrelated run is rejected before its summary is requested. No pipeline is started.
+
+## Integration dashboard
+
+Open **Integration dashboard** from the ticket or configuration. Choose the exact entity,
+connection and UTC ticket-creation period. **Recorded project GUID** filters locally recorded
+project identities, including earlier projects of a reconfigured connection. The connection's
+project setting is shown separately; it does not rename historical project identities.
+
+The cards contain only tickets you can read. Parent/Task counts use saved observations and
+reviewed process completion categories. Shared parents count once. Missing observations and
+duration samples remain unknown/unavailable. **Active** describes configuration, not live
+connectivity. Deployment/change metrics and Zabbix are unavailable. Opening the page makes
+no external requests and changes no objects. See [metric definitions](DASHBOARD.md).

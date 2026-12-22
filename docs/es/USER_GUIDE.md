@@ -139,4 +139,25 @@ recién importados y un elemento padre vinculado. Se consultan hasta ocho víncu
 del padre; no puede introducir IDs arbitrarios. La respuesta muestra ID, título, estado y
 si es borrador. No se importan código, registros, artefactos, comentarios ni adjuntos.
 Si cambia la asociación o falla la autorización, se descarta el resultado. No se modifica
-el ticket, Azure ni ningún pipeline. Las consultas de pipelines en la interfaz siguen pendientes.
+el ticket, Azure ni ningún pipeline.
+
+## Resúmenes de ejecuciones
+
+La página de entregas permite introducir el ID de pipeline y de ejecución. Solo muestra
+un resumen si Azure confirma que la ejecución referencia el elemento padre autorizado del
+ticket, en el mismo proyecto. Rechaza ejecuciones ajenas antes de consultar su resumen.
+No inicia pipelines ni descarga registros o artefactos.
+
+## Panel de integración
+
+Abra **Panel de integración** desde el ticket o la configuración. Seleccione entidad,
+conexión y período UTC de creación de tickets. **GUID del proyecto registrado** permite
+filtrar las identidades guardadas, incluso si la conexión cambió de proyecto. El proyecto
+configurado actualmente se muestra por separado, sin cambiar los datos históricos.
+
+Los indicadores incluyen únicamente tickets que puede consultar. Los conteos de elementos
+padre y Tasks usan observaciones guardadas y las categorías del proceso; un padre compartido
+se cuenta una vez. Los datos y tiempos ausentes aparecen como desconocidos o no disponibles.
+Una conexión activa no demuestra conectividad actual. Los despliegues, cambios ejecutados
+y Zabbix quedan para versiones futuras. Abrir el panel no realiza consultas externas ni
+modifica objetos. Si excede el límite de la consulta, seleccione un período más corto.

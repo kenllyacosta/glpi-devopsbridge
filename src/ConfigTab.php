@@ -60,6 +60,7 @@ final class ConfigTab extends CommonDBTM
             'settings' => $settings,
             'config_class' => self::class,
             'connections_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/connections.php',
+            'dashboard_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/dashboard.php',
         ]);
         return true;
     }

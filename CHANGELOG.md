@@ -2,6 +2,12 @@
 
 ## 0.1.0-dev — Unreleased
 
+- Add a local permission-aware dashboard with entity, recorded-project and UTC-period
+  filters, shared-parent deduplication, explicit unknown data and bounded/rate-limited reads.
+- Adopt the owner's narrowed 1.0 scope; defer Zabbix and unfinished automation modules.
+  Complete catalog proposal metadata and qualify its structure with the official parser.
+- Restrict the declared GLPI patch to tested 12.0.3 rather than claiming untested updates.
+
 - Add Homepage, Get help, Readme and Changelog links to the installed plugin listing,
   preserving official catalog links and using native translated labels and icons.
 

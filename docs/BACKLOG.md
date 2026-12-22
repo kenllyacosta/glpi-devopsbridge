@@ -1,5 +1,10 @@
 # Product backlog
 
+**Scope update, 2026-12-21:** [V1_SCOPE.md](V1_SCOPE.md) is the authoritative 1.0 scope.
+The original sprint/commitment table below is retained as the historical product plan.
+Zabbix and the other unfinished integration epics are deferred. Remaining 1.0 work is the
+dashboard, qualification of current features and technical catalog/Marketplace preparation.
+
 Planning baseline: two-week sprints, one small cross-functional team. Estimates are
 relative story points (SP), not delivery promises. Re-estimate after live GLPI/Azure spikes.
 P0 blocks foundational safety or release; P1 is committed 1.0 functionality; P2 is future.

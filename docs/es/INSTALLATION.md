@@ -17,7 +17,7 @@ reinstalación, desactivación y desinstalación en una VM con GLPI 12.0.3. Cons
    el marcador y los límites HTTP del plugin.
 6. Reinstalar y registrar evidencias. No se eliminan Work Items remotos.
 
-La instalación usa el esquema 0.1.4 y limpia las plantillas Twig compiladas mediante la
+La instalación usa el esquema 0.1.8 y limpia las plantillas Twig compiladas mediante la
 API nativa de GLPI. Al actualizar código de desarrollo con la misma versión, ejecute la
 reinstalación nativa con `php bin/console plugin:install devopsbridge --force --username=<administrador>`
 y después `php bin/console plugin:activate devopsbridge`. Copiar archivos sobre el plugin
