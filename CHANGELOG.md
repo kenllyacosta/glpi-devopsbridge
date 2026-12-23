@@ -7,6 +7,7 @@
 - Clarify draft, preview, approval and creation steps; update English/Spanish guides and troubleshooting.
 - Translate the new guidance into Spanish and French and remove the obsolete development banner.
 - Preserve explicit approval, exact-entity isolation, encrypted credentials and uncertain-outcome recovery.
+- Preserve GLPI's full-structure entity selection during fresh permission checks without inheriting connection ownership.
 
 ## 1.0.0 — 2026-12-22
 

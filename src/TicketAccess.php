@@ -25,7 +25,7 @@ final class TicketAccess
             throw new RuntimeException('Ticket integration access is not authorized.');
         }
         $profile = (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0);
-        $entity = Session::getActiveEntity();
+        $entity = ActorAccess::selectedEntity();
         $recursive = Session::getIsActiveEntityRecursive();
         Session::initEntityProfiles($actor);
         if (!isset($_SESSION['glpiprofiles'][$profile])) {

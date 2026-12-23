@@ -39,7 +39,7 @@ final class TicketLinkPolicy
             throw new RuntimeException('Ticket association is not authorized.');
         }
         $profileId = (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0);
-        $entity = Session::getActiveEntity();
+        $entity = ActorAccess::selectedEntity();
         $recursive = Session::getIsActiveEntityRecursive();
         Session::initEntityProfiles($userId);
         if (!isset($_SESSION['glpiprofiles'][$profileId])) {

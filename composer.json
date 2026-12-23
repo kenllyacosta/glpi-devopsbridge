@@ -12,7 +12,7 @@
     "test": ["@php tests/run.php", "@php tests/config-form.php", "@php tests/prerequisites.php", "@php tests/preflight.php", "@php tests/connections.php", "@php tests/metadata.php", "@php tests/work-items.php", "@php tests/work-processor.php", "@php tests/work-draft.php", "@php tests/task-templates.php", "@php tests/rejected-retry.php"],
     "qa": ["@test", "@test:links", "@test:sync", "@test:diagnostics", "@analyse", "@style"],
     "test:sync": ["@php tests/field-reconciliation.php", "@php tests/ticket-mutex.php"],
-    "test:diagnostics": ["@php tests/connection-diagnostics.php", "@php tests/project-catalog.php", "@php tests/delivery-readers.php", "@php tests/linked-delivery.php", "@php tests/linked-pipeline.php", "@php tests/dashboard.php", "@php tests/metadata-refresh.php", "@php tests/ticket-flow.php", "@php tests/ticket-transfer-readiness.php"],
+    "test:diagnostics": ["@php tests/connection-diagnostics.php", "@php tests/project-catalog.php", "@php tests/delivery-readers.php", "@php tests/linked-delivery.php", "@php tests/linked-pipeline.php", "@php tests/dashboard.php", "@php tests/metadata-refresh.php", "@php tests/ticket-flow.php", "@php tests/ticket-transfer-readiness.php", "@php tests/actor-entity-selection.php"],
     "test:links": ["@php tests/links.php", "@php tests/authorization-renewal.php", "@php tests/observations.php", "@php tests/observation-reader.php", "@php tests/hierarchy-observer.php"],
     "analyse": "@php vendor/phpstan/phpstan/phpstan analyse --configuration=phpstan.neon --no-progress",
     "analyse:native": "@php tools/analyse-native.php",

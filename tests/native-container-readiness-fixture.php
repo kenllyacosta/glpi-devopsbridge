@@ -11,21 +11,22 @@ $kernel = new Glpi\Kernel\Kernel();
 $kernel->boot();
 if (GLPI_VERSION !== '12.0.3' || $DB->dbdefault !== 'devopsbridge_container'
     || getenv('DEVOPSBRIDGE_TEST_DATABASE') !== $DB->dbdefault || $DB->isReplica()) exit(2);
-// Fresh GLPI's unnamed root can make its own multi-entity selector return a null
-// tree leaf. Give this disposable hierarchy a normal name through the native model.
-$rootEntity = new Entity();
-if (!$rootEntity->getFromDB(0)) throw new RuntimeException('Expected disposable root entity');
-if (empty($rootEntity->fields['name']) && !$rootEntity->update(['id' => 0, 'name' => 'Synthetic QA root'])) {
-    throw new RuntimeException('Unable to name disposable root entity');
-}
 foreach ([Entity::getTable(), Ticket::getTable()] as $table) {
     if (count($DB->request(['FROM' => $table, 'WHERE' => ['id' => 900302]]))) {
         throw new RuntimeException('Reserved readiness fixture already exists');
     }
 }
-$entity = new Entity();
-if ((int) $entity->add(['id' => 900302, 'entities_id' => 0, 'name' => 'Synthetic transfer entity']) !== 900302) {
+// CLI model add() filters fields through the current interactive actor. Seed only
+// this guarded storage fixture, then let GLPI rebuild its actual ancestry/cache.
+if (!$DB->insert(Entity::getTable(), ['id' => 900302, 'entities_id' => 0, 'name' => 'Synthetic transfer entity',
+    'completename' => 'Synthetic transfer entity', 'level' => 2])) {
     throw new RuntimeException('Unable to seed readiness entity');
+}
+$entity = new Entity();
+$entity->regenerateTreeUnderID(900302, true, true);
+if (!$entity->getFromDB(900302) || $entity->fields['name'] !== 'Synthetic transfer entity'
+    || !str_contains($entity->fields['completename'], 'Synthetic transfer entity')) {
+    throw new RuntimeException('Native hierarchy fixture must have a persisted name');
 }
 if (!$DB->insert(Ticket::getTable(), ['id' => 900302, 'entities_id' => 900302, 'name' => 'Synthetic transfer readiness',
     'content' => 'Synthetic local entity test only.', 'type' => 2, 'status' => Ticket::INCOMING, 'is_deleted' => 0])) {
