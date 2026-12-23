@@ -1,8 +1,13 @@
 # Release checklist and GO/HOLD
 
-Current decision: **HOLD pending final qualification** under the owner's revised
-[1.0 scope](V1_SCOPE.md). Historical broader-roadmap HOLD reports are superseded as scope
-definitions, not converted to PASS. Deferred features are not advertised as available.
+This is the reusable publication checklist under the owner's revised [1.0 scope](V1_SCOPE.md).
+Unchecked boxes are a template, not the live acceptance result. The revision-bound decision
+for the final 1.0.0 package is recorded in `RELEASE_ACCEPTANCE_1_0_0_FINAL.md` in the source
+repository. Historical broader-roadmap HOLD reports are superseded as scope definitions,
+not converted to PASS. Deferred features are not advertised as available.
+
+GitHub release qualification and external catalog/Marketplace approval are separate decisions.
+A release in a private repository does not establish public URL reachability or catalog approval.
 
 - [ ] Confirm name/key availability, repository ownership, public support/security contacts.
 - [ ] Pin declared GLPI 12 patches and runtime/database matrix; pass VM and Docker qualification.

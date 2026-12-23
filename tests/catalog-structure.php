@@ -20,7 +20,7 @@ $info=plugin_version_devopsbridge();$check((string)$root->name===$info['name']&&
 $check((string)$root->versions->version->num===$info['version']);
 $check((string)$root->versions->version->compatibility==='>='.$info['requirements']['glpi']['min'].' <'.$info['requirements']['glpi']['max']);
 $check((string)$root->license==='GPL-3.0-or-later'&&(string)$root->state==='stable');
-$expected='https://github.com/kenllyacosta/glpi-devopsbridge/releases/download/'.$info['version'].'/glpi-devopsbridge-'.$info['version'].'.tar.gz';
+$expected='https://github.com/kenllyacosta/glpi-devopsbridge/releases/download/v'.$info['version'].'/glpi-devopsbridge-'.$info['version'].'.tar.gz';
 $check((string)$root->versions->version->download_url===$expected);
 foreach(['homepage','download','issues','readme','changelog','logo']as$field){
  $url=(string)$root->$field;$parts=parse_url($url);

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.1-dev — Unreleased
+## 1.0.0 — 2026-12-22
 
 - Version the ticket workflow script by its content to invalidate outdated browser caches.
 
@@ -17,7 +17,7 @@
 - Maintain active-connection metadata through a bounded native automatic action.
 - Refresh stale metadata on administrative save without changing transfer consent.
 
-## 1.0.0 — Prepared 2026-12-21
+### Included stable scope
 
 - Freeze the owner-approved Boards/connections/templates/manual-observation/delivery-read/dashboard scope.
 - Complete source security review and isolated production-transport TLS/redirect/size/deadline fault checks.

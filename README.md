@@ -4,9 +4,9 @@
 
 Generic, modular integration of GLPI 12 with Azure DevOps Services, by ASOTECH.
 Technical directory: `devopsbridge`. Namespace: `GlpiPlugin\Devopsbridge`.
-License: GPL-3.0-or-later. Prepared version: **1.0.0**.
+License: GPL-3.0-or-later. Version: **1.0.0**.
 
-Release qualification and publication status are recorded in the repository acceptance report.
+Release qualification and publication status are recorded in `RELEASE_ACCEPTANCE_1_0_0_FINAL.md` in the repository.
 Local QA archives are not approved distribution. Marketplace approval is not implied.
 The proposed name remains provisional pending catalog confirmation.
 
