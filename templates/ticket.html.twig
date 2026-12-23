@@ -33,6 +33,15 @@
   {% if is_append and existing_parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ existing_parent.type }} #{{ existing_parent.id }}</p>{% endif %}
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
   <p>{{ __('Review the suggested ticket title and description. Only the fields you explicitly approve will be sent to Azure DevOps.', 'devopsbridge') }}</p>
+  <p>{{ __('Ticket entity', 'devopsbridge') }}: <strong>{{ ticket_entity }}</strong>.</p>
+  {% if connections|length == 1 %}
+  <div class="alert alert-info" role="status" data-devopsbridge-no-connections>
+    <p class="mb-1">{{ __('No active connections are available for this ticket entity.', 'devopsbridge') }}</p>
+    <p class="mb-0">{{ __('Connections from parent or other entities are not inherited. Ask an administrator to create and activate a connection in this ticket entity.', 'devopsbridge') }}</p>
+  </div>
+  {% else %}
+  <p class="text-body-secondary">{{ __('Only active connections in this ticket entity are listed. Connections from parent entities are not inherited.', 'devopsbridge') }}</p>
+  {% endif %}
   <form method="get" action="{{ target }}" class="card mb-3" data-flow-connection-form>
     <div class="card-body"><div class="row">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
@@ -42,6 +51,21 @@
       <button class="btn btn-outline-primary" type="submit">{{ __('Open connection', 'devopsbridge') }}</button>
     </div>
   </form>
+  {% if transfer_readiness %}
+  <section class="card mb-3" aria-label="{{ __('Transfer preparation', 'devopsbridge') }}" data-devopsbridge-readiness>
+    <div class="card-header"><h3 class="card-title">{{ __('Transfer preparation', 'devopsbridge') }}</h3></div>
+    <ul class="list-group list-group-flush">
+    {% for check in transfer_readiness %}
+      <li class="list-group-item" data-readiness-check="{{ check.key }}">
+        <span class="badge {{ check.ready ? 'bg-success' : 'bg-warning text-dark' }}">{{ check.ready ? __('Ready', 'devopsbridge') : __('Action required', 'devopsbridge') }}</span>
+        {{ check.label }}{% if check.hint %}<p class="mb-0 mt-1">{{ check.hint }}</p>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+    <p class="card-body mb-0">{{ __('These checks do not send data or prove Azure write access. Review the preview and explicitly approve creation; permissions are checked again when processing.', 'devopsbridge') }}</p>
+  </section>
+  {% endif %}
+  <p>{{ __('Saving a draft does not create Work Items. Preview shows the exact fields for approval. After approval, processing creates the items and records their results below.', 'devopsbridge') }}</p>
   {% if destination %}
   <section class="card mb-3" aria-label="{{ __('Destination', 'devopsbridge') }}">
     <div class="card-header"><h3 class="card-title">{{ __('Destination', 'devopsbridge') }}</h3></div>

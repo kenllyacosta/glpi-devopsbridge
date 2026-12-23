@@ -36,7 +36,7 @@ final class TicketWorkPolicy
         }
         // Reload profile assignments and native rights, preserving the selected scope.
         $profileId = (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0);
-        $entity = Session::getActiveEntity();
+        $entity = ActorAccess::selectedEntity();
         $recursive = Session::getIsActiveEntityRecursive();
         Session::initEntityProfiles($userId);
         if (!isset($_SESSION['glpiprofiles'][$profileId])) {

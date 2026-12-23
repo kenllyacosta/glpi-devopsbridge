@@ -9,12 +9,18 @@ use Session;
 /** Fresh interactive actor/profile/entity checks for pages without a single source ticket. */
 final class ActorAccess
 {
+    /** Preserve GLPI's server-side full-structure selection while refreshing grants. */
+    public static function selectedEntity(): int|string
+    {
+        return ($_SESSION['glpientity_fullstructure'] ?? false) === true ? 'all' : (int) Session::getActiveEntity();
+    }
+
     public static function check(string $right = Rights::VIEW): int
     {
         Session::checkValidSessionId();
         $actor = (int) Session::getLoginUserID();
         $profile = (int) ($_SESSION['glpiactiveprofile']['id'] ?? 0);
-        $entity = Session::getActiveEntity();
+        $entity = self::selectedEntity();
         $recursive = Session::getIsActiveEntityRecursive();
         if ($actor < 1 || Session::getCurrentInterface() !== 'central') {
             throw new RuntimeException('Integration access is not authorized.');

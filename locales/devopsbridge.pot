@@ -664,3 +664,57 @@ msgstr ""
 
 msgid "Connection project setting"
 msgstr ""
+
+msgid "Ticket entity"
+msgstr ""
+
+msgid "No active connections are available for this ticket entity."
+msgstr ""
+
+msgid "Connections from parent or other entities are not inherited. Ask an administrator to create and activate a connection in this ticket entity."
+msgstr ""
+
+msgid "Only active connections in this ticket entity are listed. Connections from parent entities are not inherited."
+msgstr ""
+
+msgid "Transfer preparation"
+msgstr ""
+
+msgid "Action required"
+msgstr ""
+
+msgid "Ticket and creation permissions"
+msgstr ""
+
+msgid "Ask an administrator for ticket update and plugin creation permissions."
+msgstr ""
+
+msgid "Active connection"
+msgstr ""
+
+msgid "Ask an administrator to activate and save this connection."
+msgstr ""
+
+msgid "Approved ticket transfers enabled"
+msgstr ""
+
+msgid "Ask an administrator to enable approved ticket transfers for this connection."
+msgstr ""
+
+msgid "Current project metadata"
+msgstr ""
+
+msgid "Ask an administrator to import project metadata or check automatic refresh."
+msgstr ""
+
+msgid "Configured work item types available"
+msgstr ""
+
+msgid "Import current metadata and check the configured parent and Task types."
+msgstr ""
+
+msgid "These checks do not send data or prove Azure write access. Review the preview and explicitly approve creation; permissions are checked again when processing."
+msgstr ""
+
+msgid "Saving a draft does not create Work Items. Preview shows the exact fields for approval. After approval, processing creates the items and records their results below."
+msgstr ""

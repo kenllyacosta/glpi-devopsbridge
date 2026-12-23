@@ -7,6 +7,17 @@ repository acceptance report; Marketplace approval is not implied.
 
 ## Prerequisites
 
+The ticket tab displays the ticket entity and lists only its active connections. Connections
+in the root, parent or other entities are not inherited, even if visible in the integration
+dashboard. If the list is empty, ask an administrator to create an authorized connection in
+the ticket entity. Keep existing connections with linked operations in their original entity.
+
+After opening a connection, **Transfer preparation** lists ticket/creation permissions,
+connection activation, transfer consent, current metadata and configured work item types.
+Each unmet requirement includes a corrective action. These local checks do not prove Azure
+write access and do not approve or send anything. Draft saving, preview, explicit approval
+and creation remain separate steps; inspect saved results before resuming an interrupted send.
+
 An administrator must activate the plugin and create an active connection in the ticket's
 exact entity. Save it, test it and use **Import from Azure DevOps**. Enable **Allow approved
 ticket data transfers** before creation. A successful connection test reads project identity;

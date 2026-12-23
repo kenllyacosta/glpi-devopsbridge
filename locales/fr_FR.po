@@ -820,3 +820,57 @@ msgstr "Le brouillon est trop volumineux. Réduisez le texte ou le nombre de tâ
 
 msgid "Draft storage is full. Discard an older draft or contact an administrator."
 msgstr "Le stockage des brouillons est plein. Supprimez un ancien brouillon ou contactez un administrateur."
+
+msgid "Ticket entity"
+msgstr "Entité du ticket"
+
+msgid "No active connections are available for this ticket entity."
+msgstr "Aucune connexion active n’est disponible pour l’entité de ce ticket."
+
+msgid "Connections from parent or other entities are not inherited. Ask an administrator to create and activate a connection in this ticket entity."
+msgstr "Les connexions des entités parentes ou autres ne sont pas héritées. Demandez à un administrateur de créer et d’activer une connexion dans l’entité de ce ticket."
+
+msgid "Only active connections in this ticket entity are listed. Connections from parent entities are not inherited."
+msgstr "Seules les connexions actives de l’entité de ce ticket sont affichées. Les connexions des entités parentes ne sont pas héritées."
+
+msgid "Transfer preparation"
+msgstr "Préparation du transfert"
+
+msgid "Action required"
+msgstr "Action requise"
+
+msgid "Ticket and creation permissions"
+msgstr "Droits sur le ticket et de création"
+
+msgid "Ask an administrator for ticket update and plugin creation permissions."
+msgstr "Demandez à un administrateur les droits de modification du ticket et de création avec le plugin."
+
+msgid "Active connection"
+msgstr "Connexion active"
+
+msgid "Ask an administrator to activate and save this connection."
+msgstr "Demandez à un administrateur d’activer et d’enregistrer cette connexion."
+
+msgid "Approved ticket transfers enabled"
+msgstr "Transferts approuvés des tickets activés"
+
+msgid "Ask an administrator to enable approved ticket transfers for this connection."
+msgstr "Demandez à un administrateur d’activer les transferts approuvés des tickets pour cette connexion."
+
+msgid "Current project metadata"
+msgstr "Métadonnées du projet à jour"
+
+msgid "Ask an administrator to import project metadata or check automatic refresh."
+msgstr "Demandez à un administrateur d’importer les métadonnées du projet ou de vérifier leur actualisation automatique."
+
+msgid "Configured work item types available"
+msgstr "Types d’éléments configurés disponibles"
+
+msgid "Import current metadata and check the configured parent and Task types."
+msgstr "Importez les métadonnées à jour et vérifiez les types configurés pour le parent et les Tasks."
+
+msgid "These checks do not send data or prove Azure write access. Review the preview and explicitly approve creation; permissions are checked again when processing."
+msgstr "Ces vérifications n’envoient aucune donnée et ne prouvent pas les droits d’écriture dans Azure. Vérifiez l’aperçu et approuvez explicitement la création ; les droits sont revérifiés lors du traitement."
+
+msgid "Saving a draft does not create Work Items. Preview shows the exact fields for approval. After approval, processing creates the items and records their results below."
+msgstr "L’enregistrement d’un brouillon ne crée pas de Work Items. L’aperçu présente les champs exacts à approuver. Après approbation, le traitement crée les éléments et consigne leurs résultats ci-dessous."

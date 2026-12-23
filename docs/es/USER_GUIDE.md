@@ -7,6 +7,18 @@ determina el estado de distribución; este manual no implica aprobación de Mark
 
 ## Antes de comenzar
 
+La pestaña muestra la entidad del ticket y solo sus conexiones activas. Las conexiones de
+la entidad raíz, superior u otras entidades no se heredan, aunque aparezcan en el dashboard.
+Si la lista está vacía, solicite al administrador una conexión autorizada en la entidad del
+ticket. Conserve las conexiones con operaciones vinculadas en su entidad original.
+
+Al abrir una conexión, **Preparación del envío** muestra permisos del ticket y de creación,
+activación, autorización de transferencias, metadatos vigentes y tipos configurados.
+Cada requisito pendiente indica cómo resolverlo. Estas comprobaciones locales no demuestran
+permisos de escritura en Azure ni aprueban o envían información. Guardar el borrador,
+generar la vista previa, aprobar y crear son pasos diferentes; revise los resultados
+guardados antes de reanudar un envío interrumpido.
+
 El administrador debe instalar y activar el plugin, y configurar una conexión de la misma
 entidad del ticket. En la configuración de DevOps Bridge → **Administrar conexiones de Azure
 DevOps**, debe guardar una conexión activa, probarla e **Importar desde Azure DevOps**.

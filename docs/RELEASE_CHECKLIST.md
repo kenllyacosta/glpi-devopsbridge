@@ -2,7 +2,7 @@
 
 This is the reusable publication checklist under the owner's revised [1.0 scope](V1_SCOPE.md).
 Unchecked boxes are a template, not the live acceptance result. The revision-bound decision
-for the final 1.0.0 package is recorded in `RELEASE_ACCEPTANCE_1_0_0_FINAL.md` in the source
+for the final 1.0.1 package is recorded in `RELEASE_ACCEPTANCE_1_0_1_FINAL.md` in the source
 repository. Historical broader-roadmap HOLD reports are superseded as scope definitions,
 not converted to PASS. Deferred features are not advertised as available.
 
