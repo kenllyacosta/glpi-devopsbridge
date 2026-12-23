@@ -68,4 +68,24 @@ $reject(static fn() => WorkItemHtml::sanitize(str_repeat('x', 32769)));
 $reject(static fn() => WorkItemHtml::sanitize("\xff"));
 $empty = WorkItemHtml::sanitize('<p><br>&nbsp;</p>');
 $reject(static fn() => WorkItemFields::requireDescription(['System.Description' => $empty]));
-echo "PASS: $checks native formatting/canonicality/XSS/media/privacy checks; installed candidate only; no HTTP or data writes.\n";
+$storyCatalog = ['selected_types' => ['User Story' => ['fields' => [
+    ['reference' => 'System.Title', 'type' => 'string', 'writable' => true],
+    ['reference' => 'System.Description', 'type' => 'html', 'writable' => true],
+]]]];
+$ticket = ['name' => 'Synthetic ticket title', 'content' => '<p><strong>Authored description</strong><img src="private.png"></p>',
+    'private_followup' => 'Never included'];
+$initial = GlpiPlugin\Devopsbridge\WorkItemForm::initialDraft([], false, $storyCatalog, 'User Story', $ticket);
+$check($initial[0]['System.Title'] === $ticket['name']);
+$check(str_contains($initial[0]['System.Description'], '<strong>Authored description</strong>'));
+$check(!str_contains($initial[0]['System.Description'], 'private.png') && count($initial[0]) === 2);
+$edited = [['System.Title' => 'Edited title', 'System.Description' => '']];
+$check(GlpiPlugin\Devopsbridge\WorkItemForm::initialDraft($edited, false, $storyCatalog, 'User Story', $ticket) === $edited);
+$check(GlpiPlugin\Devopsbridge\WorkItemForm::initialDraft([], true, $storyCatalog, 'User Story', $ticket) === [[]]);
+$storyCatalog['selected_types']['User Story']['fields'][1]['writable'] = false;
+$check(GlpiPlugin\Devopsbridge\WorkItemForm::initialDraft([], false, $storyCatalog, 'User Story', $ticket)
+    === [['System.Title' => $ticket['name']]]);
+$storyCatalog['selected_types']['User Story']['fields'][1]['writable'] = true;
+$ticket['content'] = str_repeat('x', 32769);
+$check(GlpiPlugin\Devopsbridge\WorkItemForm::initialDraft([], false, $storyCatalog, 'User Story', $ticket)[0]['System.Description'] === '');
+
+echo "PASS: $checks native formatting/canonicality/XSS/media/privacy/default checks; installed candidate only; no HTTP or data writes.\n";

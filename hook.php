@@ -31,6 +31,7 @@ function plugin_devopsbridge_install(): bool
     $migration->addField($table, 'metadata_json', 'longtext');
     $migration->addField($table, 'metadata_fingerprint', 'string');
     $migration->addField($table, 'metadata_imported_at', 'int');
+    $migration->addField($table, 'metadata_attempted_at', 'int');
     $migration->addField($table, 'parent_type', 'string', ['value' => 'User Story']);
     $migration->addField($table, 'child_type', 'string', ['value' => 'Task']);
     $migration->addField($table, 'allow_ticket_transfer', 'bool');
@@ -45,6 +46,7 @@ function plugin_devopsbridge_install(): bool
     GlpiPlugin\Devopsbridge\Persistence\TemplateSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\ObservationSchema::install();
+    GlpiPlugin\Devopsbridge\Persistence\DraftSchema::install();
     GlpiPlugin\Devopsbridge\Persistence\LinkMigration::run();
     GlpiPlugin\Devopsbridge\Persistence\WorkBatchSchema::backfillRoots();
     global $GLPI_CACHE;
@@ -53,7 +55,16 @@ function plugin_devopsbridge_install(): bool
     if (!(new Glpi\Cache\CacheManager())->resetCompiledTemplates()) {
         return false;
     }
-    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.8']);
+    Config::setConfigurationValues('plugin:devopsbridge', ['schema_version' => '0.1.10']);
+    $metadataTask = new CronTask();
+    if (
+        !$metadataTask->getFromDBbyName(GlpiPlugin\Devopsbridge\MetadataRefresh::class, 'RefreshMetadata')
+        && !CronTask::register(GlpiPlugin\Devopsbridge\MetadataRefresh::class, 'RefreshMetadata', 900, [
+            'state' => CronTask::STATE_WAITING,
+        ])
+    ) {
+        return false;
+    }
     // GLPI refreshes plugin metadata only when its version changes. Development upgrades keep one version.
     $plugin = new Plugin();
     if (
@@ -71,6 +82,7 @@ function plugin_devopsbridge_uninstall(): bool
     global $DB;
     $migration = new Migration(PLUGIN_DEVOPSBRIDGE_VERSION);
     $workTables = [
+        GlpiPlugin\Devopsbridge\Persistence\DraftSchema::TABLE,
         GlpiPlugin\Devopsbridge\Persistence\ObservationSchema::HISTORY,
         GlpiPlugin\Devopsbridge\Persistence\ObservationSchema::SNAPSHOTS,
         GlpiPlugin\Devopsbridge\Persistence\LinkSchema::GUARDS,

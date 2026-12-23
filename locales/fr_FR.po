@@ -664,3 +664,159 @@ msgstr "GUID du projet enregistré"
 
 msgid "Connection project setting"
 msgstr "Projet configuré dans la connexion"
+
+msgid "This connection is inactive. Ask an administrator to activate it."
+msgstr "Cette connexion est inactive. Demandez son activation à un administrateur."
+
+msgid "Ticket transfer is not authorized for this connection. Ask an administrator to enable ticket transfer."
+msgstr "Le transfert des tickets est désactivé pour cette connexion. Demandez son activation à un administrateur."
+
+msgid "Project metadata is unavailable or expired. Ask an administrator to check metadata refresh."
+msgstr "Les métadonnées du projet sont indisponibles ou expirées. Demandez leur actualisation à un administrateur."
+
+msgid "The configured parent or Task type is unavailable in this project. Ask an administrator to review the work item types."
+msgstr "Le type parent ou Task configuré est indisponible dans ce projet. Demandez une vérification à un administrateur."
+
+msgid "Refresh project metadata for active connections"
+msgstr "Actualiser les métadonnées des projets pour les connexions actives"
+
+msgid "Connection saved, but metadata refresh failed. Check permissions and the RefreshMetadata automatic action."
+msgstr "Connexion enregistrée, mais actualisation des métadonnées en échec. Vérifiez les droits et l’action automatique RefreshMetadata."
+
+msgid "Active connections refresh project metadata automatically through RefreshMetadata. Ticket data transfers require separate authorization."
+msgstr "Les connexions actives actualisent automatiquement leurs métadonnées via RefreshMetadata. Les transferts de données des tickets nécessitent une autorisation distincte."
+
+msgid "Prepare"
+msgstr "Préparer"
+
+msgid "Review"
+msgstr "Vérifier"
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Creation steps"
+msgstr "Étapes de création"
+
+msgid "Destination"
+msgstr "Destination"
+
+msgid "Provider default"
+msgstr "Valeur par défaut du fournisseur"
+
+msgid "Save draft"
+msgstr "Enregistrer le brouillon"
+
+msgid "Discard draft"
+msgstr "Supprimer le brouillon"
+
+msgid "Edit draft"
+msgstr "Modifier le brouillon"
+
+msgid "Continue creation"
+msgstr "Poursuivre la création"
+
+msgid "Pause after current item"
+msgstr "Mettre en pause après cet élément"
+
+msgid "Create approved Work Items"
+msgstr "Créer les éléments approuvés"
+
+msgid "Saving draft..."
+msgstr "Enregistrement du brouillon..."
+
+msgid "Draft saved privately for seven days."
+msgstr "Brouillon enregistré de manière privée pendant sept jours."
+
+msgid "Draft could not be saved. Keep this page open and try again."
+msgstr "Impossible de sauvegarder le brouillon. Gardez cette page ouverte et réessayez."
+
+msgid "Discard this private draft and your current edits?"
+msgstr "Supprimer ce brouillon privé et les modifications actuelles ?"
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Enter a value matching the field type."
+msgstr "Saisissez une valeur compatible avec le type du champ."
+
+msgid "Choose one of the allowed values."
+msgstr "Choisissez une valeur autorisée."
+
+msgid "Enter a title of at most 255 characters."
+msgstr "Saisissez un titre de 255 caractères maximum."
+
+msgid "Your draft changed. Generate a new preview before approving."
+msgstr "Le brouillon a changé. Générez un nouvel aperçu avant approbation."
+
+msgid "Creating approved Work Items..."
+msgstr "Création des éléments approuvés..."
+
+msgid "Processing paused. Saved results are preserved."
+msgstr "Traitement en pause. Les résultats enregistrés sont conservés."
+
+msgid "Creation completed. The GLPI ticket remains open for validation."
+msgstr "Création terminée. Le ticket GLPI reste ouvert pour validation."
+
+msgid "An outcome is uncertain. Reconcile it before continuing; do not create another story."
+msgstr "Un résultat est incertain. Rapprochez-le avant de continuer ; ne créez pas une autre histoire."
+
+msgid "Creation stopped on an error. Review the affected item before continuing."
+msgstr "La création a été arrêtée sur une erreur. Vérifiez cet élément avant de continuer."
+
+msgid "The request could not be confirmed. Processing stopped; inspect saved results before resuming."
+msgstr "La requête ne peut pas être confirmée. Le traitement est arrêté ; vérifiez les résultats avant de reprendre."
+
+msgid "Review the suggested ticket title and description. Only the fields you explicitly approve will be sent to Azure DevOps."
+msgstr "Vérifiez le titre et la description proposés depuis le ticket. Seuls les champs explicitement approuvés seront envoyés à Azure DevOps."
+
+msgid "Each Work Item can override the area and iteration defaults. Review its exact fields below."
+msgstr "Chaque élément peut modifier les valeurs par défaut de zone et itération. Vérifiez ses champs exacts ci-dessous."
+
+msgid "Complete the required fields marked with an asterisk. Nothing is sent during preparation or preview."
+msgstr "Complétez les champs obligatoires marqués par un astérisque. Aucun envoi pendant la préparation ou aperçu."
+
+msgid "The destination changed. Review a fresh draft before approving."
+msgstr "La destination a changé. Vérifiez un nouveau brouillon avant approbation."
+
+msgid "Your private draft was restored."
+msgstr "Votre brouillon privé a été restauré."
+
+msgid "Confirming starts creation of the approved story and Tasks. You will not need to process each item manually."
+msgstr "La confirmation lance la création de l’histoire et des tâches approuvées, sans traiter chaque élément manuellement."
+
+msgid "Creation progress"
+msgstr "Progression de création"
+
+msgid "Work Items created"
+msgstr "Éléments créés"
+
+msgid "Keep this page open during processing. Closing it preserves the approved queue so you can resume later."
+msgstr "Gardez cette page ouverte pendant le traitement. La file approuvée est conservée à la fermeture pour reprendre plus tard."
+
+msgid "The draft changed in another tab. Reload before editing; your changes have not overwritten it."
+msgstr "Le brouillon a changé dans un autre onglet. Rechargez avant de modifier ; vos changements ne l’ont pas écrasé."
+
+msgid "The action stopped. Check your session, permissions and connection. No automatic retry was sent."
+msgstr "L’action est arrêtée. Vérifiez votre session, vos droits et la connexion. Aucune nouvelle tentative automatique."
+
+msgid "Creation approved. Processing continues below while this page is open."
+msgstr "Création approuvée. Le traitement continue ci-dessous tant que cette page reste ouverte."
+
+msgid "Select an imported path or enter one manually. Azure DevOps validates it before creation."
+msgstr "Sélectionnez un chemin importé ou saisissez-le. Azure DevOps le valide avant la création."
+
+msgid "JavaScript is required for automatic draft saves and batch processing. Use the manual controls below."
+msgstr "JavaScript est nécessaire pour la sauvegarde automatique et le traitement du lot. Utilisez les commandes manuelles ci-dessous."
+
+msgid "This process has no New state. Select an explicit supported state."
+msgstr "Ce processus ne dispose pas de l’état New. Sélectionnez explicitement un état disponible."
+
+msgid "Too many requests. Wait a minute before saving or continuing."
+msgstr "Trop de requêtes. Attendez une minute avant de sauvegarder ou continuer."
+
+msgid "The draft is too large. Reduce the text or number of Tasks."
+msgstr "Le brouillon est trop volumineux. Réduisez le texte ou le nombre de tâches."
+
+msgid "Draft storage is full. Discard an older draft or contact an administrator."
+msgstr "Le stockage des brouillons est plein. Supprimez un ancien brouillon ou contactez un administrateur."

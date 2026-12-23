@@ -26,3 +26,11 @@ independent remote retention obligations. No external telemetry is collected by 
 
 Automated testing uses synthetic data only. Screenshots and release examples must not contain
 real customer names, organization identifiers, project secrets or production URLs.
+
+## Private editable drafts
+
+Ticket drafts are encrypted at rest, private to the current authorized user and exact source/
+destination scope, limited to ten per user and subject to a global admission guard. Drafts
+expire after seven days and are purged by the native metadata action while the plugin is active.
+This retention applies to editable drafts only; immutable operation/audit retention is unchanged.
+There is no browser local-storage copy. Draft saving never authorizes outbound transfers.

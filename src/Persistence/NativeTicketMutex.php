@@ -23,6 +23,21 @@ final class NativeTicketMutex
 
     public static function acquire(int $ticketId): self
     {
+        return self::acquireNamed($ticketId, 'dbf.');
+    }
+
+    public static function acquireMetadata(int $connectionId): self
+    {
+        return self::acquireNamed($connectionId, 'dbm.');
+    }
+
+    public static function acquireDraft(int $userId): self
+    {
+        return self::acquireNamed($userId, 'dbd.');
+    }
+
+    private static function acquireNamed(int $ticketId, string $prefix): self
+    {
         global $DB;
         if ($ticketId < 1 || $ticketId > 2147483647) {
             throw new InvalidArgumentException('A native ticket ID is required.');
@@ -30,7 +45,7 @@ final class NativeTicketMutex
         if ($DB->isReplica()) {
             throw new RuntimeException('Field coordination requires the native primary database.');
         }
-        $name = 'dbf.' . base_convert((string) $ticketId, 10, 36);
+        $name = $prefix . base_convert((string) $ticketId, 10, 36);
         // DBmysql prepends the database name. MySQL advisory names have a 64-byte limit.
         if (strlen($DB->dbdefault . '.' . $name) > 64) {
             throw new RuntimeException('The database name exceeds the native field-lock budget.');

@@ -126,5 +126,13 @@ namespace {
     $DB = $originalDB;
     NativeTicketMutex::cleanup();
     $check($DB->locks === []);
+    $ticketLock = NativeTicketMutex::acquire(77);
+    $metadataLock = NativeTicketMutex::acquireMetadata(77);
+    $check(count($DB->locks) === 2);
+    $ticketLock->assertHeld();
+    $metadataLock->assertHeld();
+    $ticketLock->release();
+    $metadataLock->release();
+    $check($DB->locks === []);
     echo "PASS: $checks isolated mutex ownership/failure checks; native behavior separate.\n";
 }

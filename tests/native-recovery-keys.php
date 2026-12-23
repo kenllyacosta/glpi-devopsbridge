@@ -39,7 +39,7 @@ $approved = [['type' => 'User Story', 'fields' => ['System.Title' => 'Synthetic 
 ksort($approved[0]['fields']);
 $operation = $store->enqueue($approved);
 $tables = ['connectionrecords', 'workoperations', 'worknodes', 'tasktemplaterecords', 'remoteroots',
-    'ticketguards', 'observations', 'observationhistories'];
+    'ticketguards', 'observations', 'observationhistories', 'ticketdrafts'];
 $digest = static function () use ($DB, $tables): string {
     $rows = [];
     foreach ($tables as $table) $rows[$table] = iterator_to_array($DB->request([

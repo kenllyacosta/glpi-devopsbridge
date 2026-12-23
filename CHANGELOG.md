@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.1-dev — Unreleased
+
+- Version the ticket workflow script by its content to invalidate outdated browser caches.
+
+- Release Preview controls after cancelled submission and bound private draft saves to a 20-second deadline.
+
+- Add Prepare/Review/Create guidance, destination summaries, inline validation and direct result links.
+- Process approved batches asynchronously after one confirmation, with progress, pause and safe resume.
+- Save private encrypted drafts with seven-day retention and stale-tab protection.
+- Offer imported Area/Iteration suggestions with free entry and default supported states to New.
+
+- Initialize new parent drafts from the ticket title and safe rich description, preserving technician edits.
+
+- Distinguish disabled ticket-transfer consent from stale metadata and missing permissions.
+- Maintain active-connection metadata through a bounded native automatic action.
+- Refresh stale metadata on administrative save without changing transfer consent.
+
 ## 1.0.0 — Prepared 2026-12-21
 
 - Freeze the owner-approved Boards/connections/templates/manual-observation/delivery-read/dashboard scope.

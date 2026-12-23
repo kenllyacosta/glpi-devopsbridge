@@ -170,3 +170,18 @@ checks without rewriting node payloads or rearming uncertain results. See WORK_A
 All roadmap phases through dashboard and optional Zabbix are planned for 1.0 qualification.
 Future: other providers, Azure DevOps Server, automatic rollback, artifact ingestion and
 advanced analytics. No future feature may weaken GLPI authority or transfer privacy defaults.
+
+## Ticket UX patch
+
+The interactive ticket flow uses bounded same-origin POST requests to the existing durable
+processor. Each request rechecks native actor/ticket/entity/connection access. Session-bound
+batch enrollment starts only after explicit immutable approval or an explicit continue action;
+GET cannot enqueue or start a remote write. Closing the page pauses requests while durable
+intent remains. No synthetic system session or delegated administrator is introduced.
+
+Editable draft storage is separate from approved work. Native DB builders enforce exact actor,
+ticket, entity, connection and mode scope. GLPIKey encrypts payloads and SECURED_FIELDS registers
+them for native key rotation. Generation/version compare-and-swap plus actor advisory locking
+prevents stale tabs and discard/recreate races. Retention is seven days, purged by the existing
+native metadata action. Static CREATE TABLE DDL in DraftSchema is schema-only, following the
+native example; all draft business CRUD uses native query builders. No new runtime dependency.

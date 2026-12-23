@@ -5,9 +5,19 @@
 {% for control in controls %}
   {% set name = 'draft[' ~ index ~ '][' ~ control.reference ~ ']' %}
   {% set description_required = control.reference == 'System.Description' and (require_description ?? true) %}
+  {% set field_error = errors[control.reference]|default('') %}
+  {% set error_id = (error_prefix|default('devopsbridge-field')) ~ '-' ~ index ~ '-' ~ control.reference|replace({'.': '-'}) ~ '-error' %}
+  {% set metadata_required = control.required|default(false) and control.default_value|default(null) is null and control.reference not in ['System.Tags', 'System.AreaPath', 'System.IterationPath', 'System.State', 'System.Reason'] %}
+  {% set is_required = control.reference in ['System.Title', 'System.State'] or description_required or metadata_required %}
+  {% set attrs = {'aria-describedby': error_id, 'aria-invalid': field_error ? 'true' : 'false'} %}
+  <div class="col-12 px-0" data-flow-field="{{ name }}" data-flow-required="{{ is_required ? '1' : '0' }}">
   {# The native editor validates every submit. Keep draft add/remove usable; the server validates HTML descriptions. #}
-  {% set opts = options|merge({'required': control.reference == 'System.Title' or (description_required and control.type != 'html'), 'tpl_mark': description_required and control.type == 'html' ? '<span class="required">*</span>' : ''}) %}
-  {% if control.type == 'boolean' or (control.allowed_values|length and not control.structured_values) %}
+  {% set opts = options|merge({'required': is_required and control.type != 'html', 'additional_attributes': attrs, 'tpl_mark': is_required and control.type == 'html' ? '<span class="required">*</span>' : ''}) %}
+  {% if control.reference in ['System.AreaPath', 'System.IterationPath'] %}
+    {% set path_list = (error_prefix|default('devopsbridge-field')) ~ '-' ~ control.reference|replace({'.': '-'}) ~ '-paths' %}
+    {{ fields.textField(name, control.value, control.name, opts|merge({'maxlength': 255, 'additional_attributes': attrs|merge({'list': path_list}), 'helper': __('Select an imported path or enter one manually. Azure DevOps validates it before creation.', 'devopsbridge')})) }}
+    {% if index == 0 %}<datalist id="{{ path_list }}">{% for path in control.path_choices|default([]) %}<option value="{{ path }}"></option>{% endfor %}</datalist>{% endif %}
+  {% elseif control.type == 'boolean' or (control.allowed_values|length and not control.structured_values) %}
     {# GLPI 12.0.3 dropdownArrayField sanitizes dots in its label ID but Dropdown keeps them. #}
     {# Compose the same native control and horizontal field with its actual ID; preserve POST names. #}
     {% set rand = random() %}
@@ -15,9 +25,12 @@
     {% set dropdown %}{% do call('Dropdown::showFromArray', [name, control.choices, opts|merge({'value': control.value, 'rand': rand, 'width': '100%'})]) %}{% endset %}
     {{ fields.horizontalField(control.name, dropdown, id, '', opts|merge({'name': name})) }}
   {% elseif control.type in ['html', 'plainText'] and control.reference != 'System.Tags' %}
-    {{ fields.textareaField(name, control.value, control.name, opts|merge({'enable_richtext': control.type == 'html', 'enable_images': false, 'enable_fileupload': false, 'enable_mentions': false, 'aria_label': control.name, 'additional_attributes': control.type == 'html' ? {'data-devopsbridge-richtext': '1', 'aria-required': description_required ? 'true' : 'false'} : {}})) }}
+    {{ fields.textareaField(name, control.value, control.name, opts|merge({'enable_richtext': control.type == 'html', 'enable_images': false, 'enable_fileupload': false, 'enable_mentions': false, 'aria_label': control.name, 'additional_attributes': control.type == 'html' ? attrs|merge({'data-devopsbridge-richtext': '1', 'aria-required': is_required ? 'true' : 'false'}) : attrs})) }}
   {% else %}
     {{ fields.textField(name, control.value, control.name, opts|merge({'maxlength': control.reference == 'System.Title' ? 255 : 32768})) }}
   {% endif %}
+  {% if control.reference == 'System.State' and 'New' not in control.allowed_values %}<p class="text-body-secondary small">{{ __('This process has no New state. Select an explicit supported state.', 'devopsbridge') }}</p>{% endif %}
+  <p class="text-danger small mb-3" id="{{ error_id }}" data-flow-field-error role="alert" {{ not field_error ? 'hidden' : '' }}>{{ field_error }}</p>
+  </div>
 {% endfor %}
 </div>

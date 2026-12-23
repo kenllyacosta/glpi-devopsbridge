@@ -65,3 +65,8 @@ remote-commit interval have been reviewed. The release regression adds missing/t
 quarantine and uncertain-result reconciliation using disposable native stores. See the exact
 package acceptance report for observed results. These bounded cases do not guarantee native
 core rotation atomicity under every possible power loss.
+
+Include `glpi_plugin_devopsbridge_ticketdrafts` with the database and matching GLPI key.
+Its payload is registered for native secured-field rotation. Restore generation/version values
+as well as ciphertext; do not treat restored drafts as approved operations. Seven-day expiry
+still applies after recovery. Never restore encrypted rows without the matching GLPI key.

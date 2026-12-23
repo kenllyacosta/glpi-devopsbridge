@@ -69,6 +69,7 @@ final class TicketTab extends CommonGLPI
         ?array $preview = null,
         string $message = '',
         bool $append = false,
+        array $fieldErrors = [],
     ): void {
         $ticket = self::ticket($ticketId);
         $entityId = (int) $ticket->fields['entities_id'];
@@ -86,6 +87,9 @@ final class TicketTab extends CommonGLPI
         $canAppend = false;
         $existingParent = null;
         $htmlFields = [];
+        $draftData = ['rows' => [], 'revision' => '0', 'stale' => false];
+        $destination = null;
+        $readyPolicy = null;
         if ($connectionId > 0) {
             try {
                 $policy = new TicketWorkPolicy($ticketId, $connectionId);
@@ -94,6 +98,14 @@ final class TicketTab extends CommonGLPI
                 if ($catalog === null) {
                     throw new RuntimeException('Provider metadata expired.');
                 }
+                $readyPolicy = $policy;
+                $draftData = (new Persistence\NativeDraftStore($policy, $append))->load();
+                if ($draft === []) {
+                    $draft = $draftData['rows'];
+                }
+                $destination = ['organization' => $connection->fields['organization'], 'project' => $catalog['project']['name'],
+                    'team' => $connection->fields['team'], 'area' => $connection->fields['area_path'],
+                    'iteration' => $connection->fields['iteration_path']];
                 $templateChoices += NativeTemplateCatalog::choices($policy);
                 foreach (array_keys($catalog['selected_types']) as $type) {
                     $htmlFields[$type] = WorkItemHtml::references($catalog, $type);
@@ -111,7 +123,7 @@ final class TicketTab extends CommonGLPI
                 }
                 $canCreate = !$append || $canAppend;
                 if ($canCreate) {
-                    $draft = $draft === [] ? [[]] : $draft;
+                    $draft = WorkItemForm::initialDraft($draft, $append, $catalog, $connection->fields['parent_type'], $ticket->fields);
                     foreach ($draft as $index => $values) {
                         $type = !$append && $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
                         $defaults = ['System.AreaPath' => $connection->fields['area_path'],
@@ -121,6 +133,8 @@ final class TicketTab extends CommonGLPI
                 } elseif ($message === '') {
                     $message = __('This ticket already has a saved operation for this connection.', 'devopsbridge');
                 }
+            } catch (ConnectionReadinessException $error) {
+                $message = __($error->getMessage(), 'devopsbridge');
             } catch (RuntimeException) {
                 $message = __('Ticket transfer is disabled, metadata has expired, or permission is missing.', 'devopsbridge')
                     . ' ' . __('Ask an administrator to review the connection.', 'devopsbridge');
@@ -171,7 +185,12 @@ final class TicketTab extends CommonGLPI
             }
             $operations[] = ['id' => (int) $operation['id'], 'connection' => (int) $operation['connections_id'], 'nodes' => $nodes,
                 'incomplete' => count(array_filter($nodes, static fn($node) => $node['state'] !== 'completed')) > 0,
-                'can_process' => Rights::allowed(Rights::CREATE) && (int) $operation['users_id'] === (int) Session::getLoginUserID(),
+                'can_process' => $readyPolicy !== null && (int) $operation['connections_id'] === $connectionId
+                    && Rights::allowed(Rights::CREATE) && (int) $operation['users_id'] === (int) Session::getLoginUserID(),
+                'progress' => Work\OperationProgress::summarize($nodes, $operation['kind'] === 'append'),
+                'autorun' => $readyPolicy !== null && (int) $operation['connections_id'] === $connectionId
+                    && isset($_SESSION['devopsbridge_runs'][(int) $operation['id']])
+                    && NativeTicketFlow::takeAutostart($readyPolicy, (int) $operation['id']),
                 'pending' => count(array_filter($nodes, static fn($node) => in_array(
                     $node['state'],
                     ['ready', 'validating', 'sending', 'verifying', 'reconciling'],
@@ -192,6 +211,10 @@ final class TicketTab extends CommonGLPI
             $forms = [];
         }
         TemplateRenderer::getInstance()->display('@devopsbridge/ticket.html.twig', [
+            'flow_endpoint' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket-flow.php',
+            'flow_actor' => (int) Session::getLoginUserID(), 'draft_revision' => $draftData['revision'],
+            'draft_restored' => $draftData['rows'] !== [], 'draft_stale' => $draftData['stale'],
+            'destination' => $destination, 'field_errors' => $fieldErrors,
             'dashboard_url' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/dashboard.php?entities_id='
                 . (int) $ticket->fields['entities_id'] . '&connections_id=' . $connectionId,
             'target' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket.php', 'ticket_id' => $ticketId,

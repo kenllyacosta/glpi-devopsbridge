@@ -1,7 +1,27 @@
 {# SPDX-License-Identifier: GPL-3.0-or-later #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
-<div class="container-xl" data-devopsbridge-ticket>
+{% set flow_labels = {
+  saving: __('Saving draft...', 'devopsbridge'), saved: __('Draft saved privately for seven days.', 'devopsbridge'),
+  save_failed: __('Draft could not be saved. Keep this page open and try again.', 'devopsbridge'),
+  discard: __('Discard this private draft and your current edits?', 'devopsbridge'),
+  required: __('This field is required.', 'devopsbridge'),
+  rate: __('Too many requests. Wait a minute before saving or continuing.', 'devopsbridge'),
+  large: __('The draft is too large. Reduce the text or number of Tasks.', 'devopsbridge'),
+  changed: __('Your draft changed. Generate a new preview before approving.', 'devopsbridge'),
+  running: __('Creating approved Work Items...', 'devopsbridge'), paused: __('Processing paused. Saved results are preserved.', 'devopsbridge'),
+  finished: __('Creation completed. The GLPI ticket remains open for validation.', 'devopsbridge'),
+  uncertain: __('An outcome is uncertain. Reconcile it before continuing; do not create another story.', 'devopsbridge'),
+  blocked: __('Creation stopped on an error. Review the affected item before continuing.', 'devopsbridge'),
+  network: __('The request could not be confirmed. Processing stopped; inspect saved results before resuming.', 'devopsbridge')
+} %}
+<div class="container-xl" data-devopsbridge-ticket data-flow-endpoint="{{ flow_endpoint }}" data-flow-labels="{{ flow_labels|json_encode }}" data-flow-ticket="{{ ticket_id }}" data-flow-connection="{{ connection_id }}" data-flow-mode="{{ is_append ? 'append' : 'create' }}">
   {% include '@devopsbridge/page_heading.html.twig' with {'title': __('DevOps Bridge', 'devopsbridge'), 'level': 2} only %}
+  <noscript><p class="alert alert-warning">{{ __('JavaScript is required for automatic draft saves and batch processing. Use the manual controls below.', 'devopsbridge') }}</p></noscript>
+  <ol class="list-unstyled d-flex flex-wrap gap-3 mb-3" aria-label="{{ __('Creation steps', 'devopsbridge') }}">
+    <li><span class="badge {{ can_create and not preview ? 'bg-primary' : 'bg-secondary' }}">1</span> {{ __('Prepare', 'devopsbridge') }}</li>
+    <li><span class="badge {{ preview ? 'bg-primary' : 'bg-secondary' }}">2</span> {{ __('Review', 'devopsbridge') }}</li>
+    <li><span class="badge {{ not can_create and operations|length ? 'bg-primary' : 'bg-secondary' }}">3</span> {{ __('Create', 'devopsbridge') }}</li>
+  </ol>
   <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-outline-secondary mb-3" href="{{ links_url }}">{{ __('Work Item associations', 'devopsbridge') }}</a>
   <a class="btn btn-outline-secondary mb-3" href="{{ observations_url }}">{{ __('Azure Work Item status', 'devopsbridge') }}</a>
@@ -12,8 +32,8 @@
   </div>
   {% if is_append and existing_parent %}<p>{{ __('Existing parent', 'devopsbridge') }}: {{ existing_parent.type }} #{{ existing_parent.id }}</p>{% endif %}
   {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
-  <p>{{ __('Write only information approved for transfer. Ticket descriptions, customer data and attachments are not copied automatically.', 'devopsbridge') }}</p>
-  <form method="get" action="{{ target }}" class="card mb-3">
+  <p>{{ __('Review the suggested ticket title and description. Only the fields you explicitly approve will be sent to Azure DevOps.', 'devopsbridge') }}</p>
+  <form method="get" action="{{ target }}" class="card mb-3" data-flow-connection-form>
     <div class="card-body"><div class="row">
       <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
       <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
@@ -22,17 +42,32 @@
       <button class="btn btn-outline-primary" type="submit">{{ __('Open connection', 'devopsbridge') }}</button>
     </div>
   </form>
+  {% if destination %}
+  <section class="card mb-3" aria-label="{{ __('Destination', 'devopsbridge') }}">
+    <div class="card-header"><h3 class="card-title">{{ __('Destination', 'devopsbridge') }}</h3></div>
+    <dl class="row card-body mb-0">
+      {% for label, value in {(__('Organization', 'devopsbridge')): destination.organization, (__('Project', 'devopsbridge')): destination.project, (__('Team', 'devopsbridge')): destination.team, (__('Area Path', 'devopsbridge')): destination.area, (__('Iteration Path', 'devopsbridge')): destination.iteration} %}
+      <dt class="col-12 col-md-4">{{ label }}</dt><dd class="col-12 col-md-8 text-break">{{ value ?: __('Provider default', 'devopsbridge') }}</dd>
+      {% endfor %}
+    </dl>
+    <p class="card-body pt-0 mb-0">{{ __('Each Work Item can override the area and iteration defaults. Review its exact fields below.', 'devopsbridge') }}</p>
+  </section>
+  {% endif %}
   {% if can_create %}
-  <form method="post" action="{{ target }}" class="card mb-3">
+  <form method="post" action="{{ target }}" class="card mb-3" data-flow-draft data-draft-revision="{{ draft_revision }}">
     <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
     <input type="hidden" name="connections_id" value="{{ connection_id }}">
     <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
+    <input type="hidden" name="draft_revision" value="{{ draft_revision }}">
+    <div class="card-header"><h3 class="card-title">{{ __('Prepare', 'devopsbridge') }}</h3></div>
     <div class="card-body">
+      <p class="text-body-secondary">{{ __('Complete the required fields marked with an asterisk. Nothing is sent during preparation or preview.', 'devopsbridge') }}</p>
+      <p role="status" aria-live="polite" data-flow-draft-status>{% if draft_stale %}{{ __('The destination changed. Review a fresh draft before approving.', 'devopsbridge') }}{% elseif draft_restored %}{{ __('Your private draft was restored.', 'devopsbridge') }}{% endif %}</p>
       {% set options = {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false, 'mb': 'mb-3', 'maxlength': 32768} %}
       {% for form in forms %}{% set index = loop.index0 %}
       <fieldset class="border rounded p-3 mb-3">
         <legend class="float-none w-auto px-2 h3">{{ loop.first and not is_append ? __('Parent', 'devopsbridge') : __('Task', 'devopsbridge') ~ ' ' ~ (is_append ? index + 1 : index) }} — {{ form.type }}</legend>
-        {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': form.controls, 'index': index} only %}
+        {% include '@devopsbridge/work_item_fields.html.twig' with {'controls': form.controls, 'index': index, 'errors': field_errors[index]|default({}), 'error_prefix': 'devopsbridge-' ~ ticket_id ~ '-' ~ connection_id} only %}
         {% if index > 0 or (is_append and forms|length > 1) %}<button type="submit" name="remove_task" value="{{ index }}" class="btn btn-outline-danger" formnovalidate>{{ __('Remove task', 'devopsbridge') }}</button>{% endif %}
       </fieldset>
       {% endfor %}
@@ -44,6 +79,8 @@
     <div class="card-footer d-flex flex-wrap gap-2">
       <button class="btn btn-outline-secondary" type="submit" name="action" value="add_task" formnovalidate>{{ __('Add task', 'devopsbridge') }}</button>
       <button class="btn btn-primary" type="submit" name="action" value="preview">{{ __('Preview', 'devopsbridge') }}</button>
+      <button class="btn btn-outline-secondary" type="button" data-flow-save>{{ __('Save draft', 'devopsbridge') }}</button>
+      <button class="btn btn-outline-danger" type="button" data-flow-discard>{{ __('Discard draft', 'devopsbridge') }}</button>
     </div>
   </form>
   {% endif %}
@@ -58,22 +95,36 @@
         <dl class="row">{% for field, value in item.fields %}<dt class="col-12 col-md-4 text-break">{{ field }}</dt><dd class="col-12 col-md-8 text-break" data-devopsbridge-preview-field="{{ field }}">{% if field in html_fields[item.type]|default([]) %}<div class="rich_text_container">{{ value|safe_html }}</div>{% else %}<pre class="text-wrap">{{ value is same as(true) ? 'true' : (value is same as(false) ? 'false' : value) }}</pre>{% endif %}</dd>{% endfor %}</dl>
       {% endfor %}
       <p>{{ __('Azure DevOps may apply process defaults and rules. The server validates every item before creation.', 'devopsbridge') }}</p>
-      <form method="post" action="{{ target }}">
+      <button class="btn btn-outline-secondary mb-3" type="button" data-flow-edit>{{ __('Edit draft', 'devopsbridge') }}</button>
+      <p role="status" data-flow-preview-status></p>
+      <form method="post" action="{{ target }}" data-flow-confirm>
         <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
         <input type="hidden" name="approval" value="{{ preview.nonce }}">
         <input type="hidden" name="batch_mode" value="{{ is_append ? 'append' : 'create' }}">
         <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="approved_transfer" value="1" required>
           <span class="form-check-label">{{ __('I approve transferring exactly this information to the selected project.', 'devopsbridge') }}</span></label>
-        <button type="submit" name="action" value="confirm" class="btn btn-primary">{{ __('Save approved operation', 'devopsbridge') }}</button>
+        <p>{{ __('Confirming starts creation of the approved story and Tasks. You will not need to process each item manually.', 'devopsbridge') }}</p>
+        <button type="submit" name="action" value="confirm" class="btn btn-primary">{{ __('Create approved Work Items', 'devopsbridge') }}</button>
       </form>
     </div>
   </section>
   {% endif %}
   {% for operation in operations %}
-  <section class="card mb-3" data-devopsbridge-operation="{{ operation.id }}">
+  <section class="card mb-3" data-devopsbridge-operation="{{ operation.id }}" data-flow-autorun="{{ operation.autorun ? '1' : '0' }}" data-flow-operation-connection="{{ operation.connection }}">
     <div class="card-header"><h3>{{ __('Saved operation', 'devopsbridge') }} #{{ operation.id }}</h3></div>
+    <div class="card-body">
+      <p data-flow-progress-text aria-live="polite">{{ operation.progress.completed }} / {{ operation.progress.total }} — {{ __('Work Items created', 'devopsbridge') }}</p>
+      <div class="progress mb-2"><div class="progress-bar" role="progressbar" style="width: {{ operation.progress.percent }}%" aria-valuenow="{{ operation.progress.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('Creation progress', 'devopsbridge') }}"></div></div>
+      <p role="status" aria-live="polite" data-flow-operation-status>{% if operation.progress.finished %}{{ flow_labels.finished }}{% elseif operation.progress.uncertain %}{{ flow_labels.uncertain }}{% elseif operation.progress.blocked %}{{ flow_labels.blocked }}{% endif %}</p>
+      {% if operation.can_process and not operation.progress.finished %}
+        <p>{{ __('Keep this page open during processing. Closing it preserves the approved queue so you can resume later.', 'devopsbridge') }}</p>
+        <button type="button" class="btn btn-primary" data-flow-start>{{ __('Continue creation', 'devopsbridge') }}</button>
+        <button type="button" class="btn btn-outline-secondary" data-flow-pause hidden>{{ __('Pause after current item', 'devopsbridge') }}</button>
+      {% endif %}
+      {% if operation.can_process %}<a class="btn btn-outline-primary" data-flow-completed-link href="{{ append_url }}" {{ not operation.progress.finished ? 'hidden' : '' }}>{{ __('Add Tasks to linked Work Item', 'devopsbridge') }}</a>{% endif %}
+    </div>
     <div class="table-responsive"><table class="table"><thead><tr><th>{{ __('Type') }}</th><th>{{ __('ID') }}</th><th>{{ __('Operation status', 'devopsbridge') }}</th><th>{{ __('Pending error', 'devopsbridge') }}</th></tr></thead>
-      <tbody>{% for node in operation.nodes %}<tr><td>{{ node.type }}{% if node.is_reference %} ({{ __('Existing parent', 'devopsbridge') }}){% endif %}</td><td>{% if node.url %}<a href="{{ node.url }}" target="_blank" rel="noopener noreferrer">{{ node.remote_id }}</a>{% elseif node.remote_id %}{{ node.remote_id }}{% else %}—{% endif %}</td><td>{{ node.state_label }}</td><td>{{ node.last_code }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for node in operation.nodes %}<tr data-flow-node="{{ node.id }}"><td>{{ node.type }}{% if node.is_reference %} ({{ __('Existing parent', 'devopsbridge') }}){% endif %}</td><td data-flow-remote>{% if node.url %}<a href="{{ node.url }}" target="_blank" rel="noopener noreferrer">{{ node.remote_id }}</a>{% elseif node.remote_id %}{{ node.remote_id }}{% else %}—{% endif %}</td><td data-flow-state>{{ node.state_label }}</td><td data-flow-error>{{ node.last_code }}</td></tr>{% endfor %}</tbody>
     </table></div>
     {% if operation.can_process %}{% for node in operation.nodes %}{% if node.retryable %}
       <form method="post" action="{{ target }}" class="card-body border-top">

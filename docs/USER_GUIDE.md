@@ -1,4 +1,4 @@
-# User guide — DevOps Bridge 1.0.0
+# User guide — DevOps Bridge
 
 Escalate a GLPI ticket by creating a User Story alone, a User Story with real child Tasks,
 or linking an existing story. This guide describes the current native controls, not separate
@@ -21,61 +21,62 @@ link/unlink, history, configuration and synchronization have separate rights.
 The process must provide the configured parent/child types. If User Story is unavailable,
 an administrator explicitly chooses a compatible equivalent; no silent Bug/Issue/PBI fallback.
 
-## Create a User Story without Tasks
+## Prepare, review and create
 
-1. Open the GLPI ticket and its **DevOps Bridge** tab.
-2. Select **Connection**, then **Open connection**.
-3. Complete **Parent — User Story**, including **Title**, **Description** and every project-
-   required field. Description needs actual text; whitespace or empty markup is rejected.
-   Use the native rich editor where supported.
-4. Leave only the parent block. The initial form does not require child Tasks. If you already
-   added any, use **Remove task** on each child until only the parent remains.
-5. Complete applicable available fields: acceptance criteria, priority, Story Points,
-   authorized assignee, Area/Iteration Paths and tags. Author requirements yourself; roles,
-   criteria and estimates are not invented or copied from private ticket material.
-6. Select **Preview** and review exact type, destination and all outgoing fields. To correct
-   values, edit the draft and generate a new preview.
-7. Check **I approve transferring exactly this information to the selected project**, then
-   **Save approved operation**. This stores encrypted intent locally, without creating Azure
-   Work Items yet.
-8. In **Saved operation**, choose **Process next item**. The plugin validates, creates and
-   verifies the parent. Confirm its ID and Azure link; there are no pending children here.
+1. Open the ticket's **DevOps Bridge** tab, choose a connection and **Open connection**.
+2. Check the destination summary: organization, project, team and area/iteration defaults.
+3. A new parent draft suggests the ticket title and safe rich description. Edit both as needed.
+   **State** defaults to **New** for the story and Tasks when the process supports it. Other
+   processes require an explicitly selected valid state. Existing edits are retained.
+4. Complete fields marked with an asterisk. Inline errors identify missing, invalid or
+   disallowed values. **Area Path** and **Iteration Path** offer imported suggestions and
+   allow manual text in the connection and Work Item forms; Azure validates the paths.
+5. For a story **without Tasks**, leave only the parent block. For a story **with Tasks**,
+   choose **Add task**, or select a template and **Append template Tasks**. Review each child's
+   own title, Description and available fields; remove unwanted rows. Maximum: 50 Tasks.
+6. Choose **Preview**. Review each exact outgoing field and the real parent/child hierarchy.
+   Editing after preview requires another preview before approval.
+7. Check the explicit transfer approval and choose **Create approved Work Items** once.
+   Approved intent is stored durably, then one authorized asynchronous request processes each
+   item, parent first. The page stays responsive and shows completed counts, errors and links.
+8. Keep the page open while processing. **Pause after current item** stops before the next
+   item. If you close it, saved work is preserved; return and use **Continue creation**.
+   Processing needs a valid authorized session; it does not run as an impersonated cron user.
 
-An explicitly authored title such as `[GLPI #1234] Requested adjustment` is optional and subject
-to entity privacy policy. Ticket body, requester information and attachments are not copied
-automatically. Escalation does not automatically change the native GLPI group/status or close
-its ticket.
+An uncertain outcome stops automatic processing. Use **Reconcile uncertain result**, not
+another creation. Rejected items require their existing explicit retry confirmation.
+Partial child failures preserve the created parent and completed children. Once all items
+are verified, use their Azure links or **Add Tasks to linked Work Item**.
 
-## Create a User Story with Tasks
+**Creation completed** means integration creation/verification finished. It does not mean
+that development finished the Azure Work Items, or that the GLPI ticket should close.
 
-1. Open the ticket integration, choose its connection and complete the parent as above.
-2. Use **Add task** for each required child. Alternatively select a **Task template** and
-   **Append template Tasks**. This appends editable draft rows, not remote Work Items.
-3. Review every Task and remove unwanted/duplicate rows. Each requires its own **Title** and
-   **Description**. Fill applicable supported assignee, Activity, Original Estimate, Remaining
-   Work, Completed Work and Area/Iteration Paths. Complete any missing template descriptions;
-   validate units and allowed values against the actual project process.
-4. Select **Preview**. Check one parent and exactly the expected children, fields and real
-   hierarchy relation. A batch supports at most 50 Tasks.
-5. Confirm the transfer checkbox and **Save approved operation**.
-6. Select **Process next item** for the parent. After its verified ID appears, repeat for each
-   pending child. Each click processes one element. Tasks use the official
-   `System.LinkTypes.Hierarchy-Reverse` relation and the actual persisted parent ID.
-7. Confirm every ID/link, open the parent in Azure DevOps and inspect its child links/Boards
-   hierarchy. The visual presentation depends on the project's process/backlog.
+## Private drafts
 
-**Completed** in the GLPI creation operation means integration creation/verification completed;
-it does not mean development finished the Azure Work Item. A partial child failure preserves
-its parent; continue the same saved operation.
+Edits are autosaved to encrypted server storage; **Save draft** forces a save. The status
+must show success before leaving. Drafts are private to the user, ticket, entity, connection
+and create/append mode, and survive reloads and closing a tab. They are not stored in browser
+local storage. Switching connections saves the current draft and opens the other context.
+Unsaved changes trigger the browser's leave warning; a failed save blocks a connection switch.
+
+A conflicting tab receives a warning instead of overwriting newer data, including after
+another tab discards and recreates a draft. **Discard draft** requires confirmation.
+Drafts expire after seven days; the metadata automatic action purges expired drafts. Storage
+is limited to ten drafts per user with a global admission guard. Disabling the plugin does
+not delete drafts. Destination/process changes require a fresh review; approval is never
+restored from a private draft. Secrets and unapproved customer data must be removed before
+approving transfer. Embedded images/files are excluded.
 
 ## Add Tasks later
 
-For a linked parent with no pending/uncertain previous batch, use **Add Tasks to linked Work
-Item**. Author Tasks or apply a template, fill their descriptions, preview the existing
-parent ID, approve and process each child. The operation creates children only; it does not
-create another parent or rewrite its approved fields. Missing action: check CREATE/UPDATE,
-transfer consent, current metadata, active association and previous-batch completion.
-A concurrent parent/association change requires a new review.
+Open the ticket's connection and choose **Add Tasks to linked Work Item** after previous
+batches finish. Prepare Tasks, preview their existing parent, and approve once as above.
+Only children are created; the parent is not recreated or overwritten. A concurrent parent
+or association change requires another review. Missing action: check CREATE/UPDATE, transfer
+consent, fresh metadata, active association and previous-batch completion.
+
+Without JavaScript, the native manual **Process next item** controls remain available;
+autosave and asynchronous batch processing require JavaScript.
 
 ## Link an existing story
 
@@ -126,3 +127,24 @@ financial or sensitive personal data, or private attachments. Use HTTPS for real
 
 Zabbix, Service Hooks, scheduled polling, bidirectional synchronization and deployment gates
 are deferred. See TROUBLESHOOTING.md, BACKUP_RESTORE.md and PRIVACY.md.
+
+## Automatic metadata refresh
+
+**Save draft** only stores the private draft; it does not create Azure Tasks.
+**Add task** adds another editable row and does not send anything either.
+For an already linked story, open **Add Tasks to linked Work Item**, complete the
+Task title, Description and other required fields, then select **Preview**. Review
+the parent and fields, approve the transfer and select **Create approved Work Items**.
+Processing starts after confirmation while the page remains open. An existing Task
+row is enough; Add task is only needed for another row. Optional fields may stay empty.
+
+Active connections maintain their catalog through the native RefreshMetadata automatic action.
+Administrators must ensure it runs every 15 minutes. This does not grant transfer consent:
+enable **Allow approved ticket data transfers** separately when authorized. If refresh fails
+and the catalog expires, check the automatic action or import metadata manually.
+
+A new User Story draft copies the ticket title into Title and its original description
+into Description. Both remain editable. Supported rich formatting is preserved;
+embedded images/files and unsafe HTML are excluded. Existing edits are never replaced
+when adding Tasks. Tasks do not inherit the ticket description. Content exceeding
+the editor safety limit requires a technician-authored summary.

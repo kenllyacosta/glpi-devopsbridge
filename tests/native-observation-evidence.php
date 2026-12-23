@@ -16,7 +16,7 @@ use GlpiPlugin\Devopsbridge\TicketLinkPolicy;
 
 Session::checkRight('config', UPDATE);
 Session::checkRight(Rights::CONFIGURE, READ);
-if ((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') !== '0.1.8') {
+if ((Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') !== '0.1.10') {
     throw new RuntimeException('Expected observation schema');
 }
 $fixture = json_decode(file_get_contents('/var/tmp/devopsbridge-qa-sync-fixture.json'), true, 8, JSON_THROW_ON_ERROR);

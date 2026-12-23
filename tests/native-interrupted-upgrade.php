@@ -15,7 +15,7 @@ if (!$plugin->getFromDBByCrit(['directory' => 'devopsbridge']) || (int)$plugin->
 }
 require_once Plugin::getPhpDir('devopsbridge') . '/setup.php';
 require_once Plugin::getPhpDir('devopsbridge') . '/hook.php';
-$tables = ['connectionrecords','workoperations','worknodes','tasktemplaterecords','remoteroots','ticketguards','observations','observationhistories'];
+$tables = ['connectionrecords','workoperations','worknodes','tasktemplaterecords','remoteroots','ticketguards','observations','observationhistories', 'ticketdrafts'];
 $digest = static function () use ($DB, $tables): string {
     $rows=[]; foreach($tables as$table) $rows[$table]=iterator_to_array($DB->request(['FROM'=>'glpi_plugin_devopsbridge_'.$table,'ORDER'=>['id ASC']]));
     return hash('sha256',json_encode($rows,JSON_THROW_ON_ERROR));
@@ -32,5 +32,5 @@ if(!$DB->tableExists('glpi_plugin_devopsbridge_observations',false)
     ||$DB->tableExists('glpi_plugin_devopsbridge_observationhistories',false)) throw new RuntimeException('Interrupted checkpoint not established');
 if(!plugin_devopsbridge_install()||$digest()!==$before) throw new RuntimeException('Resumed upgrade changed retained rows');
 if(!plugin_devopsbridge_install()||$digest()!==$before) throw new RuntimeException('Repeated resumed upgrade not idempotent');
-if((Config::getConfigurationValues('plugin:devopsbridge')['schema_version']??'')!=='0.1.8') throw new RuntimeException('Completed schema marker missing');
+if((Config::getConfigurationValues('plugin:devopsbridge')['schema_version']??'')!=='0.1.10') throw new RuntimeException('Completed schema marker missing');
 echo "PASS: split-DDL interrupted checkpoint resumes twice, recreates missing table and preserves every plugin row; no remote calls.\n";

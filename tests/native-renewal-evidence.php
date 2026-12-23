@@ -17,7 +17,7 @@ $check = static function (bool $ok, string $label) use (&$checks): void {
     }
     ++$checks;
 };
-$check(in_array(Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '', ['0.1.7', '0.1.8'], true), 'Expected renewal schema');
+$check(in_array(Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '', ['0.1.7', '0.1.8', '0.1.10'], true), 'Expected renewal schema');
 $read = static function (string $path): array {
     if (!is_file($path) || filesize($path) > 4096) {
         throw new RuntimeException('Protected renewal evidence required');

@@ -104,3 +104,23 @@ no public imported comments, no ticket auto-close and no attachment transfer.
 Production auth settings will prioritize Entra, support rotation without revealing old values,
 and offer explicit limited PAT fallback. A successful connectivity check is not sufficient
 proof of create/update permissions. Test each configured capability independently.
+
+
+### Automatic metadata maintenance
+
+Active connections refresh their read-only project catalog through the native GLPI
+`RefreshMetadata` automatic action (15-minute interval, renewal after 45 minutes,
+one-hour validity). Saving an active connection also attempts discovery when needed
+and when the administrator has the Catalog right. Transfer consent is independent:
+set **Allow approved ticket data transfers** to **Yes** only after entity authorization.
+Neither activation nor catalog discovery enables ticket transfers.
+
+Check Setup > Automatic actions > RefreshMetadata for execution and sanitized errors.
+Internal mode depends on GLPI visits; use GLPI's documented CLI scheduler for idle
+instances. An administrator can choose CLI mode and run the named action through
+`php /path/to/glpi/front/cron.php RefreshMetadata`. Do not run this command as root.
+The action refreshes at most three connections per execution, with a shared 60-second
+network budget. Larger installations should shorten the native schedule or stagger
+connections and monitor expiry. Failures keep the last catalog without extending its
+validity; new operations remain blocked once it expires. No Work Items are created
+or synchronized by this action. Disabling a connection stops its refresh.

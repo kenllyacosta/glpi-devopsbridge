@@ -11,6 +11,9 @@ use GlpiPlugin\Devopsbridge\WorkItemForm;
 use GlpiPlugin\Devopsbridge\WorkItemHtml;
 use GlpiPlugin\Devopsbridge\Work\WorkItemDraft;
 use GlpiPlugin\Devopsbridge\Work\WorkItemProcessor;
+use GlpiPlugin\Devopsbridge\NativeTicketFlow;
+use GlpiPlugin\Devopsbridge\Persistence\NativeDraftStore;
+use GlpiPlugin\Devopsbridge\Work\FieldValidationException;
 
 if (!defined('GLPI_ROOT')) {
     http_response_code(404);
@@ -48,6 +51,7 @@ try {
 $draft = [];
 $preview = null;
 $message = '';
+$fieldErrors = [];
 $redirect = false;
 foreach ($_SESSION['devopsbridge_drafts'] ?? [] as $token => $entry) {
     if (($entry['expires'] ?? 0) < time()) {
@@ -70,6 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $policy = new TicketWorkPolicy($ticketId, $connectionId);
         $scope = $policy->scope();
         $connection = $policy->connection();
+        $draftStore = new NativeDraftStore($policy, $append);
+        $draftRevision = isset($input['draft_revision']) ? NativeDraftStore::validateRevision($input['draft_revision']) : null;
         $action = $input['action'] ?? '';
         if (in_array($action, ['add_task', 'preview', 'apply_template'], true) || isset($input['remove_task'])) {
             $draft = WorkItemForm::rows($input['draft'] ?? null);
@@ -95,6 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 foreach ($draft as $index => $fields) {
                     $type = !$append && $index === 0 ? $connection->fields['parent_type'] : $connection->fields['child_type'];
                     $draft[$index] = WorkItemHtml::normalize($catalog, $type, $fields);
+                }
+                if ($draftRevision !== null) {
+                    $draftRevision = $draftStore->save($draft, $draftRevision);
                 }
                 $parent = null;
                 if ($append) {
@@ -124,8 +133,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Bound, encrypted, short-lived server-side approval; no hidden client payload is trusted.
                 $_SESSION['devopsbridge_drafts'] = array_slice($_SESSION['devopsbridge_drafts'] ?? [], -1, null, true);
                 $_SESSION['devopsbridge_drafts'][$nonce] = ['expires' => time() + 600, 'scope' => $scope->criteria(),
-                    'payload' => $cipher, 'kind' => $batchMode, 'parent' => $parent];
+                    'payload' => $cipher, 'kind' => $batchMode, 'parent' => $parent, 'draft_revision' => $draftRevision];
                 $preview = ['nonce' => $nonce, 'items' => $approved, 'parent' => $parent];
+            }
+            if ($action !== 'preview' && $draftRevision !== null) {
+                $draftStore->save($draft, $draftRevision);
             }
         } elseif ($action === 'confirm') {
             $token = $input['approval'] ?? '';
@@ -138,6 +150,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 || ($entry['kind'] ?? 'create') !== $batchMode
             ) {
                 throw new RuntimeException('Approval is no longer valid.');
+            }
+            if (isset($entry['draft_revision']) && $draftStore->load()['revision'] !== $entry['draft_revision']) {
+                throw new RuntimeException('Draft changed after preview. Review it again.');
             }
             $key = new GLPIKey();
             if ($key->get() === null) {
@@ -164,12 +179,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($parent->revision !== $saved['revision']) {
                     throw new RuntimeException('The existing parent changed after preview.');
                 }
-                $store->enqueueAppend($parent, $approved, hash('sha256', $token), $saved['version']);
+                $operationId = $store->enqueueAppend($parent, $approved, hash('sha256', $token), $saved['version']);
             } else {
-                $store->enqueue($approved);
+                $operationId = $store->enqueue($approved);
+            }
+            NativeTicketFlow::enroll($policy, $operationId, true);
+            if (isset($entry['draft_revision'])) {
+                try {
+                    $draftStore->discard($entry['draft_revision']);
+                } catch (RuntimeException) {
+                    // The approved operation is durable; preserve any concurrently edited private draft.
+                }
             }
             unset($_SESSION['devopsbridge_drafts'][$token]);
-            $message = __('Approved operation saved. Process each item below.', 'devopsbridge');
+            $message = __('Creation approved. Processing continues below while this page is open.', 'devopsbridge');
             $redirect = true;
         } elseif (in_array($action, ['advance', 'reconcile', 'retry_rejected'], true)) {
             $operation = filter_var($input['operations_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -197,6 +220,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } catch (Throwable $error) {
         http_response_code(400);
+        if ($error instanceof FieldValidationException) {
+            $fieldErrors[$error->row][$error->reference] = __($error->getMessage(), 'devopsbridge');
+        }
         $message = $error instanceof InvalidArgumentException
             && $error->getCode() === GlpiPlugin\Devopsbridge\Work\WorkItemFields::DESCRIPTION_REQUIRED
             ? __('Description') . ': ' . __('Required', 'devopsbridge')
@@ -213,5 +239,5 @@ if ($redirect) {
         . $ticketId . '&connections_id=' . $connectionId . '&batch_mode=' . $batchMode);
 }
 Html::header(__('DevOps Bridge', 'devopsbridge'), $_SERVER['PHP_SELF'], 'helpdesk', 'ticket');
-TicketTab::render($ticketId, $connectionId, $draft, $preview, $message, $append);
+TicketTab::render($ticketId, $connectionId, $draft, $preview, $message, $append, $fieldErrors);
 Html::footer();

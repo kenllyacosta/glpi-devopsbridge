@@ -1,4 +1,4 @@
-# Manual de uso — DevOps Bridge 1.0.0
+# Manual de uso — DevOps Bridge
 
 Esta guía explica cómo escalar un ticket de GLPI a Azure DevOps creando una User Story sola,
 una User Story con Tasks, o vinculando una historia existente. La disponibilidad depende del
@@ -29,71 +29,65 @@ El proyecto debe disponer de User Story y Task. Si usa otros tipos, el administr
 configurar explícitamente un equivalente compatible e importar sus campos; no se sustituye
 User Story automáticamente por Bug, Issue o PBI.
 
-## Opción A: crear una User Story sin Tasks
+## Preparar, revisar y crear
 
-1. Abra el ticket en GLPI y seleccione la pestaña **DevOps Bridge**.
-2. Seleccione la **Conexión** y pulse **Abrir conexión** (*Open connection*).
-3. Complete el bloque **Elemento padre — User Story**. Redacte al menos **Title** y
-   **Description**, además de los campos obligatorios del proyecto. La descripción debe tener
-   contenido real: espacios o HTML vacío no son suficientes. Puede usar el editor enriquecido.
-4. Deje únicamente el bloque del padre. El formulario inicial no obliga a agregar Tasks.
-   Si ya añadió alguna, pulse **Quitar Task** en cada fila de Task hasta dejar solo el padre.
-5. Complete los campos disponibles que correspondan: criterios de aceptación, prioridad,
-   Story Points, responsable autorizado, Area Path, Iteration Path y etiquetas. El técnico
-   redacta y valida los requisitos; no se inventan roles, criterios ni estimaciones.
-6. Pulse **Vista previa** (*Preview*). Revise el proyecto, el tipo y todos los valores que se
-   enviarán. Para corregirlos, vuelva al formulario y genere una nueva vista previa.
-7. Marque **Apruebo transferir exactamente esta información al proyecto seleccionado** y pulse
-   **Guardar operación aprobada** (*Save approved operation*). Este paso guarda la intención
-   cifrada en GLPI; todavía no crea el Work Item remoto.
-8. En **Operación guardada**, pulse **Procesar siguiente elemento** (*Process next item*).
-   El plugin valida, crea y verifica la historia. Al terminar debe aparecer su ID y enlace
-   de Azure DevOps. No hay Tasks pendientes en esta opción.
+1. Abra la pestaña **DevOps Bridge** del ticket, seleccione la conexión y pulse **Abrir conexión**.
+2. Revise el destino: organización, proyecto, equipo y valores predeterminados de área e iteración.
+3. El padre toma el título y la descripción segura del ticket; ambos son editables. **State**
+   queda en **New** para la historia y las Tasks cuando el proceso lo permite. Si no existe
+   New, seleccione explícitamente un estado válido. Se conservan sus cambios posteriores.
+4. Complete los campos con asterisco; los errores aparecen junto al campo. **Area Path** e
+   **Iteration Path** permiten elegir rutas importadas o escribirlas manualmente, tanto en
+   la conexión como en cada Work Item. Azure DevOps valida su existencia antes de crear.
+5. **Sin Tasks:** deje únicamente el padre. **Con Tasks:** pulse **Agregar Task**, o elija una
+   plantilla y **Agregar Tasks de la plantilla**. Cada hija requiere su propio título,
+   descripción y campos obligatorios. Edite o quite las filas que no correspondan. Máximo: 50.
+6. Pulse **Vista previa** y revise todos los campos y la jerarquía real. Si cambia el borrador,
+   debe generar otra vista previa antes de aprobar.
+7. Marque la autorización explícita y pulse **Crear Work Items aprobados** una sola vez.
+   Primero se guarda la intención; después se procesa cada elemento mediante solicitudes
+   asíncronas autorizadas, empezando por la historia. Verá el avance, los errores y los enlaces.
+8. Mantenga la página abierta. **Pausar después del elemento actual** evita iniciar el siguiente.
+   Al cerrar la pestaña, se conserva la operación. Vuelva y pulse **Continuar creación**.
+   El procesamiento necesita una sesión autorizada; no suplanta usuarios mediante cron.
 
-Puede escribir un título como `[GLPI #1234] Ajuste solicitado` si la política de la entidad
-permite esa referencia. El contenido privado del ticket, los solicitantes y los adjuntos
-no se copian automáticamente. Escalar no cambia por sí solo el grupo, estado o cierre del
-ticket: ese proceso continúa bajo el control nativo de GLPI.
+Si hay un resultado incierto, el proceso se detiene: use **Conciliar resultado incierto**,
+no cree otra historia. Los rechazos conservan su confirmación explícita para reintentar.
+Un fallo parcial conserva el padre y las Tasks completadas. Al terminar tendrá sus IDs,
+enlaces y el acceso **Agregar Tasks al Work Item vinculado**.
 
-## Opción B: crear una User Story con Tasks
+**Creación completada** significa que terminó la integración, no el trabajo de desarrollo.
+El ticket GLPI permanece abierto para su proceso nativo de validación.
 
-1. Abra el ticket, entre en **DevOps Bridge**, seleccione la conexión y pulse **Abrir conexión**.
-2. Complete el padre como en la opción A, con **Title**, **Description** y campos requeridos.
-3. Pulse **Agregar Task** (*Add task*) por cada hija que necesite. También puede seleccionar
-   una **Plantilla de Tasks** y pulsar **Agregar Tasks de la plantilla** (*Append template
-   Tasks*). La plantilla agrega filas al borrador; no crea elementos remotos.
-4. Revise todas las Tasks: edite o quite las que no correspondan. Cada una necesita su propio
-   **Title** y **Description**. Cuando el proceso lo permita, complete responsable, Activity,
-   Original Estimate, Remaining Work, Completed Work, Area Path e Iteration Path. Revise las
-   unidades y los valores válidos del proyecto. Complete las descripciones que falten en una
-   plantilla y quite filas duplicadas antes de aprobar.
-5. Pulse **Vista previa**. Compruebe que aparecen un padre y exactamente las Tasks esperadas,
-   con sus campos y relación jerárquica. Hay un máximo de 50 Tasks por lote.
-6. Marque la aprobación y pulse **Guardar operación aprobada**.
-7. Pulse **Procesar siguiente elemento** una vez para la historia. Cuando tenga ID verificado,
-   repita la acción para cada Task pendiente. Cada pulsación procesa un elemento, no todo el
-   lote. El plugin crea primero el padre y luego los hijos con una relación real
-   `System.LinkTypes.Hierarchy-Reverse`.
-8. Confirme los IDs y enlaces de todas las filas. Abra la historia en Azure DevOps y revise
-   sus vínculos/hijos en Boards. La vista de jerarquía puede variar según el proceso y backlog.
+## Borradores privados
 
-Una fila **Completado** en la operación de GLPI significa que la creación/verificación del
-Work Item terminó; no significa que desarrollo haya completado la historia o la Task.
-Si algunas Tasks fallan, la historia creada se conserva: continúe con esa operación guardada.
+Los cambios se guardan automáticamente y cifrados en el servidor; **Guardar borrador** fuerza
+el guardado. Compruebe el mensaje de éxito antes de salir. El borrador pertenece al usuario,
+ticket, entidad, conexión y modo de creación/anexado. Sobrevive a recargas y al cierre de una
+pestaña; no se guarda en el almacenamiento local del navegador. Cambiar de conexión guarda
+primero los cambios. Si falla el guardado, se cancela el cambio de conexión. El navegador
+advierte al salir cuando todavía hay cambios sin guardar.
 
-## Opción C: agregar Tasks más adelante
+Otra pestaña no puede sobrescribir una revisión más reciente, ni siquiera después de
+que se descarte y recree el borrador. **Descartar borrador** requiere confirmación.
+Los borradores caducan a los siete días y la acción de metadatos elimina los vencidos.
+Hay un límite de diez por usuario y un control global de admisión. Desactivar el plugin
+no elimina los borradores. Los cambios de destino/proceso exigen una nueva revisión;
+un borrador guardado nunca sustituye la aprobación. Quite secretos y datos de clientes
+no autorizados antes de aprobar. Se excluyen imágenes y archivos incrustados.
 
-Abra la integración del ticket y la conexión del padre ya vinculado. Cuando no queden lotes
-pendientes o inciertos, pulse **Agregar Tasks al Work Item vinculado**. Redacte las Tasks o
-aplique una plantilla, complete sus descripciones, genere la vista previa y compruebe el ID
-del padre existente. Apruebe el lote y procese cada Task. Este flujo crea únicamente hijos;
-no crea otra User Story ni modifica los campos previamente aprobados del padre.
+## Agregar Tasks más adelante
 
-Si la acción no aparece, compruebe permisos de creación, transferencia habilitada, metadatos
-vigentes, asociación activa y que el lote anterior haya terminado. Un cambio concurrente del
-padre o de la asociación exige revisar otra vez la vista previa.
+Cuando no haya lotes anteriores pendientes o inciertos, abra la conexión y pulse **Agregar
+Tasks al Work Item vinculado**. Prepare las Tasks, revise el padre existente y confirme
+una sola vez. No se vuelve a crear ni se sobrescribe la historia. Si el padre o su relación
+cambian durante la revisión, deberá generar otra vista previa. Compruebe los permisos,
+el consentimiento, los metadatos y los lotes anteriores si no aparece la acción.
 
-## Opción D: vincular una User Story que ya existe
+Sin JavaScript siguen disponibles los controles nativos **Procesar siguiente elemento**;
+el guardado automático y el procesamiento asíncrono requieren JavaScript.
+
+## Vincular una User Story que ya existe
 
 Desde la pestaña del ticket abra **Asociaciones de Work Items**. Seleccione la conexión,
 indique el ID numérico de la historia, solicite su vista previa y confirme la asociación
@@ -127,6 +121,15 @@ El historial disponible depende del permiso correspondiente.
 
 ## Recuperación y dudas frecuentes
 
+**Save draft** guarda el borrador privado: no crea ni envía Tasks a Azure DevOps.
+**Add task** agrega otra fila editable; tampoco envía elementos.
+Para enviar una Task a una historia ya vinculada, abra **Add Tasks to linked Work Item**,
+complete su título, Description y los demás campos obligatorios y pulse **Preview**.
+Revise el padre y los campos, marque la autorización de transferencia y pulse
+**Create approved Work Items**. La confirmación inicia el procesamiento mientras la
+página permanece abierta. No es necesario pulsar Add task si ya ve una fila de Task.
+Los campos opcionales pueden quedar vacíos.
+
 | Situación | Acción |
 |---|---|
 | No aparece la pestaña | Verifique interfaz central, plugin activo, permiso Ver y acceso nativo al ticket/entidad. |
@@ -148,3 +151,16 @@ financieros o personales sensibles ni adjuntos privados. En producción utilice 
 Zabbix, Service Hooks, consulta programada, sincronización bidireccional y aprobaciones de
 despliegue están pospuestos. Consulte [diagnóstico](../TROUBLESHOOTING.md),
 [respaldo/restauración](../BACKUP_RESTORE.md) y [privacidad](../PRIVACY.md).
+
+## Actualización automática de metadatos
+
+Las conexiones activas renuevan el catálogo mediante la acción automática nativa RefreshMetadata.
+El administrador debe comprobar que se ejecuta cada 15 minutos. Esto no habilita la transferencia:
+autorice **Permitir transferencias de datos de tickets aprobadas** solo cuando corresponda.
+Si el catálogo caduca por un error, revise la acción automática o importe de nuevo manualmente.
+
+Un borrador nuevo de User Story toma el título del ticket como Title y su descripción
+original como Description. Ambos campos son editables. Se conserva el formato enriquecido
+permitido y se excluyen imágenes/archivos incrustados y HTML inseguro. Agregar Tasks no
+sobrescribe lo editado. Las Tasks no heredan la descripción del ticket. Si el contenido
+supera el límite de seguridad del editor, el técnico debe redactar un resumen.
