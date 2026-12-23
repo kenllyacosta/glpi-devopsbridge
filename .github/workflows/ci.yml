@@ -270,7 +270,7 @@ jobs:
         run: |
           set -euo pipefail
           node tools/package.mjs --candidate-id=container-qa
-          export DEVOPSBRIDGE_QA_ARCHIVE="$GITHUB_WORKSPACE/dist/container-qa/glpi-devopsbridge-1.0.0.tar.gz"
+          export DEVOPSBRIDGE_QA_ARCHIVE="$GITHUB_WORKSPACE/dist/container-qa/glpi-devopsbridge-${COMPOSER_ROOT_VERSION}.tar.gz"
           bash tools/lab/container-qa.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
