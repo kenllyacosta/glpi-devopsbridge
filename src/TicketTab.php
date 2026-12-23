@@ -76,7 +76,7 @@ final class TicketTab extends CommonGLPI
         global $DB, $CFG_GLPI;
         $entity = new \Entity();
         $entityName = Session::haveAccessToEntity($entityId) && $entity->getFromDB($entityId)
-            ? $entity->fields['completename'] : '#' . $entityId;
+            ? ($entity->fields['completename'] ?: '#' . $entityId) : '#' . $entityId;
         $connections = [0 => __('Select a connection', 'devopsbridge')];
         foreach (
             $DB->request(['SELECT' => ['id', 'name'], 'FROM' => ConnectionRecord::getTable(),
