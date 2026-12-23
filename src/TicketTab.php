@@ -74,6 +74,9 @@ final class TicketTab extends CommonGLPI
         $ticket = self::ticket($ticketId);
         $entityId = (int) $ticket->fields['entities_id'];
         global $DB, $CFG_GLPI;
+        $entity = new \Entity();
+        $entityName = Session::haveAccessToEntity($entityId) && $entity->getFromDB($entityId)
+            ? $entity->fields['completename'] : '#' . $entityId;
         $connections = [0 => __('Select a connection', 'devopsbridge')];
         foreach (
             $DB->request(['SELECT' => ['id', 'name'], 'FROM' => ConnectionRecord::getTable(),
@@ -211,6 +214,8 @@ final class TicketTab extends CommonGLPI
             $forms = [];
         }
         TemplateRenderer::getInstance()->display('@devopsbridge/ticket.html.twig', [
+            'ticket_entity' => $entityName,
+            'transfer_readiness' => TicketTransferReadiness::inspect($ticketId, $connectionId),
             'flow_endpoint' => ($CFG_GLPI['root_doc'] ?? '') . '/plugins/devopsbridge/front/ticket-flow.php',
             'flow_actor' => (int) Session::getLoginUserID(), 'draft_revision' => $draftData['revision'],
             'draft_restored' => $draftData['rows'] !== [], 'draft_stale' => $draftData['stale'],

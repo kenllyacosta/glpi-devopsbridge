@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-23
+
+- Explain empty ticket connection lists with the ticket entity and the absence of parent-entity inheritance.
+- Show local transfer preparation checks and corrective actions for permissions, activation, consent, metadata and types.
+- Clarify draft, preview, approval and creation steps; update English/Spanish guides and troubleshooting.
+- Translate the new guidance into Spanish and French and remove the obsolete development banner.
+- Preserve explicit approval, exact-entity isolation, encrypted credentials and uncertain-outcome recovery.
+
 ## 1.0.0 — 2026-12-22
 
 - Version the ticket workflow script by its content to invalidate outdated browser caches.

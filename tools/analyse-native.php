@@ -19,7 +19,7 @@ $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($projectRoot . '/ve
     . ' --no-progress --memory-limit=1G src/ConfigTab.php src/ConnectionRecord.php src/Rights.php src/ProfileTab.php'
     . ' src/TicketAccess.php src/NativeExecutionState.php src/TicketSyncPolicy.php src/TicketObservations.php src/TicketDeliveries.php'
     . ' src/TicketWorkPolicy.php src/MetadataRefresh.php src/ConnectionReadinessException.php src/NativeTicketFlow.php'
-    . ' src/TicketLinkPolicy.php src/TicketLinks.php src/TicketTab.php src/ActorAccess.php src/DashboardView.php'
+    . ' src/TicketLinkPolicy.php src/TicketLinks.php src/TicketTab.php src/TicketTransferReadiness.php src/ActorAccess.php src/DashboardView.php'
     . ' src/TaskTemplateRecord.php src/WorkItemForm.php src/WorkItemHtml.php src/Persistence setup.php hook.php front';
 passthru($command, $status);
 exit($status);

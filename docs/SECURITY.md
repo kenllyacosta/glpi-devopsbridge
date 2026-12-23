@@ -46,6 +46,18 @@ native CSRF, scoped authorization and bounded Task/field counts remain independe
 
 ## Source review and contact
 
+Connection PATs and Entra client secrets are encrypted at rest using GLPIKey and registered
+with the native secured-fields rotation hook. Editing does not return the stored secret.
+Organization/project names, entity IDs, tenant/client IDs and routing settings are ordinary
+configuration, not encrypted secrets. Protect the GLPI encryption key separately from database
+backups, restrict filesystem/database access, and use HTTPS for administrative sessions.
+Encryption at rest does not protect a compromised application with access to the key.
+
+The transfer preparation panel reads only an authorized ticket and a connection scoped to
+its exact entity. It returns fixed checks and guidance, never credentials or another entity's
+connection names. It neither authorizes transfer nor tests remote write access; server-side
+TicketWorkPolicy revalidation and explicit approval remain required.
+
 A standard-profile, multi-reviewer source audit of runtime e7cd798 closed 14 coverage units
 with no surviving confirmed or needs-validation vulnerability candidates. Structured evidence
 is maintained separately from functional QA; this is not a zero-defect or deployment guarantee.

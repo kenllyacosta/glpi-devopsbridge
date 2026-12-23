@@ -1,5 +1,9 @@
 # NexTool Azure DevOps comparison and adopted improvements
 
+Patch 1.0.1 adds first-party guidance for exact-entity connection selection and local transfer
+readiness (permissions, activation, consent, metadata and configured types). This is verified
+against our own implementation; it is not an audited comparison with the vendor's behavior.
+
 Baseline: 2026-12-19. Sources: the user-provided Richard Loureiro article dated
 2026-12-18, its [official publication](https://nextoolsolutions.com/en/blog/integracao-glpi-azure-devops-card-chamado),
 and the [official module page](https://nextoolsolutions.com/en/plugins-glpi/azure-devops).

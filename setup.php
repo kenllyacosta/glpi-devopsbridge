@@ -6,7 +6,7 @@ use GlpiPlugin\Devopsbridge\ConnectionRecord;
 use GlpiPlugin\Devopsbridge\ProfileTab;
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_DEVOPSBRIDGE_VERSION', '1.0.0');
+define('PLUGIN_DEVOPSBRIDGE_VERSION', '1.0.1');
 
 function plugin_init_devopsbridge(): void
 {
