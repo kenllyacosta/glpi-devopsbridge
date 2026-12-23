@@ -1,6 +1,7 @@
 parameters:
     level: 6
     paths:
+        - src/Dashboard
         - src/Authentication
         - src/Configuration
         - src/Mapping

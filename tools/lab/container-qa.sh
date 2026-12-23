@@ -101,20 +101,28 @@ cli database:install --db-host=db --db-name=devopsbridge_container --db-user=dev
   --db-password=disposable-container-only --no-telemetry
 docker cp "$work/extracted/devopsbridge" "$glpi_container:$plugin_target"
 docker cp tests/native-vm-lifecycle.php "$glpi_container:/tmp/devopsbridge-native-lifecycle.php"
+docker cp tests/native-interrupted-upgrade.php "$glpi_container:/tmp/devopsbridge-native-interrupted-upgrade.php"
+docker cp tests/native-recovery-keys.php "$glpi_container:/tmp/devopsbridge-native-recovery-keys.php"
 docker cp tests/native-work-store.php "$glpi_container:/tmp/devopsbridge-native-work-store.php"
 docker cp tests/native-observations.php "$glpi_container:/tmp/devopsbridge-native-observations.php"
 docker cp tests/native-key-rotation.php "$glpi_container:/tmp/devopsbridge-native-key-rotation.php"
 docker cp tests/native-ticket-locking.php "$glpi_container:/tmp/devopsbridge-native-ticket-locking.php"
 docker cp tests/native-ticket-mutex.php "$glpi_container:/tmp/devopsbridge-native-ticket-mutex.php"
 docker cp tests/native-rich-text.php "$glpi_container:/tmp/devopsbridge-native-rich-text.php"
-"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php /tmp/devopsbridge-native-observations.php /tmp/devopsbridge-native-key-rotation.php
+docker cp tests/native-metadata-refresh.php "$glpi_container:/tmp/devopsbridge-native-metadata-refresh.php"
+docker cp tests/native-flow-evidence.php "$glpi_container:/tmp/devopsbridge-native-flow-evidence.php"
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-interrupted-upgrade.php /tmp/devopsbridge-native-recovery-keys.php /tmp/devopsbridge-native-lifecycle.php /tmp/devopsbridge-native-work-store.php /tmp/devopsbridge-native-observations.php /tmp/devopsbridge-native-key-rotation.php
 "${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-ticket-locking.php
 "${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-ticket-mutex.php
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-rich-text.php
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-metadata-refresh.php
+"${compose[@]}" exec -T --user root glpi chmod 644 /tmp/devopsbridge-native-flow-evidence.php
 {
   cli plugin:install devopsbridge --username=glpi
   cli plugin:activate devopsbridge
   probe fresh active
   probe seed active
+  "${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-interrupted-upgrade.php
   cli plugin:deactivate devopsbridge
   probe preserved inactive
   cli plugin:activate devopsbridge
@@ -128,6 +136,7 @@ docker cp tests/native-rich-text.php "$glpi_container:/tmp/devopsbridge-native-r
   cli plugin:activate devopsbridge
   probe fresh active
 } | tee "$work/evidence/lifecycle.txt"
+"${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-metadata-refresh.php | tee "$work/evidence/metadata-refresh.txt"
 "${compose[@]}" exec -T glpi sh -c 'set -e; mkdir -p /var/glpi/devopsbridge-qa/config /var/glpi/devopsbridge-qa/files; for configuration_file in config_db.php glpicrypt.key oauth.pem oauth.pub; do cp "/var/glpi/config/$configuration_file" "/var/glpi/devopsbridge-qa/config/$configuration_file"; done; chmod 700 /var/glpi/devopsbridge-qa/config /var/glpi/devopsbridge-qa/files; chmod 600 /var/glpi/devopsbridge-qa/config/*'
 "${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
   GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
@@ -146,15 +155,33 @@ docker cp tests/native-rich-text.php "$glpi_container:/tmp/devopsbridge-native-r
   DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-ticket-mutex.php \
   | tee "$work/evidence/ticket-mutex.txt"
 source tools/lab/container-rotation.sh | tee "$work/evidence/rotation.txt"
+"${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-recovery-keys.php | tee "$work/evidence/recovery-keys.txt"
 "${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
   GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
   DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-rich-text.php \
   | tee "$work/evidence/rich-text.txt"
+mkdir -p "$work/delivery-qa/tests" "$work/delivery-qa/tools"
+cp tests/linked-delivery.php tests/linked-pipeline.php tests/delivery-readers.php tests/native-delivery-render.php \
+  tests/native-linked-delivery.php tests/native-execution-state.php \
+  tests/native-container-delivery-fixture.php tests/native-container-dashboard-fixture.php "$work/delivery-qa/tests/"
+cp tools/bootstrap.php "$work/delivery-qa/tools/"
+find "$work/delivery-qa" -type d -exec chmod 755 {} +
+find "$work/delivery-qa" -type f -exec chmod 644 {} +
+docker cp "$work/delivery-qa" "$glpi_container:/tmp/devopsbridge-delivery-qa"
+for delivery_probe in native-linked-delivery native-delivery-render native-execution-state native-container-delivery-fixture native-container-dashboard-fixture; do
+  "${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi \
+    GLPI_CONFIG_DIR=/var/glpi/devopsbridge-qa/config GLPI_VAR_DIR=/var/glpi/devopsbridge-qa/files \
+    DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php \
+    "/tmp/devopsbridge-delivery-qa/tests/$delivery_probe.php" | tee "$work/evidence/$delivery_probe.txt"
+done
+"${compose[@]}" exec -T glpi cat /tmp/devopsbridge-dashboard-reader.json > "$work/dashboard-reader.json"
+chmod 600 "$work/dashboard-reader.json"
 if [[ -d test-results ]]; then mv -- test-results "$work/evidence/prior-browser-results"; fi
 browser_started=1
-DEVOPSBRIDGE_CONTAINER_QA=YES npx playwright test --config=playwright.container.config.mjs \
+DEVOPSBRIDGE_CONTAINER_QA=YES DEVOPSBRIDGE_DASHBOARD_QA_READER_FILE="$work/dashboard-reader.json" npx playwright test --config=playwright.container.config.mjs \
   | tee "$work/evidence/e2e.txt"
 cp -a test-results "$work/evidence/browser-results"
+"${compose[@]}" exec -T glpi env DEVOPSBRIDGE_DISPOSABLE_LAB=YES GLPI_ROOT=/var/www/glpi DEVOPSBRIDGE_TEST_DATABASE=devopsbridge_container php /tmp/devopsbridge-native-flow-evidence.php | tee "$work/evidence/private-drafts.txt"
 mkdir "$work/installed"
 docker cp "$glpi_container:$plugin_target" "$work/installed/"
 python3 tools/verify-installed.py "$work/installed/devopsbridge" "$archive" | tee "$work/evidence/installed-exact.txt"

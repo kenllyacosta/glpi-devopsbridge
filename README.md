@@ -4,11 +4,17 @@
 
 Generic, modular integration of GLPI 12 with Azure DevOps Services, by ASOTECH.
 Technical directory: `devopsbridge`. Namespace: `GlpiPlugin\Devopsbridge`.
-License: GPL-3.0-or-later. Current development version: **0.1.0-dev**.
+License: GPL-3.0-or-later. Version: **1.0.0**.
 
-**Development scaffold: HOLD for production and publication.** No stable release,
-Marketplace approval or full-product certification is claimed.
+Release qualification and publication status are recorded in `RELEASE_ACCEPTANCE_1_0_0_FINAL.md` in the repository.
+Local QA archives are not approved distribution. Marketplace approval is not implied.
 The proposed name remains provisional pending catalog confirmation.
+
+The owner's revised [1.0 scope](docs/V1_SCOPE.md) retains current Boards/connection/manual
+observation and delivery-read features, adds the [local dashboard](docs/DASHBOARD.md) and
+finishes technical Marketplace preparation. Zabbix, automated/bidirectional synchronization,
+Service Hooks, deployment approval gates and the other unfinished roadmap modules are deferred.
+No deferred feature is required or advertised as available in the first stable release.
 
 This iteration provides native lifecycle hooks, an administrative configuration tab,
 provider contracts, a CLI connectivity POC, a validated JSON Patch preview builder,
@@ -55,12 +61,12 @@ remains authoritative for engineering execution. No ticket is closed automatical
 
 ## Development
 
-This development build requires GLPI 12.0.3 or later in the 12.0 branch, with PHP 8.3–8.5,
+This candidate declares only the qualified GLPI 12.0.3 patch, with PHP 8.3–8.5,
 curl and mbstring. GLPI 12 requires a 64-bit PHP installation,
 its own mandatory extensions and MySQL 8.0+ or MariaDB 10.11+.
 Native evidence now includes the traditional VM and four official-image Docker scenarios
 covering MySQL 8.4 / MariaDB 10.11 and both plugin locations. This does not certify every
-GLPI/PHP/database patch or complete the stable feature roadmap.
+GLPI/PHP/database patch or imply approval of deferred features.
 
 ```sh
 composer install
@@ -95,6 +101,9 @@ polling/API and catalog CRUD remain open; see [preflight scope](docs/PREFLIGHT.m
 Español: [instalación](docs/es/INSTALLATION.md) · [uso](docs/es/USER_GUIDE.md).
 
 ## Roadmap
+
+The following is the historical product roadmap. The revised 1.0 commitment is defined in
+[V1_SCOPE.md](docs/V1_SCOPE.md); later modules, including Zabbix, are future enhancements.
 
 | Version | Scope |
 |---|---|

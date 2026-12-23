@@ -1,6 +1,41 @@
 # Changelog
 
-## 0.1.0-dev — Unreleased
+## 1.0.0 — 2026-12-22
+
+- Version the ticket workflow script by its content to invalidate outdated browser caches.
+
+- Release Preview controls after cancelled submission and bound private draft saves to a 20-second deadline.
+
+- Add Prepare/Review/Create guidance, destination summaries, inline validation and direct result links.
+- Process approved batches asynchronously after one confirmation, with progress, pause and safe resume.
+- Save private encrypted drafts with seven-day retention and stale-tab protection.
+- Offer imported Area/Iteration suggestions with free entry and default supported states to New.
+
+- Initialize new parent drafts from the ticket title and safe rich description, preserving technician edits.
+
+- Distinguish disabled ticket-transfer consent from stale metadata and missing permissions.
+- Maintain active-connection metadata through a bounded native automatic action.
+- Refresh stale metadata on administrative save without changing transfer consent.
+
+### Included stable scope
+
+- Freeze the owner-approved Boards/connections/templates/manual-observation/delivery-read/dashboard scope.
+- Complete source security review and isolated production-transport TLS/redirect/size/deadline fault checks.
+- Add native interrupted additive-upgrade and missing/mismatched-key/quarantine recovery regression tests.
+- Establish the approved public security contact and reconcile release acceptance evidence.
+- Keep Zabbix, bidirectional sync, hooks/polling, deployment gates and routing administration deferred.
+- Qualification and publication status are governed by the exact-package acceptance report; no Marketplace approval is implied.
+
+## 0.1.0-dev — Development history
+
+- Add a local permission-aware dashboard with entity, recorded-project and UTC-period
+  filters, shared-parent deduplication, explicit unknown data and bounded/rate-limited reads.
+- Adopt the owner's narrowed 1.0 scope; defer Zabbix and unfinished automation modules.
+  Complete catalog proposal metadata and qualify its structure with the official parser.
+- Restrict the declared GLPI patch to tested 12.0.3 rather than claiming untested updates.
+
+- Add Homepage, Get help, Readme and Changelog links to the installed plugin listing,
+  preserving official catalog links and using native translated labels and icons.
 
 - Include the original PNG logo at GLPI's native plugin-list location, with runtime
   inventory/SBOM coverage and native route checks in both installation layouts.

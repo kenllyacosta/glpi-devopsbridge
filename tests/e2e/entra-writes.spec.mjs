@@ -11,6 +11,8 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const rich = process.env.DEVOPSBRIDGE_ENTRA_RICH_TEXT_QA === 'YES';
   const layout = process.env.DEVOPSBRIDGE_ENTRA_LAYOUT_FIXTURE_QA === 'YES';
   const assignee = process.env.DEVOPSBRIDGE_ENTRA_QA_ASSIGNEE ?? '';
+  const assigned = process.env.DEVOPSBRIDGE_ENTRA_ASSIGNED_QA === 'YES';
+  if (assigned && assignee !== 'kenllyacosta@hotmail.com') throw new Error('Only the owner-approved assignment is allowed');
   if (!/^[1-9][0-9]{0,6}$/.test(connection ?? '') || !/^[1-9][0-9]{0,6}$/.test(ticket ?? '')
       || !/^qa-[0-9]{8}-[a-z0-9]{1,16}$/.test(run ?? '')) throw new Error('Bound synthetic fixtures required');
   await page.goto('/');
@@ -34,7 +36,8 @@ test('Entra approved native preview rejects duplicate confirmation and creates o
   const route = '/plugins/devopsbridge/front/ticket.php';
   const url = route + '?tickets_id=' + ticket + '&connections_id=' + connection;
   await page.goto('/front/ticket.form.php?id=' + ticket + '&forcetab=' + encodeURIComponent('Ticket$main'));
-  const fixtureTitle = '[DevOps Bridge QA] ' + (layout ? 'Layout ' : 'Entra ' + (rich ? 'rich UI ' : 'UI ')) + run;
+  const fixtureTitle = assigned ? '[DevOps Bridge QA] Assigned identity 20261221-01'
+    : '[DevOps Bridge QA] ' + (layout ? 'Layout ' : 'Entra ' + (rich ? 'rich UI ' : 'UI ')) + run;
   await expect(page.getByText(fixtureTitle, { exact: true }).first()).toBeVisible();
   await page.goto(url);
   const headers = { Origin: 'http://192.168.160.143:8088', 'Sec-Fetch-Site': 'same-origin' };

@@ -11,14 +11,15 @@ if (!is_dir($temporaryDirectory) && !mkdir($temporaryDirectory, 0700, true)) {
 }
 $configuration = $temporaryDirectory . '/phpstan-native.neon';
 file_put_contents($configuration, "parameters:\n    level: 1\n    scanDirectories:\n"
-    . "        - /var/www/devopsbridge-lab/glpi/src\n    bootstrapFiles:\n"
+    . "        - /var/www/devopsbridge-lab/glpi/src\n        - " . $projectRoot . "/src\n    bootstrapFiles:\n"
     . '        - ' . $projectRoot . "/tools/phpstan-native-bootstrap.php\n");
 chdir($projectRoot);
 $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($projectRoot . '/vendor/phpstan/phpstan/phpstan')
     . ' analyse --configuration=' . escapeshellarg($configuration)
     . ' --no-progress --memory-limit=1G src/ConfigTab.php src/ConnectionRecord.php src/Rights.php src/ProfileTab.php'
-    . ' src/TicketAccess.php src/TicketSyncPolicy.php src/TicketObservations.php'
-    . ' src/TicketWorkPolicy.php src/TicketLinkPolicy.php src/TicketLinks.php src/TicketTab.php'
+    . ' src/TicketAccess.php src/NativeExecutionState.php src/TicketSyncPolicy.php src/TicketObservations.php src/TicketDeliveries.php'
+    . ' src/TicketWorkPolicy.php src/MetadataRefresh.php src/ConnectionReadinessException.php src/NativeTicketFlow.php'
+    . ' src/TicketLinkPolicy.php src/TicketLinks.php src/TicketTab.php src/ActorAccess.php src/DashboardView.php'
     . ' src/TaskTemplateRecord.php src/WorkItemForm.php src/WorkItemHtml.php src/Persistence setup.php hook.php front';
 passthru($command, $status);
 exit($status);

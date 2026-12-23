@@ -1,6 +1,6 @@
 # Instalación en laboratorio
 
-Estado: esqueleto experimental 0.1.0-dev. Se probaron instalación, activación,
+Versión preparada: 1.0.0. Verifique el SHA-256 y el informe de aceptación de la publicación oficial; un paquete local de QA no equivale a una publicación aprobada. Se probaron instalación, activación,
 reinstalación, desactivación y desinstalación en una VM con GLPI 12.0.3. Consulte
 [el informe](../VM_QA_REPORT.md). No usar sistemas ni credenciales productivas.
 
@@ -17,7 +17,7 @@ reinstalación, desactivación y desinstalación en una VM con GLPI 12.0.3. Cons
    el marcador y los límites HTTP del plugin.
 6. Reinstalar y registrar evidencias. No se eliminan Work Items remotos.
 
-La instalación usa el esquema 0.1.4 y limpia las plantillas Twig compiladas mediante la
+La instalación usa el esquema 0.1.8 y limpia las plantillas Twig compiladas mediante la
 API nativa de GLPI. Al actualizar código de desarrollo con la misma versión, ejecute la
 reinstalación nativa con `php bin/console plugin:install devopsbridge --force --username=<administrador>`
 y después `php bin/console plugin:activate devopsbridge`. Copiar archivos sobre el plugin

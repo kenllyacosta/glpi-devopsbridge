@@ -1,131 +1,166 @@
-# Guía de uso
+# Manual de uso — DevOps Bridge
 
-La User Story y cada Task requieren una **Description** redactada y revisada antes del envío. Una descripción vacía, solo espacios o HTML sin texto bloquea la aprobación y la creación. Complete también los campos disponibles del proceso que correspondan: criterios de aceptación, prioridad, estimación, actividad, horas, rutas, etiquetas y un responsable autorizado. Las plantillas incompletas deben completarse en la vista previa; los datos privados del ticket no se copian automáticamente.
+Esta guía explica cómo escalar un ticket de GLPI a Azure DevOps creando una User Story sola,
+una User Story con Tasks, o vinculando una historia existente. La disponibilidad depende del
+perfil, de la entidad del ticket y de la conexión. El informe de aceptación de la publicación
+determina el estado de distribución; este manual no implica aprobación de Marketplace.
 
-Los campos HTML utilizan el editor enriquecido nativo de GLPI. Puede redactar descripciones y criterios con negritas, listas, encabezados, tablas y enlaces permitidos. Revise el formato sanitizado antes de aprobar. La transferencia excluye imágenes, adjuntos, medios embebidos, contenido activo, estilos de recursos y enlaces relativos. Las acciones de agregar y quitar Tasks siguen disponibles mientras completa el borrador.
+## Antes de comenzar
 
-En la pestaña de configuración del plugin, **Administrar conexiones de Azure DevOps**
-permite crear y editar conexiones por entidad. Seleccione Entra ID y proporcione los GUID
-del inquilino y de la aplicación y su secreto; PAT es una alternativa explícita. Se requiere
-el permiso nativo de actualizar la configuración y la reautenticación de GLPI.
+El administrador debe instalar y activar el plugin, y configurar una conexión de la misma
+entidad del ticket. En la configuración de DevOps Bridge → **Administrar conexiones de Azure
+DevOps**, debe guardar una conexión activa, probarla e **Importar desde Azure DevOps**.
+Para crear elementos también debe habilitar **Permitir transferencias aprobadas de datos de
+tickets**. Una prueba de conexión exitosa solo demuestra lectura del proyecto; no habilita
+transferencias ni demuestra permisos de escritura. Los metadatos caducan después de una hora;
+importe de nuevo si vencieron o cambió el proceso.
 
-**Organización** es el nombre que aparece en `https://dev.azure.com/{organizacion}`.
-**Proyecto** es el nombre o GUID del proyecto de Azure DevOps. **Tenant ID**, **Client ID**
-y **Client secret** corresponden a la aplicación de Entra; escriba el valor del secreto
-únicamente en GLPI. El formulario incluye ayudas accesibles para organización y proyecto.
+Se prefiere una aplicación de Microsoft Entra ID autorizada en la organización y el proyecto.
+PAT limitado es una alternativa. Introduzca secretos únicamente en la configuración protegida;
+no en títulos, descripciones, capturas ni comentarios. Consulte [Azure DevOps](../AZURE_DEVOPS.md)
+y [configuración](../CONFIGURATION.md) para permisos de Work Items, áreas y etiquetas.
 
-Agregue la aplicación empresarial desde **Organization settings → Users → Add users**
-de Azure DevOps y seleccione solo el proyecto autorizado. Para buscar por identificador,
-utilice su **Object ID de Enterprise applications**. Consulte la
-[guía de acceso de la aplicación](../AZURE_DEVOPS.md#entra-application-access) para los
-permisos de proyecto, Area Path y etiquetas que requiere el plugin.
+El técnico debe usar la interfaz central/estándar de GLPI, tener lectura y actualización del
+ticket, acceso a su entidad y permisos del plugin para **Ver** y **Crear elementos de trabajo**.
+Configurar, gestionar plantillas, vincular, desvincular, consultar historial y sincronizar son
+permisos independientes. La interfaz simplificada no muestra esta integración.
 
-Las credenciales se cifran con la clave de GLPI y no se muestran al editar. Dejar la
-credencial vacía conserva el valor solo si no cambia la identidad de la conexión. Guarde
-antes de probarla y actívela para habilitar la consulta del proyecto. La prueba no crea
-Work Items ni demuestra permisos de escritura. Use HTTPS para credenciales reales;
-el laboratorio HTTP sirve para datos sintéticos.
+El proyecto debe disponer de User Story y Task. Si usa otros tipos, el administrador debe
+configurar explícitamente un equivalente compatible e importar sus campos; no se sustituye
+User Story automáticamente por Bug, Issue o PBI.
 
-El botón **Importar desde Azure DevOps** ya permite consultar los tipos, campos y estados
-reales del proyecto. Requiere el permiso **Administrar catálogos del proveedor** del perfil.
-Si falta User Story, el plugin informa y no sustituye el tipo automáticamente. Las
-transferencias aprobadas de datos de tickets permanecen desactivadas de forma predeterminada.
+## Preparar, revisar y crear
 
-La configuración general permite guardar tiempos de conexión/solicitud y el límite de
-respuesta mediante controles nativos alineados. Ya se pueden crear historias y Tasks
-desde la pestaña **DevOps Bridge** del ticket en el entorno de pruebas.
+1. Abra la pestaña **DevOps Bridge** del ticket, seleccione la conexión y pulse **Abrir conexión**.
+2. Revise el destino: organización, proyecto, equipo y valores predeterminados de área e iteración.
+3. El padre toma el título y la descripción segura del ticket; ambos son editables. **State**
+   queda en **New** para la historia y las Tasks cuando el proceso lo permite. Si no existe
+   New, seleccione explícitamente un estado válido. Se conservan sus cambios posteriores.
+4. Complete los campos con asterisco; los errores aparecen junto al campo. **Area Path** e
+   **Iteration Path** permiten elegir rutas importadas o escribirlas manualmente, tanto en
+   la conexión como en cada Work Item. Azure DevOps valida su existencia antes de crear.
+5. **Sin Tasks:** deje únicamente el padre. **Con Tasks:** pulse **Agregar Task**, o elija una
+   plantilla y **Agregar Tasks de la plantilla**. Cada hija requiere su propio título,
+   descripción y campos obligatorios. Edite o quite las filas que no correspondan. Máximo: 50.
+6. Pulse **Vista previa** y revise todos los campos y la jerarquía real. Si cambia el borrador,
+   debe generar otra vista previa antes de aprobar.
+7. Marque la autorización explícita y pulse **Crear Work Items aprobados** una sola vez.
+   Primero se guarda la intención; después se procesa cada elemento mediante solicitudes
+   asíncronas autorizadas, empezando por la historia. Verá el avance, los errores y los enlaces.
+8. Mantenga la página abierta. **Pausar después del elemento actual** evita iniciar el siguiente.
+   Al cerrar la pestaña, se conserva la operación. Vuelva y pulse **Continuar creación**.
+   El procesamiento necesita una sesión autorizada; no suplanta usuarios mediante cron.
 
-1. El administrador debe activar **Permitir transferencias aprobadas de datos de tickets**
-   e importar los metadatos del proyecto. Los técnicos necesitan permisos de visualización
-   y creación del plugin, además de lectura y actualización sobre el ticket.
-2. Abra la pestaña del ticket, seleccione una conexión de la misma entidad y ábrala.
-3. Redacte el título y la información autorizada. Agregue, edite o quite Tasks.
-4. Pulse **Vista previa** y revise todos los campos. No se copian automáticamente los
-   datos del ticket ni sus adjuntos. El contenido y los criterios los redacta el técnico.
-5. Marque la aprobación de transferencia y guarde la operación. Todavía no se crea nada
-   en Azure DevOps en este paso.
-6. Pulse **Procesar siguiente elemento** para la historia y para cada Task. La relación
-   padre se verifica mediante la API, antes de permitir el siguiente elemento.
-7. Si aparece un resultado incierto, use **Reconciliar resultado incierto**. No repita
-   manualmente la creación en Azure: una respuesta perdida puede haber creado el elemento.
+Si hay un resultado incierto, el proceso se detiene: use **Conciliar resultado incierto**,
+no cree otra historia. Los rechazos conservan su confirmación explícita para reintentar.
+Un fallo parcial conserva el padre y las Tasks completadas. Al terminar tendrá sus IDs,
+enlaces y el acceso **Agregar Tasks al Work Item vinculado**.
 
-Las plantillas y la vinculación de historias existentes están disponibles como incrementos
-de desarrollo probados. La sincronización de campos y los demás módulos siguen pendientes.
-El ticket nunca se cierra automáticamente. Consulte las
-[limitaciones actuales](../WORK_ITEMS.md) antes de usar este incremento de desarrollo.
+**Creación completada** significa que terminó la integración, no el trabajo de desarrollo.
+El ticket GLPI permanece abierto para su proceso nativo de validación.
 
-Para probar la conexión, un operador debe suministrar al proceso las variables
-`DEVOPSBRIDGE_ORG`, `DEVOPSBRIDGE_PROJECT`, `DEVOPSBRIDGE_AUTH` (`entra` o `pat`) y
-`DEVOPSBRIDGE_TOKEN`, y ejecutar `php tools/connection-poc.php`. Utilizar un token temporal
-y un proyecto de laboratorio autorizado. No guardar tokens en comandos, archivos versionados
-ni capturas. La POC solo consulta; no crea ni modifica elementos.
+## Borradores privados
 
-Las operaciones ya aprobadas son inmutables. Un cambio de credenciales o del proceso
-las deja en revisión; la renovación explícita se describe al final de esta guía.
-No se ha publicado una versión estable ni recibido aprobación de GLPI Marketplace.
-# Vincular una historia existente
+Los cambios se guardan automáticamente y cifrados en el servidor; **Guardar borrador** fuerza
+el guardado. Compruebe el mensaje de éxito antes de salir. El borrador pertenece al usuario,
+ticket, entidad, conexión y modo de creación/anexado. Sobrevive a recargas y al cierre de una
+pestaña; no se guarda en el almacenamiento local del navegador. Cambiar de conexión guarda
+primero los cambios. Si falla el guardado, se cancela el cambio de conexión. El navegador
+advierte al salir cuando todavía hay cambios sin guardar.
 
-En la pestaña **DevOps Bridge** del ticket, abra **Asociaciones de Work Items**.
-Seleccione una conexión, indique el ID numérico de la historia y revise el tipo, título
-y estado. Confirme la asociación únicamente si corresponde al ticket y a su entidad.
-La confirmación vuelve a consultar Azure y rechaza una vista previa obsoleta. Este flujo
-no envía el contenido del ticket y no necesita habilitar la transferencia de contenido.
+Otra pestaña no puede sobrescribir una revisión más reciente, ni siquiera después de
+que se descarte y recree el borrador. **Descartar borrador** requiere confirmación.
+Los borradores caducan a los siete días y la acción de metadatos elimina los vencidos.
+Hay un límite de diez por usuario y un control global de admisión. Desactivar el plugin
+no elimina los borradores. Los cambios de destino/proceso exigen una nueva revisión;
+un borrador guardado nunca sustituye la aprobación. Quite secretos y datos de clientes
+no autorizados antes de aprobar. Se excluyen imágenes y archivos incrustados.
 
-El técnico necesita lectura/actualización del ticket y permisos propios para ver y
-vincular. Crear, configurar y gestionar plantillas son permisos independientes. Varios
-tickets de una misma entidad pueden compartir la historia; no se comparten comentarios
-privados ni se transfiere automáticamente la autoridad sobre sus campos.
+## Agregar Tasks más adelante
 
-**Desvincular Work Item** exige permiso independiente, confirmación y una versión actual.
-Solo elimina la asociación activa local: conserva la historia, las Tasks y las evidencias.
-Funciona sin credenciales operativas; un envío en curso o incierto bloquea la acción.
-Una creación anterior no puede continuar contra otra historia después de desvincularla.
-La sincronización de campos sigue pendiente; las Tasks adicionales se describen abajo.
+Cuando no haya lotes anteriores pendientes o inciertos, abra la conexión y pulse **Agregar
+Tasks al Work Item vinculado**. Prepare las Tasks, revise el padre existente y confirme
+una sola vez. No se vuelve a crear ni se sobrescribe la historia. Si el padre o su relación
+cambian durante la revisión, deberá generar otra vista previa. Compruebe los permisos,
+el consentimiento, los metadatos y los lotes anteriores si no aparece la acción.
 
-## Tasks adicionales sobre una historia existente
+Sin JavaScript siguen disponibles los controles nativos **Procesar siguiente elemento**;
+el guardado automático y el procesamiento asíncrono requieren JavaScript.
 
-El candidato con esquema 0.1.6 agrega **Agregar Tasks al Work Item vinculado** cuando la
-historia está vinculada y las operaciones anteriores terminaron. Se requiere permiso para
-crear, actualización del ticket, metadatos vigentes y transferencia explícitamente habilitada.
-Puede redactar Tasks, aplicar una plantilla, editar/eliminar filas y aprobar la vista previa
-con el ID del padre existente. El plugin solo crea los hijos y verifica su relación real.
-No crea otra historia ni modifica sus etiquetas. La revisión del padre puede aumentar por
-las nuevas relaciones nativas de Azure.
+## Vincular una User Story que ya existe
 
-Una operación pendiente o incierta debe resolverse antes de aprobar otro lote. Los IDs y
-campos aprobados permanecen guardados; desvincular retiene las Tasks pendientes sin
-redirigirlas hacia otra historia. Las pruebas del editor, la VM y la jerarquía real en
-Azure pasaron para el artefacto documentado en APPEND_TASKS_QA.md. No es una versión estable.
+Desde la pestaña del ticket abra **Asociaciones de Work Items**. Seleccione la conexión,
+indique el ID numérico de la historia, solicite su vista previa y confirme la asociación
+solo después de comprobar tipo, título, proyecto y estado. Necesita los permisos propios de
+ver y vincular, además de lectura/actualización del ticket. Este flujo consulta Azure y no
+envía contenido del ticket; no necesita habilitar transferencias de contenido.
 
-## Renovar autorización: candidato de desarrollo
+Varios tickets de la misma entidad pueden apuntar a una historia. **Desvincular Work Item**
+requiere permiso y confirmación independientes; elimina la asociación activa local y conserva
+los Work Items remotos y la evidencia. El envío en curso o incierto bloquea esa desvinculación.
 
-Si cambian las credenciales o los metadatos, una operación aprobada anteriormente queda
-retenida. El técnico original puede abrir **Revisar autorización pendiente**, comprobar
-los IDs conocidos y los campos pendientes, y confirmar **Renovar autorización** para la
-conexión actual. Se conservan el autor, la aprobación original, las correlaciones y los
-datos enviados. La renovación no crea Work Items: procesar, reintentar un rechazo seguro
-y reconciliar un resultado incierto siguen siendo acciones separadas. Nunca cree otra
-historia para recuperar una operación incierta. El esquema 0.1.7 pasó las pruebas nativas,
-de navegador y de jerarquía real registradas en AUTHORIZATION_RENEWAL_QA.md. La versión
-estable sigue en HOLD por los demás hitos.
+## Consultar avance, historial y dashboard
 
-## Consultar estados: candidato con esquema 0.1.8
+**Estado de Work Items de Azure** muestra el último resumen guardado. Con permiso para
+sincronizar y actualizar el ticket, conexión activa, sincronización habilitada y metadatos
+vigentes, pulse **Actualizar estado de Work Items** para consultar la historia y sus hijos.
+La fecha indica cuándo se observó. Un error conserva el resumen anterior. La actualización
+es manual: no hay sincronización bidireccional, comentarios importados ni cierre automático.
+El avance utiliza las categorías y estimaciones del proceso; horas ausentes quedan sin calcular.
 
-Este incremento sigue en validación y todavía no está aceptado para publicación.
-El administrador puede habilitar la observación manual en una conexión e importar sus
-metadatos vigentes. En el perfil del técnico, conceda **Ver** y **Sincronizar**, además
-de los derechos nativos de lectura y actualización del ticket. No necesita conceder
-creación ni configuración y la transferencia de contenido del ticket puede seguir desactivada.
+**Panel de integración** se abre desde el ticket o la configuración. Filtre por entidad,
+conexión, GUID de proyecto registrado y período UTC de creación del ticket. Los indicadores
+incluyen únicamente tickets visibles; un padre compartido se cuenta una vez. Los datos
+faltantes aparecen como desconocidos/no disponibles. Abrir el panel no consulta Azure.
+Una conexión marcada activa no equivale a una prueba de conectividad actual.
 
-Desde **Estado de Work Items de Azure**, seleccione la conexión vinculada y pulse
-**Actualizar estado de Work Items**. El plugin consulta la historia y sus hijos reales,
-comprueba el proyecto, el tipo, los estados y las revisiones, y conserva un resumen cifrado.
-El avance usa las categorías del proceso importado; una operación de creación terminada
-no significa que la Task esté completada. Sin estimaciones, el avance en horas queda sin calcular.
+**Pull Requests vinculadas** permite consultas acotadas de vínculos nativos del padre.
+Los resúmenes de pipeline requieren que Azure confirme la relación con ese Work Item en
+el mismo proyecto. No se inician pipelines ni se descargan código, registros o artefactos.
+El historial disponible depende del permiso correspondiente.
 
-Un usuario autorizado para ver el ticket puede consultar el último resumen sin permiso
-para actualizarlo. La fecha indica cuándo se observó, no garantiza que siga vigente.
-El historial exige su propio permiso. Un error de lectura, permisos o jerarquía conserva
-el resumen anterior. No se importan comentarios, responsables, descripciones ni adjuntos.
-No se cambia ni cierra el ticket, ni se modifica Azure. La consulta programada, los
-Service Hooks y la sincronización bidireccional siguen pendientes.
+## Recuperación y dudas frecuentes
+
+**Save draft** guarda el borrador privado: no crea ni envía Tasks a Azure DevOps.
+**Add task** agrega otra fila editable; tampoco envía elementos.
+Para enviar una Task a una historia ya vinculada, abra **Add Tasks to linked Work Item**,
+complete su título, Description y los demás campos obligatorios y pulse **Preview**.
+Revise el padre y los campos, marque la autorización de transferencia y pulse
+**Create approved Work Items**. La confirmación inicia el procesamiento mientras la
+página permanece abierta. No es necesario pulsar Add task si ya ve una fila de Task.
+Los campos opcionales pueden quedar vacíos.
+
+| Situación | Acción |
+|---|---|
+| No aparece la pestaña | Verifique interfaz central, plugin activo, permiso Ver y acceso nativo al ticket/entidad. |
+| La conexión no aparece | Debe estar activa y pertenecer a la entidad del ticket. |
+| Se conecta pero no permite crear | Habilite transferencias, importe metadatos vigentes y compruebe permisos GLPI/Azure y tipos configurados. |
+| Falta un campo | Reimporte el catálogo. El formulario depende del tipo/proceso y admite únicamente campos soportados y escribibles. |
+| Description vacía | Redacte contenido real en el padre y en cada Task; complete también los campos obligatorios del proceso. |
+| Vista previa vencida | Genere una nueva; su autorización previa dura diez minutos y debe corresponder al mismo actor/destino. |
+| Una Task falló después de crear el padre | Conserve la operación y el padre existentes; no cree otra historia. |
+| Estado Incierto | Use **Reconciliar resultado incierto**. Una respuesta perdida puede haber creado el elemento. No repita manualmente el POST. |
+| Rechazo confirmado y recuperable | Corrija la causa externa, confirme **Reintentar elemento rechazado** y luego procese los mismos campos aprobados. Respete la espera y los límites indicados. |
+| Cambiaron credenciales o proceso | El autor original revisa **Revisar autorización pendiente** y confirma **Renovar autorización**; esto no crea elementos. |
+| Es necesario cambiar datos ya aprobados | La intención es inmutable. Un reintento no edita los campos; solicite revisión administrativa sin modificar la base de datos ni duplicar la creación. |
+
+El editor admite formato permitido, listas, tablas y enlaces; el contenido activo, imágenes,
+adjuntos y medios embebidos se excluyen. No transfiera credenciales, claves privadas, datos
+financieros o personales sensibles ni adjuntos privados. En producción utilice HTTPS.
+
+Zabbix, Service Hooks, consulta programada, sincronización bidireccional y aprobaciones de
+despliegue están pospuestos. Consulte [diagnóstico](../TROUBLESHOOTING.md),
+[respaldo/restauración](../BACKUP_RESTORE.md) y [privacidad](../PRIVACY.md).
+
+## Actualización automática de metadatos
+
+Las conexiones activas renuevan el catálogo mediante la acción automática nativa RefreshMetadata.
+El administrador debe comprobar que se ejecuta cada 15 minutos. Esto no habilita la transferencia:
+autorice **Permitir transferencias de datos de tickets aprobadas** solo cuando corresponda.
+Si el catálogo caduca por un error, revise la acción automática o importe de nuevo manualmente.
+
+Un borrador nuevo de User Story toma el título del ticket como Title y su descripción
+original como Description. Ambos campos son editables. Se conserva el formato enriquecido
+permitido y se excluyen imágenes/archivos incrustados y HTML inseguro. Agregar Tasks no
+sobrescribe lo editado. Las Tasks no heredan la descripción del ticket. Si el contenido
+supera el límite de seguridad del editor, el técnico debe redactar un resumen.

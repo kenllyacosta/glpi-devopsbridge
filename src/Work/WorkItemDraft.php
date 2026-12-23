@@ -75,11 +75,11 @@ final class WorkItemDraft
                     $value === null || ($value === false && $definition['type'] !== 'boolean')
                     || (is_float($value) && !is_finite($value))
                 ) {
-                    throw new InvalidArgumentException('A field value does not match its discovered type.');
+                    throw new FieldValidationException($index, $reference, 'Enter a value matching the field type.');
                 }
                 $allowed = $definition['allowed_values'] ?? [];
                 if ($allowed !== [] && !self::matchesAllowed($definition['type'], $value, $allowed)) {
-                    throw new InvalidArgumentException('A field value is outside the discovered allowed values.');
+                    throw new FieldValidationException($index, $reference, 'Choose one of the allowed values.');
                 }
                 $fields[$reference] = $value;
             }
@@ -87,9 +87,27 @@ final class WorkItemDraft
                 !is_string($fields['System.Title'] ?? null) || trim($fields['System.Title']) === ''
                 || mb_strlen($fields['System.Title']) > 255
             ) {
-                throw new InvalidArgumentException('Every work item requires an explicit title.');
+                throw new FieldValidationException($index, 'System.Title', 'Enter a title of at most 255 characters.');
             }
-            WorkItemFields::requireDescription($fields);
+            try {
+                WorkItemFields::requireDescription($fields);
+            } catch (InvalidArgumentException) {
+                throw new FieldValidationException(
+                    $index,
+                    'System.Description',
+                    'This field is required.',
+                    WorkItemFields::DESCRIPTION_REQUIRED
+                );
+            }
+            $states = array_column($catalog['selected_types'][$type]['states'] ?? [], 'name');
+            if (($definitions['System.State']['writable'] ?? false) && $states !== []) {
+                if (!isset($fields['System.State']) && in_array('New', $states, true)) {
+                    $fields['System.State'] = 'New';
+                }
+                if (!isset($fields['System.State']) || !in_array($fields['System.State'], $states, true)) {
+                    throw new FieldValidationException($index, 'System.State', 'Choose one of the allowed values.');
+                }
+            }
             // Server-required fields with defaults are left to native Azure process rules.
             // validateOnly is still authoritative; metadata alone cannot evaluate conditional rules.
             foreach ($definitions as $reference => $definition) {
@@ -101,7 +119,7 @@ final class WorkItemDraft
                 ) {
                     // Area/iteration/state have provider defaults that metadata may omit.
                     if (!in_array($reference, ['System.AreaPath', 'System.IterationPath', 'System.State', 'System.Reason'], true)) {
-                        throw new InvalidArgumentException('A required field has no approved value.');
+                        throw new FieldValidationException($index, $reference, 'This field is required.');
                     }
                 }
             }

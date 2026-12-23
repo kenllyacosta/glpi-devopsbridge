@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test('container native configuration, plugin assets and PAT controls work in the selected layout', async ({ page, request }) => {
   expect([302, 401, 403]).toContain((await request.get('/plugins/devopsbridge/front/config.php', { maxRedirects: 0 })).status());
+  expect([302, 401, 403]).toContain((await request.get('/plugins/devopsbridge/front/delivery.php?tickets_id=900099', { maxRedirects: 0 })).status());
   await page.goto('/');
   await page.locator('#login_name').fill('glpi');
   await page.locator('#login_password').fill('glpi');
@@ -39,4 +40,17 @@ test('container native configuration, plugin assets and PAT controls work in the
   await page.goto('/plugins/devopsbridge/front/templates.php');
   await expect(page.getByRole('heading', { name: 'Task templates', exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/container-native-catalog.png', fullPage: true });
+  await page.goto('/plugins/devopsbridge/front/delivery.php?tickets_id=900099');
+  const delivery = page.locator('[data-devopsbridge-delivery]');
+  await expect(delivery.getByRole('heading', { name: 'Linked Pull Requests', exact: true })).toBeVisible();
+  await expect(delivery.locator('button[name="action"][value="refresh"]')).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/front/plugin.php');
+  const repository = 'https://github.com/kenllyacosta/glpi-devopsbridge';
+  const cell = page.locator(`td a[href="${repository}"]`).first().locator('xpath=ancestor::td[1]');
+  for (const url of [repository, repository + '/issues', repository + '/blob/main/README.md', repository + '/blob/main/CHANGELOG.md']) {
+    await expect(cell.locator(`a[href="${url}"]`)).toHaveCount(1);
+  }
 });

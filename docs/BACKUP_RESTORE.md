@@ -27,8 +27,9 @@ Do not claim unconditional exactly-once recovery after local intent/evidence los
 
 Record RPO/RTO and retention per deployment. Rehearse install→backup→upgrade→restore→
 reconciliation in VM and Docker. Logical database and matching storage-key rehearsals
-passed in the VM and Docker for the exact revisions below. Interrupted/full application
-recovery and post-restore quarantine remain open. Uninstall
+passed in the VM and Docker for the exact revisions below. Full application recovery remains
+an operator rehearsal: keep the restored instance isolated until identity, keys and the remote
+commit interval are reconciled. Uninstall
 never deletes Azure Work Items; removal of remote records is a separate authorized process.
 
 ## Storage-key maintenance and qualified scope
@@ -60,4 +61,12 @@ These rehearsals do not prove interrupted-rotation atomicity, missing/mismatched
 partial import recovery or a complete production application restore. The native command
 writes the new key before migrating database values. Keep a failed/restored environment
 isolated and outbound execution disabled until the matching backup pair and post-backup
-remote-commit interval have been reviewed. Those fault/quarantine cases remain stable gates.
+remote-commit interval have been reviewed. The release regression adds missing/truncated/mismatched-key claim rollback, explicit
+quarantine and uncertain-result reconciliation using disposable native stores. See the exact
+package acceptance report for observed results. These bounded cases do not guarantee native
+core rotation atomicity under every possible power loss.
+
+Include `glpi_plugin_devopsbridge_ticketdrafts` with the database and matching GLPI key.
+Its payload is registered for native secured-field rotation. Restore generation/version values
+as well as ciphertext; do not treat restored drafts as approved operations. Seven-day expiry
+still applies after recovery. Never restore encrypted rows without the matching GLPI key.

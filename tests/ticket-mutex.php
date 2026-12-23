@@ -38,7 +38,7 @@ namespace {
         public function request(array $query): object
         {
             $name = $query['FROM']->values[0] ?? null;
-            return new class (['connection_id' => $this->connection, 'lock_owner' => $this->locks[$name] ?? null]) {
+            return new class (['connection_id' => $this->connection, 'lock_owner' => $name === null ? null : ($this->locks[$name] ?? null)]) {
                 public function __construct(private array $row) {}
                 public function current(): array { return $this->row; }
             };
@@ -125,6 +125,14 @@ namespace {
     $denied(static fn() => $a->assertHeld());
     $DB = $originalDB;
     NativeTicketMutex::cleanup();
+    $check($DB->locks === []);
+    $ticketLock = NativeTicketMutex::acquire(77);
+    $metadataLock = NativeTicketMutex::acquireMetadata(77);
+    $check(count($DB->locks) === 2);
+    $ticketLock->assertHeld();
+    $metadataLock->assertHeld();
+    $ticketLock->release();
+    $metadataLock->release();
     $check($DB->locks === []);
     echo "PASS: $checks isolated mutex ownership/failure checks; native behavior separate.\n";
 }

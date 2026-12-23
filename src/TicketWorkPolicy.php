@@ -58,12 +58,28 @@ final class TicketWorkPolicy
             !$connection->getFromDB($this->connectionId)
             || (int) $connection->fields['entities_id'] !== (int) $ticket->fields['entities_id']
             || !Session::haveAccessToEntity((int) $ticket->fields['entities_id'])
-            || (int) $connection->fields['is_active'] !== 1
-            || (int) $connection->fields['allow_ticket_transfer'] !== 1
-            || ($catalog = $connection->cachedMetadata()) === null
-            || !($catalog['parent_supported'] ?? false) || !($catalog['child_supported'] ?? false)
         ) {
-            throw new RuntimeException('Ticket transfer is disabled or provider metadata needs review.');
+            throw new RuntimeException('Ticket creation is not authorized.');
+        }
+        if ((int) $connection->fields['is_active'] !== 1) {
+            throw new ConnectionReadinessException('This connection is inactive. Ask an administrator to activate it.');
+        }
+        if ((int) $connection->fields['allow_ticket_transfer'] !== 1) {
+            throw new ConnectionReadinessException(
+                'Ticket transfer is not authorized for this connection. Ask an administrator to enable ticket transfer.'
+            );
+        }
+        $catalog = $connection->cachedMetadata();
+        if ($catalog === null) {
+            throw new ConnectionReadinessException(
+                'Project metadata is unavailable or expired. Ask an administrator to check metadata refresh.'
+            );
+        }
+        if (!($catalog['parent_supported'] ?? false) || !($catalog['child_supported'] ?? false)) {
+            throw new ConnectionReadinessException(
+                'The configured parent or Task type is unavailable in this project. '
+                . 'Ask an administrator to review the work item types.'
+            );
         }
         $fingerprint = hash('sha256', $connection->fingerprint() . ':' . $catalog['snapshot']);
         if ($this->boundFingerprint !== null && !hash_equals($this->boundFingerprint, $fingerprint)) {

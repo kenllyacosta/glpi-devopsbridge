@@ -3,7 +3,7 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 env:
-  COMPOSER_ROOT_VERSION: 0.1.0-dev
+  COMPOSER_ROOT_VERSION: 1.0.0
 jobs:
   php:
     runs-on: ubuntu-latest
@@ -68,6 +68,7 @@ jobs:
         with:
           node-version: '24'
       - run: node --check public/js/connections.js
+      - run: node --check public/js/plugin-links.js
       - name: Validate browser test syntax
         shell: bash
         run: find tests -name '*.mjs' -print0 | xargs -0 -n1 node --check
@@ -269,7 +270,7 @@ jobs:
         run: |
           set -euo pipefail
           node tools/package.mjs --candidate-id=container-qa
-          export DEVOPSBRIDGE_QA_ARCHIVE="$GITHUB_WORKSPACE/dist/container-qa/glpi-devopsbridge-0.1.0-dev.tar.gz"
+          export DEVOPSBRIDGE_QA_ARCHIVE="$GITHUB_WORKSPACE/dist/container-qa/glpi-devopsbridge-1.0.0.tar.gz"
           bash tools/lab/container-qa.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()

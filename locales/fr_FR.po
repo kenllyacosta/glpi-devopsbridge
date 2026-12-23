@@ -529,3 +529,294 @@ msgstr "Azure DevOps a refusé l'accès au projet. Vérifiez la validité du PAT
 
 msgid "Azure DevOps organization or project was not found. Check the organization and project values."
 msgstr "Organisation ou projet Azure DevOps introuvable. Vérifiez les valeurs de l'organisation et du projet."
+
+msgid "Linked Pull Requests"
+msgstr "Demandes de tirage liées"
+
+msgid "Read Pull Requests linked to the parent Work Item. No source contents, logs or artifacts are downloaded."
+msgstr "Consultez les demandes de tirage liées à l'élément parent. Aucun contenu source, journal ou artefact n'est téléchargé."
+
+msgid "Delivery observation could not finish. Review permissions, connection and native links."
+msgstr "La consultation des livraisons a échoué. Vérifiez les droits, la connexion et les liens natifs."
+
+msgid "Read linked Pull Requests"
+msgstr "Consulter les demandes de tirage liées"
+
+msgid "No supported Pull Request links were found on this Work Item."
+msgstr "Aucun lien de demande de tirage pris en charge n'a été trouvé sur cet élément de travail."
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Pipeline run"
+msgstr "Exécution de pipeline"
+
+msgid "Pipeline ID"
+msgstr "ID du pipeline"
+
+msgid "Run ID"
+msgstr "ID d’exécution"
+
+msgid "The run must reference this parent Work Item in Azure DevOps. No logs or artifacts are downloaded."
+msgstr "L’exécution doit référencer cet élément parent dans Azure DevOps. Aucun journal ni artefact n’est téléchargé."
+
+msgid "Read associated run"
+msgstr "Consulter l’exécution associée"
+
+msgid "Result"
+msgstr "Résultat"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Created at"
+msgstr "Date de création"
+
+msgid "Finished at"
+msgstr "Date de fin"
+
+msgid "Integration dashboard"
+msgstr "Tableau de bord de l’intégration"
+
+msgid "Indicators use authorized local tickets and retained observations. Opening this page makes no external requests."
+msgstr "Les indicateurs utilisent les tickets locaux autorisés et les observations conservées. Cette page n’effectue aucune requête externe."
+
+msgid "From (UTC)"
+msgstr "Du (UTC)"
+
+msgid "To (UTC)"
+msgstr "Au (UTC)"
+
+msgid "Apply filters"
+msgstr "Appliquer les filtres"
+
+msgid "Period selects ticket creation dates. Choose one exact entity and connection/project; shorten the period if the query exceeds its budget."
+msgstr "La période filtre les dates de création des tickets. Choisissez une entité et une connexion/projet ; réduisez la période si la requête dépasse sa limite."
+
+msgid "Connection configuration"
+msgstr "Configuration de la connexion"
+
+msgid "Generated at"
+msgstr "Généré le"
+
+msgid "Active configuration is not a live connectivity or service-health test."
+msgstr "Une configuration active ne constitue pas un test de connectivité ou de santé en temps réel."
+
+msgid "Visible tickets in period"
+msgstr "Tickets visibles dans la période"
+
+msgid "Tickets linked to this connection"
+msgstr "Tickets liés à cette connexion"
+
+msgid "Unlinked open tickets"
+msgstr "Tickets ouverts non liés"
+
+msgid "Observed open parent Work Items"
+msgstr "Éléments parents ouverts observés"
+
+msgid "Observed completed parent Work Items"
+msgstr "Éléments parents terminés observés"
+
+msgid "Observed pending Tasks"
+msgstr "Tasks en attente observées"
+
+msgid "Observed completed Tasks"
+msgstr "Tasks terminées observées"
+
+msgid "Parents without usable observations"
+msgstr "Parents sans observations exploitables"
+
+msgid "Pending Work Item operations"
+msgstr "Opérations de Work Items en attente"
+
+msgid "Operations requiring review"
+msgstr "Opérations nécessitant une vérification"
+
+msgid "Timing and evidence"
+msgstr "Délais et preuves"
+
+msgid "Mean time to integration intent (seconds)"
+msgstr "Délai moyen jusqu’à l’intention d’intégration (secondes)"
+
+msgid "Mean time to ticket resolution (seconds)"
+msgstr "Délai moyen de résolution du ticket (secondes)"
+
+msgid "Oldest included observation (UTC)"
+msgstr "Observation incluse la plus ancienne (UTC)"
+
+msgid "Unavailable"
+msgstr "Indisponible"
+
+msgid "Work Item counts use retained process completion categories, not guessed state names. Missing evidence remains unknown; shared parents are counted once."
+msgstr "Les comptes utilisent les catégories de fin du processus conservé. Les données absentes restent inconnues ; les parents partagés sont comptés une seule fois."
+
+msgid "Deployment results and executed-change indicators are unavailable in this version. No success is inferred from missing data."
+msgstr "Les résultats de déploiement et les changements exécutés ne sont pas disponibles dans cette version. L’absence de données n’indique pas une réussite."
+
+msgid "Dashboard unavailable. Review permissions and filters, or select a shorter period."
+msgstr "Tableau de bord indisponible. Vérifiez les droits et les filtres ou choisissez une période plus courte."
+
+msgid "All recorded projects"
+msgstr "Tous les projets enregistrés"
+
+msgid "Recorded project GUID"
+msgstr "GUID du projet enregistré"
+
+msgid "Connection project setting"
+msgstr "Projet configuré dans la connexion"
+
+msgid "This connection is inactive. Ask an administrator to activate it."
+msgstr "Cette connexion est inactive. Demandez son activation à un administrateur."
+
+msgid "Ticket transfer is not authorized for this connection. Ask an administrator to enable ticket transfer."
+msgstr "Le transfert des tickets est désactivé pour cette connexion. Demandez son activation à un administrateur."
+
+msgid "Project metadata is unavailable or expired. Ask an administrator to check metadata refresh."
+msgstr "Les métadonnées du projet sont indisponibles ou expirées. Demandez leur actualisation à un administrateur."
+
+msgid "The configured parent or Task type is unavailable in this project. Ask an administrator to review the work item types."
+msgstr "Le type parent ou Task configuré est indisponible dans ce projet. Demandez une vérification à un administrateur."
+
+msgid "Refresh project metadata for active connections"
+msgstr "Actualiser les métadonnées des projets pour les connexions actives"
+
+msgid "Connection saved, but metadata refresh failed. Check permissions and the RefreshMetadata automatic action."
+msgstr "Connexion enregistrée, mais actualisation des métadonnées en échec. Vérifiez les droits et l’action automatique RefreshMetadata."
+
+msgid "Active connections refresh project metadata automatically through RefreshMetadata. Ticket data transfers require separate authorization."
+msgstr "Les connexions actives actualisent automatiquement leurs métadonnées via RefreshMetadata. Les transferts de données des tickets nécessitent une autorisation distincte."
+
+msgid "Prepare"
+msgstr "Préparer"
+
+msgid "Review"
+msgstr "Vérifier"
+
+msgid "Create"
+msgstr "Créer"
+
+msgid "Creation steps"
+msgstr "Étapes de création"
+
+msgid "Destination"
+msgstr "Destination"
+
+msgid "Provider default"
+msgstr "Valeur par défaut du fournisseur"
+
+msgid "Save draft"
+msgstr "Enregistrer le brouillon"
+
+msgid "Discard draft"
+msgstr "Supprimer le brouillon"
+
+msgid "Edit draft"
+msgstr "Modifier le brouillon"
+
+msgid "Continue creation"
+msgstr "Poursuivre la création"
+
+msgid "Pause after current item"
+msgstr "Mettre en pause après cet élément"
+
+msgid "Create approved Work Items"
+msgstr "Créer les éléments approuvés"
+
+msgid "Saving draft..."
+msgstr "Enregistrement du brouillon..."
+
+msgid "Draft saved privately for seven days."
+msgstr "Brouillon enregistré de manière privée pendant sept jours."
+
+msgid "Draft could not be saved. Keep this page open and try again."
+msgstr "Impossible de sauvegarder le brouillon. Gardez cette page ouverte et réessayez."
+
+msgid "Discard this private draft and your current edits?"
+msgstr "Supprimer ce brouillon privé et les modifications actuelles ?"
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Enter a value matching the field type."
+msgstr "Saisissez une valeur compatible avec le type du champ."
+
+msgid "Choose one of the allowed values."
+msgstr "Choisissez une valeur autorisée."
+
+msgid "Enter a title of at most 255 characters."
+msgstr "Saisissez un titre de 255 caractères maximum."
+
+msgid "Your draft changed. Generate a new preview before approving."
+msgstr "Le brouillon a changé. Générez un nouvel aperçu avant approbation."
+
+msgid "Creating approved Work Items..."
+msgstr "Création des éléments approuvés..."
+
+msgid "Processing paused. Saved results are preserved."
+msgstr "Traitement en pause. Les résultats enregistrés sont conservés."
+
+msgid "Creation completed. The GLPI ticket remains open for validation."
+msgstr "Création terminée. Le ticket GLPI reste ouvert pour validation."
+
+msgid "An outcome is uncertain. Reconcile it before continuing; do not create another story."
+msgstr "Un résultat est incertain. Rapprochez-le avant de continuer ; ne créez pas une autre histoire."
+
+msgid "Creation stopped on an error. Review the affected item before continuing."
+msgstr "La création a été arrêtée sur une erreur. Vérifiez cet élément avant de continuer."
+
+msgid "The request could not be confirmed. Processing stopped; inspect saved results before resuming."
+msgstr "La requête ne peut pas être confirmée. Le traitement est arrêté ; vérifiez les résultats avant de reprendre."
+
+msgid "Review the suggested ticket title and description. Only the fields you explicitly approve will be sent to Azure DevOps."
+msgstr "Vérifiez le titre et la description proposés depuis le ticket. Seuls les champs explicitement approuvés seront envoyés à Azure DevOps."
+
+msgid "Each Work Item can override the area and iteration defaults. Review its exact fields below."
+msgstr "Chaque élément peut modifier les valeurs par défaut de zone et itération. Vérifiez ses champs exacts ci-dessous."
+
+msgid "Complete the required fields marked with an asterisk. Nothing is sent during preparation or preview."
+msgstr "Complétez les champs obligatoires marqués par un astérisque. Aucun envoi pendant la préparation ou aperçu."
+
+msgid "The destination changed. Review a fresh draft before approving."
+msgstr "La destination a changé. Vérifiez un nouveau brouillon avant approbation."
+
+msgid "Your private draft was restored."
+msgstr "Votre brouillon privé a été restauré."
+
+msgid "Confirming starts creation of the approved story and Tasks. You will not need to process each item manually."
+msgstr "La confirmation lance la création de l’histoire et des tâches approuvées, sans traiter chaque élément manuellement."
+
+msgid "Creation progress"
+msgstr "Progression de création"
+
+msgid "Work Items created"
+msgstr "Éléments créés"
+
+msgid "Keep this page open during processing. Closing it preserves the approved queue so you can resume later."
+msgstr "Gardez cette page ouverte pendant le traitement. La file approuvée est conservée à la fermeture pour reprendre plus tard."
+
+msgid "The draft changed in another tab. Reload before editing; your changes have not overwritten it."
+msgstr "Le brouillon a changé dans un autre onglet. Rechargez avant de modifier ; vos changements ne l’ont pas écrasé."
+
+msgid "The action stopped. Check your session, permissions and connection. No automatic retry was sent."
+msgstr "L’action est arrêtée. Vérifiez votre session, vos droits et la connexion. Aucune nouvelle tentative automatique."
+
+msgid "Creation approved. Processing continues below while this page is open."
+msgstr "Création approuvée. Le traitement continue ci-dessous tant que cette page reste ouverte."
+
+msgid "Select an imported path or enter one manually. Azure DevOps validates it before creation."
+msgstr "Sélectionnez un chemin importé ou saisissez-le. Azure DevOps le valide avant la création."
+
+msgid "JavaScript is required for automatic draft saves and batch processing. Use the manual controls below."
+msgstr "JavaScript est nécessaire pour la sauvegarde automatique et le traitement du lot. Utilisez les commandes manuelles ci-dessous."
+
+msgid "This process has no New state. Select an explicit supported state."
+msgstr "Ce processus ne dispose pas de l’état New. Sélectionnez explicitement un état disponible."
+
+msgid "Too many requests. Wait a minute before saving or continuing."
+msgstr "Trop de requêtes. Attendez une minute avant de sauvegarder ou continuer."
+
+msgid "The draft is too large. Reduce the text or number of Tasks."
+msgstr "Le brouillon est trop volumineux. Réduisez le texte ou le nombre de tâches."
+
+msgid "Draft storage is full. Discard an older draft or contact an administrator."
+msgstr "Le stockage des brouillons est plein. Supprimez un ancien brouillon ou contactez un administrateur."

@@ -1,5 +1,10 @@
 # Product backlog
 
+**Scope update, 2026-12-21:** [V1_SCOPE.md](V1_SCOPE.md) is the authoritative 1.0 scope.
+The original sprint/commitment table below is retained as the historical product plan.
+Zabbix and the other unfinished integration epics are deferred. Remaining 1.0 work is the
+dashboard, qualification of current features and technical catalog/Marketplace preparation.
+
 Planning baseline: two-week sprints, one small cross-functional team. Estimates are
 relative story points (SP), not delivery promises. Re-estimate after live GLPI/Azure spikes.
 P0 blocks foundational safety or release; P1 is committed 1.0 functionality; P2 is future.
@@ -31,6 +36,11 @@ Every story includes permission failures, entity isolation, translation and synt
 S01 is in progress. The initial scaffold partially addresses US01/US02/US05/US06;
 none is marked fully accepted solely because source files exist. Sprint dates are unassigned.
 Capacity and live-service access are unknown; do not interpret S26 as a promised date.
+
+US13 increment: GET-only pipeline run and PR summary adapters plus bounded native PR
+artifact parsing have synthetic qualification. Native authorization/views and real delivery
+evidence remain pending; see DELIVERY_READERS.md. No Actions run is required to execute
+their Composer tests locally; no stable gate is waived while CI is unavailable.
 
 ## Sprint completion policy
 

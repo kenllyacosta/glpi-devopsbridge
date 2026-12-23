@@ -78,7 +78,7 @@ foreach ($before as $key => $credential) {
     }
 }
 $values = Config::getConfigurationValues('plugin:devopsbridge');
-if (($values['schema_version'] ?? null) !== '0.1.8') {
+if (($values['schema_version'] ?? null) !== '0.1.10') {
     throw new RuntimeException('Schema marker missing');
 }
 global $DB;

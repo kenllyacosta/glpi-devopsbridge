@@ -1,0 +1,56 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+{% import 'components/form/basic_inputs_macros.html.twig' as inputs %}
+<div class="container-xl" data-devopsbridge-dashboard>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Integration dashboard', 'devopsbridge'), 'level': 2} only %}
+  <p>{{ __('Indicators use authorized local tickets and retained observations. Opening this page makes no external requests.', 'devopsbridge') }}</p>
+  <form method="get" action="{{ target }}" class="card mb-4">
+    <div class="card-body"><div class="row">
+      {% set options = {'field_class': 'col-12 col-lg-6', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false} %}
+      {{ fields.dropdownArrayField('entities_id', entity_id, entities, __('Entity'), options) }}
+      {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), options) }}
+      {{ fields.dropdownArrayField('project_guid', project_guid, projects, __('Recorded project GUID', 'devopsbridge'), options) }}
+      {{ fields.field('from', inputs.input('from', from, {'type': 'date', 'id': 'dashboard-from', 'required': true}), __('From (UTC)', 'devopsbridge'), options|merge({'id': 'dashboard-from', 'required': true})) }}
+      {{ fields.field('to', inputs.input('to', to, {'type': 'date', 'id': 'dashboard-to', 'required': true}), __('To (UTC)', 'devopsbridge'), options|merge({'id': 'dashboard-to', 'required': true})) }}
+    </div></div>
+    <div class="card-footer d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary">{{ __('Apply filters', 'devopsbridge') }}</button></div>
+  </form>
+  <p class="text-body-secondary">{{ __('Period selects ticket creation dates. Choose one exact entity and connection/project; shorten the period if the query exceeds its budget.', 'devopsbridge') }}</p>
+  {% if report is not null %}
+    <div class="card mb-3"><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-12 col-md-4">{{ __('Connection project setting', 'devopsbridge') }}</dt><dd class="col-12 col-md-8 text-break">{{ project }}</dd>
+        <dt class="col-12 col-md-4">{{ __('Connection configuration', 'devopsbridge') }}</dt><dd class="col-12 col-md-8">{{ connection_active ? __('Active') : __('Inactive') }}</dd>
+        <dt class="col-12 col-md-4">{{ __('Generated at', 'devopsbridge') }}</dt><dd class="col-12 col-md-8">{{ generated_at }}</dd>
+      </dl>
+      <p class="mb-0">{{ __('Active configuration is not a live connectivity or service-health test.', 'devopsbridge') }}</p>
+    </div></div>
+    {% set cards = {
+      'tickets': __('Visible tickets in period', 'devopsbridge'),
+      'linked': __('Tickets linked to this connection', 'devopsbridge'),
+      'pending_escalation': __('Unlinked open tickets', 'devopsbridge'),
+      'stories_open': __('Observed open parent Work Items', 'devopsbridge'),
+      'stories_completed': __('Observed completed parent Work Items', 'devopsbridge'),
+      'tasks_open': __('Observed pending Tasks', 'devopsbridge'),
+      'tasks_completed': __('Observed completed Tasks', 'devopsbridge'),
+      'unobserved_roots': __('Parents without usable observations', 'devopsbridge'),
+      'pending_operations': __('Pending Work Item operations', 'devopsbridge'),
+      'held_operations': __('Operations requiring review', 'devopsbridge')
+    } %}
+    <div class="row g-3 mb-4" data-dashboard-cards>
+      {% for key, label in cards %}<section class="col-12 col-sm-6 col-xl-3" aria-labelledby="dashboard-{{ key }}">
+        <div class="card h-100"><div class="card-body"><h3 id="dashboard-{{ key }}" class="h4">{{ label }}</h3><p class="display-6 mb-0" data-dashboard-metric="{{ key }}">{{ attribute(report, key) }}</p></div></div>
+      </section>{% endfor %}
+    </div>
+    <section class="card mb-3"><div class="card-body">
+      <h3>{{ __('Timing and evidence', 'devopsbridge') }}</h3>
+      <dl class="row mb-0">
+        <dt class="col-12 col-md-6">{{ __('Mean time to integration intent (seconds)', 'devopsbridge') }}</dt><dd class="col-12 col-md-6">{{ report.mean_escalation_seconds is null ? __('Unavailable', 'devopsbridge') : report.mean_escalation_seconds|number_format(0) }}</dd>
+        <dt class="col-12 col-md-6">{{ __('Mean time to ticket resolution (seconds)', 'devopsbridge') }}</dt><dd class="col-12 col-md-6">{{ report.mean_resolution_seconds is null ? __('Unavailable', 'devopsbridge') : report.mean_resolution_seconds|number_format(0) }}</dd>
+        <dt class="col-12 col-md-6">{{ __('Oldest included observation (UTC)', 'devopsbridge') }}</dt><dd class="col-12 col-md-6">{{ report.oldest_observation is null ? __('Unavailable', 'devopsbridge') : report.oldest_observation|date('Y-m-d H:i', 'UTC') }}</dd>
+      </dl>
+      <p>{{ __('Work Item counts use retained process completion categories, not guessed state names. Missing evidence remains unknown; shared parents are counted once.', 'devopsbridge') }}</p>
+      <p class="mb-0">{{ __('Deployment results and executed-change indicators are unavailable in this version. No success is inferred from missing data.', 'devopsbridge') }}</p>
+    </div></section>
+  {% endif %}
+</div>

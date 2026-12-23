@@ -1,0 +1,45 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+<div class="container-xl" data-devopsbridge-delivery>
+  {% include '@devopsbridge/page_heading.html.twig' with {'title': __('Linked Pull Requests', 'devopsbridge'), 'level': 2} only %}
+  <a class="btn btn-outline-secondary mb-3" href="{{ ticket_url }}">{{ __('Back to ticket integration', 'devopsbridge') }}</a>
+  <p>{{ __('Read Pull Requests linked to the parent Work Item. No source contents, logs or artifacts are downloaded.', 'devopsbridge') }}</p>
+  {% if message %}<div class="alert alert-info" role="status">{{ message }}</div>{% endif %}
+  <form method="get" action="{{ target }}" class="card mb-3">
+    <div class="card-body"><div class="row">
+      <input type="hidden" name="tickets_id" value="{{ ticket_id }}">
+      {{ fields.dropdownArrayField('connections_id', connection_id, connections, __('Connection', 'devopsbridge'), {'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
+    </div></div>
+    <div class="card-footer d-flex flex-wrap gap-2"><button type="submit" class="btn btn-outline-primary">{{ __('Open connection', 'devopsbridge') }}</button></div>
+  </form>
+  {% if can_refresh %}<form method="post" action="{{ target }}" class="mb-3">
+    <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
+    <button type="submit" name="action" value="refresh" class="btn btn-primary">{{ __('Read linked Pull Requests', 'devopsbridge') }}</button>
+  </form>{% elseif connection_id > 0 %}<p>{{ __('Refreshing requires synchronization rights and an enabled, reviewed connection.', 'devopsbridge') }}</p>{% endif %}
+  {% if can_refresh %}<form method="post" action="{{ target }}" class="card mb-3" data-devopsbridge-pipeline-form>
+    <div class="card-header"><h3 class="card-title">{{ __('Pipeline run', 'devopsbridge') }}</h3></div>
+    <div class="card-body"><div class="row">
+      <input type="hidden" name="tickets_id" value="{{ ticket_id }}"><input type="hidden" name="connections_id" value="{{ connection_id }}">
+      {{ fields.numberField('pipeline_id', '', __('Pipeline ID', 'devopsbridge'), {'min': 1, 'max': 2147483647, 'required': true, 'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
+      {{ fields.numberField('run_id', '', __('Run ID', 'devopsbridge'), {'min': 1, 'max': 2147483647, 'required': true, 'field_class': 'col-12', 'label_class': 'col-12 col-md-4', 'input_class': 'col-12 col-md-8', 'align_label_right': false}) }}
+    </div><p class="text-body-secondary mb-0">{{ __('The run must reference this parent Work Item in Azure DevOps. No logs or artifacts are downloaded.', 'devopsbridge') }}</p></div>
+    <div class="card-footer"><button type="submit" name="action" value="pipeline" class="btn btn-outline-primary">{{ __('Read associated run', 'devopsbridge') }}</button></div>
+  </form>{% endif %}
+  {% if report is not null %}<section class="card" data-devopsbridge-delivery-report><div class="card-body">
+    <h3>{{ __('Parent', 'devopsbridge') }} #{{ report.work_item_id }}</h3>
+    <p>{{ __('Revision', 'devopsbridge') }}: {{ report.revision }}</p>
+    {% if report.run is defined %}<dl class="row" data-devopsbridge-pipeline-report>
+      <dt class="col-12 col-md-4">{{ __('Pipeline ID', 'devopsbridge') }}</dt><dd class="col-12 col-md-8">{{ report.run.pipeline_id }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Run ID', 'devopsbridge') }}</dt><dd class="col-12 col-md-8"><a href="{{ report.run.web_url }}" target="_blank" rel="noopener noreferrer">{{ report.run.id }}</a></dd>
+      <dt class="col-12 col-md-4">{{ __('Name') }}</dt><dd class="col-12 col-md-8 text-break">{{ report.run.name }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Status') }}</dt><dd class="col-12 col-md-8">{{ report.run.state }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Result', 'devopsbridge') }}</dt><dd class="col-12 col-md-8">{{ report.run.result ?? __('Pending', 'devopsbridge') }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Created at', 'devopsbridge') }}</dt><dd class="col-12 col-md-8 text-break">{{ report.run.created_at }}</dd>
+      <dt class="col-12 col-md-4">{{ __('Finished at', 'devopsbridge') }}</dt><dd class="col-12 col-md-8 text-break">{{ report.run.finished_at ?? __('Pending', 'devopsbridge') }}</dd>
+    </dl>{% elseif report.pull_requests %}<div class="table-responsive"><table class="table table-striped">
+      <caption class="text-body">{{ __('Linked Pull Requests', 'devopsbridge') }}</caption>
+      <thead><tr><th scope="col">ID</th><th scope="col">{{ __('Title') }}</th><th scope="col">{{ __('Status') }}</th><th scope="col">{{ __('Draft', 'devopsbridge') }}</th></tr></thead>
+      <tbody>{% for pr in report.pull_requests %}<tr data-delivery-pr="{{ pr.id }}"><td>{{ pr.id }}</td><td class="text-break">{{ pr.title }}</td><td>{{ pr.status }}</td><td>{{ pr.is_draft ? __('Yes') : __('No') }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p>{{ __('No supported Pull Request links were found on this Work Item.', 'devopsbridge') }}</p>{% endif %}
+  </div></section>{% endif %}
+</div>

@@ -26,7 +26,7 @@ disables redirects/proxies and applies configurable HTTP budgets. Live fault-inj
 global quotas, audit persistence, canonical project IDs, metadata discovery, granular
 plugin permissions and real Azure authorization remain acceptance gates.
 
-The supplied sandbox target is organization `kacosta`, project `Aslan-Backlog-Central`.
+Use a dedicated synthetic Azure DevOps organization/project; never configure customer production data for these tests.
 Entra tenant/client identifiers and secure credential provisioning are pending. No actual
 ticket payload or synthetic test credential is sent remotely by UI qualification.
 

@@ -1,15 +1,16 @@
-# Installation (development lab)
+# Installation
 
-This scaffold is not qualified for production. Native installation, repeat installation,
+Verify version 1.0.0 against its official release checksum and acceptance report before use.
+Local unapproved QA candidates are not published releases. Native installation, repeat installation,
 disable/reactivation and uninstall/reinstall passed on a GLPI 12.0.3 VM; see
 [the qualification report](VM_QA_REPORT.md). Use a fresh synthetic lab and back it up.
 
-1. Install GLPI 12.0.3 or a subsequently qualified 12.0 patch in a conventional VM or container using its official instructions.
+1. Install the explicitly supported GLPI 12.0.3 patch in a conventional VM or container using its official instructions.
    Use 64-bit PHP 8.3–8.5, the GLPI mandatory extensions plus curl/mbstring,
    and MariaDB 10.11+ or MySQL 8.0+. Point the web server at GLPI's `public/` directory.
-2. Copy the plugin source into `<GLPI>/plugins/devopsbridge` (exact lowercase folder).
+2. Extract the verified distribution into `<GLPI>/plugins/devopsbridge` (exact lowercase folder).
    Do not copy ignored `.research/`, `.tools/`, `.git/`, local credentials or test output.
-   Native GLPI plugin class loading handles the namespace; the scaffold has no runtime
+   Native GLPI plugin class loading handles the namespace; the package has no runtime
    third-party packages to install. Composer autoloading is also declared for tooling.
 3. Sign in as an authorized administrator. Open Setup → Plugins, locate DevOps Bridge,
    install and enable it. Read any compatibility errors; do not force bypass checks.
@@ -23,7 +24,7 @@ disable/reactivation and uninstall/reinstall passed on a GLPI 12.0.3 VM; see
    plugin schema marker and HTTP defaults are removed,
    GLPI data is intact and no remote calls are made. Reinstall to verify repeatability.
 
-The current lifecycle writes `schema_version=0.1.3` in the native
+The current lifecycle writes `schema_version=0.1.8` in the native
 `plugin:devopsbridge` config context and creates `glpi_plugin_devopsbridge_connectionrecords`
 idempotently, adds metadata/type/transfer fields, initializes separate profile rights and
 creates `workoperations`/`worknodes` for encrypted approved operations.

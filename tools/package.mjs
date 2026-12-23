@@ -40,7 +40,7 @@ function walk(root, relative, result) {
       : relative.startsWith('templates/') ? ['.twig']
       : relative.startsWith('docs/') ? (relative === 'docs/evidence/iteration-01.txt' ? ['.txt'] : ['.md'])
       : relative.startsWith('screenshots/') ? ['.png']
-      : relative === 'public/js/connections.js' ? ['.js']
+      : ['public/js/connections.js', 'public/js/plugin-links.js', 'public/js/ticket-flow.js'].includes(relative) ? ['.js']
       : relative.startsWith('public/') ? ['.svg', '.png'] : ['.po', '.pot', '.mo'];
     if (!allowed.includes(extension)) throw new Error(`Unexpected runtime file: ${relative}`);
     result.push(relative);

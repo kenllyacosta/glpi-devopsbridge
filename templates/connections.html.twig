@@ -34,8 +34,10 @@
         {{ fields.textField('organization', connection.organization, __('Azure DevOps organization', 'devopsbridge'), options|merge({'required': true, 'maxlength': 50, 'helper': __('Organization name from https://dev.azure.com/{organization}. Enter the Entra tenant ID separately.', 'devopsbridge')})) }}
         {{ fields.textField('project', connection.project, __('Azure DevOps project', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128, 'helper': __('Azure DevOps project name or GUID. The Entra application display name identifies a different resource.', 'devopsbridge')})) }}
         {{ fields.textField('team', connection.team, __('Team', 'devopsbridge'), options|merge({'maxlength': 255})) }}
-        {{ fields.textField('area_path', connection.area_path, __('Area Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
-        {{ fields.textField('iteration_path', connection.iteration_path, __('Iteration Path', 'devopsbridge'), options|merge({'maxlength': 255})) }}
+        {{ fields.textField('area_path', connection.area_path, __('Area Path', 'devopsbridge'), options|merge({'maxlength': 255, 'additional_attributes': {'list': 'devopsbridge-connection-areas'}, 'helper': __('Select an imported path or enter one manually. Azure DevOps validates it before creation.', 'devopsbridge')})) }}
+        {{ fields.textField('iteration_path', connection.iteration_path, __('Iteration Path', 'devopsbridge'), options|merge({'maxlength': 255, 'additional_attributes': {'list': 'devopsbridge-connection-iterations'}, 'helper': __('Select an imported path or enter one manually. Azure DevOps validates it before creation.', 'devopsbridge')})) }}
+        <datalist id="devopsbridge-connection-areas">{% for node in catalog.routing.areas|default([]) %}<option value="{{ node.path }}"></option>{% endfor %}</datalist>
+        <datalist id="devopsbridge-connection-iterations">{% for node in catalog.routing.iterations|default([]) %}<option value="{{ node.path }}"></option>{% endfor %}</datalist>
         {{ fields.textField('parent_type', connection.parent_type, __('Parent work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
         {{ fields.textField('child_type', connection.child_type, __('Child work item type', 'devopsbridge'), options|merge({'required': true, 'maxlength': 128})) }}
         </div>
@@ -61,7 +63,8 @@
           {{ fields.dropdownArrayField('allow_ticket_transfer', connection.allow_ticket_transfer, {0: __('No'), 1: __('Yes')}, __('Allow approved ticket data transfers', 'devopsbridge'), options) }}
           {{ fields.dropdownArrayField('sync_enabled', connection.sync_enabled, {0: __('No'), 1: __('Yes')}, __('Enable manual Work Item observation', 'devopsbridge'), options) }}
         </div>
-        <p class="text-body mb-0">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
+        <p class="text-body">{{ __('Manual observation imports titles, states and work estimates from linked Work Items.', 'devopsbridge') }}</p>
+        <p class="text-body mb-0">{{ __('Active connections refresh project metadata automatically through RefreshMetadata. Ticket data transfers require separate authorization.', 'devopsbridge') }}</p>
       </fieldset>
     </div>
     <div class="card-footer d-flex gap-2 flex-wrap">

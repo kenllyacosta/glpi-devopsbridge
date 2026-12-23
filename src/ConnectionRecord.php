@@ -132,31 +132,100 @@ final class ConnectionRecord extends CommonDBTM
     public function discoverMetadata(): array
     {
         Session::checkRight(Rights::CATALOG, READ);
-        $catalog = (new MetadataClient(
-            new Connection($this->fields['organization'], $this->fields['project']),
-            $this->authentication(),
-            limits: Config::getConfigurationValues('plugin:devopsbridge'),
-        ))->discover($this->fields['parent_type'], $this->fields['child_type']);
-        $json = json_encode($catalog, JSON_THROW_ON_ERROR);
-        if (strlen($json) > 1048576) {
-            throw new RuntimeException('Metadata exceeds the cache budget.');
-        }
-        global $DB;
-        $where = array_intersect_key($this->fields, array_flip([
-            'id', 'entities_id', 'organization', 'project', 'auth_type', 'tenant_id', 'client_id', 'credential', 'is_active',
-            'parent_type', 'child_type',
-        ]));
+        $this->authentication();
+        return $this->refreshCatalog(function (): void {
+            Session::checkRight(Rights::CATALOG, READ);
+            $this->authentication();
+        }, microtime(true) + 60);
+    }
+
+    /** Purpose-bound native scheduler entry; never grants interactive configuration rights. */
+    public static function refreshScheduled(\CronTask $task, int $connectionId, float $deadline): bool
+    {
+        MetadataRefresh::assertRunning($task);
+        $record = new self();
         if (
-            !$DB->update(static::getTable(), [
-            'metadata_json' => $json, 'metadata_fingerprint' => $this->fingerprint(), 'metadata_imported_at' => time(),
-            ], $where)
+            !$record->getFromDB($connectionId)
+            || !\GlpiPlugin\Devopsbridge\Configuration\MetadataFreshness::needsRefresh($record->fields, $record->fingerprint(), time())
         ) {
-            throw new RuntimeException('Unable to cache provider metadata.');
+            return false;
         }
-        if (!$this->getFromDB((int) $this->fields['id']) || $this->cachedMetadata() === null) {
-            throw new RuntimeException('Connection changed during discovery.');
+        $record->refreshCatalog(static function () use ($task): void {
+            MetadataRefresh::assertRunning($task);
+        }, $deadline);
+        return true;
+    }
+
+    /** @return array<string, mixed> */
+    private function refreshCatalog(\Closure $authorize, float $deadline): array
+    {
+        global $DB;
+        $lock = \GlpiPlugin\Devopsbridge\Persistence\NativeTicketMutex::acquireMetadata((int) $this->fields['id']);
+        try {
+            $fingerprint = $this->fingerprint();
+            $guard = function () use ($authorize, $lock, $fingerprint): void {
+                $authorize();
+                NativeExecutionState::check();
+                $lock->assertHeld();
+                $current = new self();
+                if (
+                    !$current->getFromDB((int) $this->fields['id'])
+                    || (int) $current->fields['is_active'] !== 1
+                    || !hash_equals($fingerprint, $current->fingerprint())
+                ) {
+                    throw new RuntimeException('Connection changed during discovery.');
+                }
+            };
+            $guard();
+            $where = array_intersect_key($this->fields, array_flip([
+                'id', 'entities_id', 'organization', 'project', 'auth_type', 'tenant_id', 'client_id', 'credential', 'is_active',
+                'parent_type', 'child_type',
+            ]));
+            if (!$DB->update(static::getTable(), ['metadata_attempted_at' => time()], $where)) {
+                throw new RuntimeException('Unable to record metadata refresh attempt.');
+            }
+            $transport = new \GlpiPlugin\Devopsbridge\Provider\Azure\MetadataTransport($guard, $deadline);
+            $catalog = (new MetadataClient(
+                new Connection($this->fields['organization'], $this->fields['project']),
+                $this->credentialAuthentication($transport),
+                $transport,
+                Config::getConfigurationValues('plugin:devopsbridge'),
+            ))->discover($this->fields['parent_type'], $this->fields['child_type']);
+            // Reimporting identical process metadata must not revoke already approved operations.
+            $previous = json_decode((string) ($this->fields['metadata_json'] ?? ''), true, 32);
+            if (is_array($previous) && hash_equals($fingerprint, (string) ($this->fields['metadata_fingerprint'] ?? ''))) {
+                $snapshot = $previous['snapshot'] ?? '';
+                $comparison = $catalog;
+                unset($previous['snapshot'], $comparison['snapshot']);
+                if ($previous == $comparison && is_string($snapshot) && preg_match('/\A[0-9a-f]{64}\z/', $snapshot)) {
+                    $catalog['snapshot'] = $snapshot;
+                }
+            }
+            $json = json_encode($catalog, JSON_THROW_ON_ERROR);
+            if (strlen($json) > 1048576) {
+                throw new RuntimeException('Metadata exceeds the cache budget.');
+            }
+            $guard();
+            $imported = time();
+            if (
+                !$DB->update(static::getTable(), [
+                'metadata_json' => $json, 'metadata_fingerprint' => $fingerprint, 'metadata_imported_at' => $imported,
+                ], $where)
+            ) {
+                throw new RuntimeException('Unable to cache provider metadata.');
+            }
+            $guard();
+            if (
+                !$this->getFromDB((int) $this->fields['id'])
+                || (int) $this->fields['metadata_imported_at'] !== $imported
+                || !hash_equals((string) $this->fields['metadata_json'], $json)
+            ) {
+                throw new RuntimeException('Connection changed during discovery.');
+            }
+            return $catalog;
+        } finally {
+            $lock->release();
         }
-        return $catalog;
     }
 
     public function fingerprint(): string
@@ -177,7 +246,7 @@ final class ConnectionRecord extends CommonDBTM
             || (!Rights::allowed(Rights::VIEW) && !Rights::allowed(Rights::CATALOG))
             || (int) ($this->fields['is_active'] ?? 0) !== 1
             || !hash_equals($this->fingerprint(), (string) ($this->fields['metadata_fingerprint'] ?? ''))
-            || (int) ($this->fields['metadata_imported_at'] ?? 0) < time() - 3600
+            || (int) ($this->fields['metadata_imported_at'] ?? 0) < time() - \GlpiPlugin\Devopsbridge\Configuration\MetadataFreshness::TTL
         ) {
             return null;
         }
@@ -261,8 +330,67 @@ final class ConnectionRecord extends CommonDBTM
         );
     }
 
-    private function credentialAuthentication(): AuthenticationProviderInterface
+    public function deliveryReaderForTicket(TicketSyncPolicy $policy): \GlpiPlugin\Devopsbridge\Provider\Azure\LinkedPullRequests
     {
+        $target = $policy->target();
+        $authorized = $policy->connection();
+        if ((int) $authorized->fields['id'] !== (int) ($this->fields['id'] ?? 0)) {
+            throw new RuntimeException('Connection does not match delivery authorization.');
+        }
+        $catalog = $authorized->cachedMetadata();
+        if ($catalog === null) {
+            throw new RuntimeException('Provider metadata needs review.');
+        }
+        return new \GlpiPlugin\Devopsbridge\Provider\Azure\LinkedPullRequests(
+            new Connection($authorized->fields['organization'], $catalog['project']['id']),
+            $catalog['project']['id'],
+            $catalog['project']['name'],
+            $authorized->credentialAuthentication(),
+            static function () use ($policy, $target): void {
+                $current = $policy->target();
+                if (
+                    $current['root_id'] !== $target['root_id'] || $current['version'] !== $target['version']
+                    || $current['identity'] != $target['identity']
+                ) {
+                    throw new RuntimeException('The delivery association changed.');
+                }
+            },
+            limits: Config::getConfigurationValues('plugin:devopsbridge'),
+        );
+    }
+
+    public function pipelineReaderForTicket(TicketSyncPolicy $policy): \GlpiPlugin\Devopsbridge\Provider\Azure\LinkedPipelineRun
+    {
+        $target = $policy->target();
+        $authorized = $policy->connection();
+        if ((int) $authorized->fields['id'] !== (int) ($this->fields['id'] ?? 0)) {
+            throw new RuntimeException('Connection does not match pipeline authorization.');
+        }
+        $catalog = $authorized->cachedMetadata();
+        if ($catalog === null) {
+            throw new RuntimeException('Provider metadata needs review.');
+        }
+        return new \GlpiPlugin\Devopsbridge\Provider\Azure\LinkedPipelineRun(
+            new Connection($authorized->fields['organization'], $catalog['project']['id']),
+            $catalog['project']['id'],
+            $catalog['project']['name'],
+            $authorized->credentialAuthentication(),
+            static function () use ($policy, $target): void {
+                $current = $policy->target();
+                if (
+                    $current['root_id'] !== $target['root_id'] || $current['version'] !== $target['version']
+                    || $current['identity'] != $target['identity']
+                ) {
+                    throw new RuntimeException('The pipeline association changed.');
+                }
+            },
+            limits: Config::getConfigurationValues('plugin:devopsbridge'),
+        );
+    }
+
+    private function credentialAuthentication(
+        ?\GlpiPlugin\Devopsbridge\Contract\JsonTransportInterface $transport = null,
+    ): AuthenticationProviderInterface {
         $key = new GLPIKey();
         if ($key->get() === null) {
             throw new RuntimeException('GLPI encryption key is unavailable.');
@@ -274,7 +402,13 @@ final class ConnectionRecord extends CommonDBTM
         }
         $limits = Config::getConfigurationValues('plugin:devopsbridge');
         return $this->fields['auth_type'] === 'entra'
-            ? new ServicePrincipal($this->fields['tenant_id'], $this->fields['client_id'], $secret, new SecureTransport(), $limits)
+            ? new ServicePrincipal(
+                $this->fields['tenant_id'],
+                $this->fields['client_id'],
+                $secret,
+                $transport ?? new SecureTransport(),
+                $limits
+            )
             : new EnvironmentToken('pat', $secret);
     }
 }

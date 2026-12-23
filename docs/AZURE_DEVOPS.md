@@ -84,6 +84,11 @@ with a separate authorized test connection. Entra connectivity and metadata disc
 are separate read-only checks and do not qualify Entra writes. The plugin remains a
 development version until all stable acceptance gates pass.
 
+Read-only run/PR provider adapters and native PR artifact parsing are implemented as
+isolated capabilities; see [Delivery readers](DELIVERY_READERS.md) for their exact limits.
+The ticket integration has a manually refreshed Linked Pull Requests view; pipeline runs
+remain provider-only. Delivery acceptance is tracked separately from Work Item creation.
+
 Repositories, pull requests, pipelines/builds, tests, releases and deployment evidence will
 be linked through native Azure work-item relationships. Keep only scoped metadata and links;
 do not fetch raw logs or artifacts automatically. Enforce independent read permissions.

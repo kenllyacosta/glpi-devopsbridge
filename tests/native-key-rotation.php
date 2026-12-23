@@ -33,6 +33,7 @@ $fields = [
     'glpi_plugin_devopsbridge_tasktemplaterecords' => 'payload',
     'glpi_plugin_devopsbridge_remoteroots' => 'payload',
     'glpi_plugin_devopsbridge_observations' => 'payload',
+    'glpi_plugin_devopsbridge_ticketdrafts' => 'payload',
 ];
 foreach ($fields as $table => $column) {
     if (!in_array($table . '.' . $column, $key->getFields(), true)) throw new RuntimeException('Missing native secured-field registration');
@@ -45,6 +46,15 @@ if ($mode === 'before') {
         'name' => 'Synthetic native key rotation template', 'project_guid' => '33333333-3333-4333-8333-333333333333',
         'child_type' => 'Task', 'payload' => $key->encrypt('[{"System.Title":"Synthetic rotation Task"}]'),
         'version' => 1, 'users_id' => 1, 'updated_at' => time()]);
+}
+if ($mode === 'before') {
+    $draftTable = GlpiPlugin\Devopsbridge\Persistence\DraftSchema::TABLE;
+    if (count($DB->request(['FROM' => $draftTable, 'WHERE' => ['id' => 900099]]))) throw new RuntimeException('Reserved rotation draft exists');
+    $DB->insert($draftTable, ['id' => 900099, 'entities_id' => 0, 'connections_id' => 900099, 'tickets_id' => 900099,
+        'users_id' => 1, 'project_guid' => '33333333-3333-4333-8333-333333333333',
+        'connection_fingerprint' => str_repeat('0', 64), 'kind' => 'create',
+        'payload' => $key->encrypt('[{"System.Title":"Synthetic private draft","System.Description":"Synthetic only"}]'),
+        'generation' => str_repeat('a', 32), 'version' => 1, 'updated_at' => time()]);
 }
 $normalized = [];
 $ciphertexts = [];
@@ -101,7 +111,7 @@ if ($mode === 'before') {
     if (file_exists($proofFile)) throw new RuntimeException('Preserve the original rotation proof');
     file_put_contents($proofFile, json_encode($proof, JSON_THROW_ON_ERROR), LOCK_EX);
     chmod($proofFile, 0600);
-    echo "PASS: five populated secured-field groups and immutable data proof saved privately.\n";
+    echo "PASS: six populated secured-field groups and immutable data proof saved privately.\n";
     exit(0);
 }
 $previous = json_decode(file_get_contents($proofFile), true, 32, JSON_THROW_ON_ERROR);
@@ -123,4 +133,4 @@ foreach ($previous['ciphertexts'] as $table => $rows) {
         ++$checks;
     }
 }
-echo "PASS: $checks native rotation preservation checks across all five plugin encrypted-field groups; no remote calls.\n";
+echo "PASS: $checks native rotation preservation checks across all six plugin encrypted-field groups; no remote calls.\n";

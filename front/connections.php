@@ -37,6 +37,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $saved = $id > 0 ? $record->update($_POST) : $record->add($_POST);
         if ($saved) {
             Session::addMessageAfterRedirect(__('Connection saved.', 'devopsbridge'));
+            $savedId = $id > 0 ? $id : (int) $saved;
+            if (
+                $record->getFromDB($savedId)
+                && GlpiPlugin\Devopsbridge\Rights::allowed(GlpiPlugin\Devopsbridge\Rights::CATALOG)
+                && GlpiPlugin\Devopsbridge\Configuration\MetadataFreshness::needsRefresh($record->fields, $record->fingerprint(), time())
+                && time() - (int) ($_SESSION['devopsbridge_connection_test'] ?? 0) >= 10
+            ) {
+                $_SESSION['devopsbridge_connection_test'] = time();
+                try {
+                    $record->discoverMetadata();
+                    Session::addMessageAfterRedirect(__('Project metadata imported.', 'devopsbridge'));
+                } catch (Throwable) {
+                    Session::addMessageAfterRedirect(
+                        __(
+                            'Connection saved, but metadata refresh failed. Check permissions and the RefreshMetadata automatic action.',
+                            'devopsbridge'
+                        ),
+                        false,
+                        ERROR
+                    );
+                }
+            }
+            $id = $savedId;
         }
     } elseif (in_array($action, ['test', 'discover'], true) && $id > 0) {
         if ($action === 'discover') {
