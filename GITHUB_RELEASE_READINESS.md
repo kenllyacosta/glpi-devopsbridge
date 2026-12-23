@@ -6,13 +6,19 @@ publication authorization remains conditional on the stable quality gates.
 
 ## Current result
 
-- GO for sending the reviewed development changes to a feature branch and PR.
+- GO: reviewed changes pushed to `feat/release-readiness-20261223` and opened as
+  [draft PR #19](https://github.com/kenllyacosta/glpi-devopsbridge/pull/19).
 - HOLD for publishing a stable release of the current development revision.
 - Product version remains `1.0.1-dev`; no new stable version or tag is asserted.
 - GitHub write/admin access: verified through repository metadata.
-- Draft release capability: to be verified after the branch push.
+- PASS: actual release creation permission verified by creating the unpublished
+  [1.0.0 validation draft](https://github.com/kenllyacosta/glpi-devopsbridge/releases/tag/untagged-e1637f65709ce2de455c).
+  API readback confirmed draft=true, no assets and no `v1.0.0` Git tag. The draft
+  explicitly retains publication HOLD and points to product commit
+  `98e9847c63168ac34487b665a6cfd9e1b61c793e` (version `1.0.1-dev`).
 - GitHub Actions: not requested or executed; push commits use `[skip ci]`.
   Repository Actions are enabled; this work does not change that setting.
+  API verification after push and PR creation returned zero runs for the product SHA.
 - Repository rulesets inspection returned HTTP 403 because this private repository's
   plan does not support that feature. It is not evidence of a release permission failure.
 
@@ -31,6 +37,12 @@ publication authorization remains conditional on the stable quality gates.
   See `REQUIRED_FIELDS_QA.md` and `APPEND_DRAFT_QA.md` for exact artifact identity.
 - Historical v7 full four-cell matrix and live Entra creation are retained separately
   in `TICKET_UX_QA.md`; they do not qualify a future stable package automatically.
+- Fresh `git archive` export of committed product source `98e9847` built twice with
+  identical archive SHA-256 `c9712a4bcb1ad6674aa7a79d22035d342f076fe6dfa52178a169bf3ee9844bf8`.
+  Runtime manifest `a8896577ef84a315355bca7d3d495e03039c08e45e82ac12431ae4762436f80a`
+  exactly matches installed/tested v10. Updated manuals and Git-normalized documentation
+  change archive bytes, so this new archive is not mislabeled as the native-tested v10
+  archive or as a qualified stable package. No package asset was uploaded to the draft.
 
 ## Stable publication remaining work
 
