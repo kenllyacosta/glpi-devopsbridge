@@ -24,4 +24,22 @@ if (!$DB->insert(Ticket::getTable(), ['id' => 900302, 'entities_id' => 900302, '
     'content' => 'Synthetic local entity test only.', 'type' => 2, 'status' => Ticket::INCOMING, 'is_deleted' => 0])) {
     throw new RuntimeException('Unable to seed readiness ticket');
 }
+// The default lab login has a root-only grant. Add a real native assignment for this
+// synthetic child; web callers must still derive and check it from GLPI's database.
+$admin = new User();
+if (!$admin->getFromDBByCrit(['name' => 'glpi'])) throw new RuntimeException('Expected disposable administrator');
+$assigned = false;
+foreach ($DB->request(['FROM' => Profile_User::getTable(), 'WHERE' => [
+    'users_id' => (int) $admin->getID(), 'entities_id' => 0,
+]]) as $grant) {
+    $profile = new Profile();
+    if (!$profile->getFromDB((int) $grant['profiles_id']) || $profile->fields['interface'] !== 'central') continue;
+    $assignment = new Profile_User();
+    if (!$assignment->add(['users_id' => (int) $admin->getID(), 'profiles_id' => (int) $grant['profiles_id'],
+        'entities_id' => 900302, 'is_recursive' => 0, 'is_dynamic' => 0])) {
+        throw new RuntimeException('Unable to authorize synthetic child-entity read');
+    }
+    $assigned = true;
+}
+if (!$assigned) throw new RuntimeException('Expected central administrator assignment');
 echo "PASS: synthetic child entity/ticket with no own connections; parent connections unchanged.\n";
