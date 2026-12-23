@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import{test,expect}from'@playwright/test';
 import fs from'node:fs';
+import path from'node:path';
+import{fileURLToPath}from'node:url';
 test('native dashboard isolates recorded projects after connection reconfiguration',async({page,request})=>{
  const route='/plugins/devopsbridge/front/dashboard.php';
  expect([302,401,403]).toContain((await request.get(route,{maxRedirects:0})).status());
@@ -29,7 +31,9 @@ test('native dashboard isolates recorded projects after connection reconfigurati
 });
 test('READMY dashboard excludes hidden tickets before the cohort budget',async({page})=>{
  const file=process.env.DEVOPSBRIDGE_DASHBOARD_QA_READER_FILE;
- if(!file||!file.startsWith('/home/ubuntu/devopsbridge-lab/source/.qa-tmp/container-'))throw Error('Private disposable reader fixture required');
+ const scratch=fileURLToPath(new URL('../../.qa-tmp/',import.meta.url));
+ const relative=file?path.relative(scratch,file).replaceAll('\\','/'):'';
+ if(!/^container-(mysql|mariadb)-(plugins|marketplace)-[A-Za-z0-9]+\/dashboard-reader\.json$/.test(relative))throw Error('Private disposable reader fixture required');
  const account=JSON.parse(fs.readFileSync(file,'utf8'));if(account.name!=='devopsbridge-dashboard-reader')throw Error('Unexpected fixture identity');
  await page.goto('/');await page.locator('#login_name').fill(account.name);await page.locator('#login_password').fill(account.password);
  await page.locator('#login_remember').uncheck();await page.getByRole('button',{name:'Sign in',exact:true}).click();
