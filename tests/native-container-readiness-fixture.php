@@ -16,8 +16,8 @@ foreach ([Entity::getTable(), Ticket::getTable()] as $table) {
         throw new RuntimeException('Reserved readiness fixture already exists');
     }
 }
-if (!$DB->insert(Entity::getTable(), ['id' => 900302, 'entities_id' => 0, 'name' => 'Synthetic transfer entity',
-    'completename' => 'Root entity > Synthetic transfer entity', 'level' => 2])) {
+$entity = new Entity();
+if ((int) $entity->add(['id' => 900302, 'entities_id' => 0, 'name' => 'Synthetic transfer entity']) !== 900302) {
     throw new RuntimeException('Unable to seed readiness entity');
 }
 if (!$DB->insert(Ticket::getTable(), ['id' => 900302, 'entities_id' => 900302, 'name' => 'Synthetic transfer readiness',
