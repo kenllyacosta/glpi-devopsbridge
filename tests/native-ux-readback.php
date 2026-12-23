@@ -5,7 +5,7 @@
 require __DIR__ . '/native-qa-bootstrap.php';
 $fixturePath = getenv('DEVOPSBRIDGE_UX_FIXTURE');
 if ($fixturePath !== '/var/tmp/devopsbridge-ticket-flow-live-v7.json'
-    || PLUGIN_DEVOPSBRIDGE_VERSION !== '1.0.1-dev'
+    || PLUGIN_DEVOPSBRIDGE_VERSION !== '1.0.0'
     || (Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') !== '0.1.10') exit(2);
 $fixture = json_decode(file_get_contents($fixturePath), true, 16, JSON_THROW_ON_ERROR);
 if (($fixture['connection'] ?? 0) !== 15 || !str_starts_with($fixture['title'] ?? '', '[DevOps Bridge UX QA]')) exit(2);
