@@ -1,6 +1,6 @@
 {
   "name": "asotech/glpi-devopsbridge",
-  "description": "Modular Azure DevOps integration for GLPI 12 (development scaffold)",
+  "description": "Entity-scoped Azure DevOps integration for GLPI 12",
   "type": "glpi-plugin",
   "license": "GPL-3.0-or-later",
   "authors": [{"name": "ASOTECH"}],

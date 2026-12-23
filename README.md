@@ -4,11 +4,15 @@
 
 Generic, modular integration of GLPI 12 with Azure DevOps Services, by ASOTECH.
 Technical directory: `devopsbridge`. Namespace: `GlpiPlugin\Devopsbridge`.
-License: GPL-3.0-or-later. Version: **1.0.0**.
+License: GPL-3.0-or-later. Version: **1.0.1**.
 
-Release qualification and publication status are recorded in `RELEASE_ACCEPTANCE_1_0_0_FINAL.md` in the repository.
+Release qualification and publication status are recorded in `RELEASE_ACCEPTANCE_1_0_1_FINAL.md` in the repository.
 Local QA archives are not approved distribution. Marketplace approval is not implied.
 The proposed name remains provisional pending catalog confirmation.
+
+The ticket tab explains exact-entity connection selection and displays local transfer
+preparation checks. Parent-entity connections are not inherited. Readiness does not approve
+or send data; review and explicit approval remain required.
 
 The owner's revised [1.0 scope](docs/V1_SCOPE.md) retains current Boards/connection/manual
 observation and delivery-read features, adds the [local dashboard](docs/DASHBOARD.md) and
@@ -52,7 +56,8 @@ encrypted versioned snapshots and actual Azure child progress. Native storage, e
 installation, HTTP roles/entities, independent sandbox reads and Spanish/French native
 theme/mobile alignment and measured caption contrast passed for the runtime documented in
 [observation qualification](https://github.com/kenllyacosta/glpi-devopsbridge/blob/main/OBSERVATIONS_QA.md).
-Archive provenance and remaining review limits are recorded there; stable remains HOLD.
+That historical report preserves its original archive provenance and review limits;
+current release status is recorded in the version-specific acceptance report above.
 Synchronization and later roadmap modules remain pending; see
 [association controls](docs/WORK_ITEM_LINKS.md).
 
