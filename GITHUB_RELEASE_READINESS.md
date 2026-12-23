@@ -1,5 +1,9 @@
 # GitHub delivery and release readiness
 
+Historical pre-qualification report. The owner subsequently authorized completion and
+publication; `RELEASE_ACCEPTANCE_1_0_0_FINAL.md` records the final exact-package decision.
+Statements below retain their original development-stage meaning.
+
 Date: 2026-12-23 UTC. Repository: `kenllyacosta/glpi-devopsbridge` (private).
 Owner request: push current changes and validate release capability. Existing stable
 publication authorization remains conditional on the stable quality gates.

@@ -4,7 +4,8 @@
 // Independent read-only verification, using the genuine browser session; never creates/retries remote items.
 require __DIR__ . '/native-qa-bootstrap.php';
 $fixturePath = getenv('DEVOPSBRIDGE_UX_FIXTURE');
-if ($fixturePath !== '/var/tmp/devopsbridge-ticket-flow-live-v7.json'
+if ($fixturePath !== '/var/tmp/devopsbridge-stable-100-readback.json'
+    || !is_file($fixturePath) || filesize($fixturePath) > 4096
     || PLUGIN_DEVOPSBRIDGE_VERSION !== '1.0.0'
     || (Config::getConfigurationValues('plugin:devopsbridge')['schema_version'] ?? '') !== '0.1.10') exit(2);
 $fixture = json_decode(file_get_contents($fixturePath), true, 16, JSON_THROW_ON_ERROR);
@@ -15,8 +16,8 @@ $connection = $policy->connection();
 if ($connection->fields['organization'] !== 'kacosta' || $connection->fields['project'] !== 'Aslan-Backlog-Central'
     || $connection->fields['auth_type'] !== 'entra') exit(2);
 $operations = $DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::OPERATIONS,
-    'WHERE' => $scope->identity()]);
-if (count($operations) !== 1) throw new RuntimeException('One durable UX operation required');
+    'WHERE' => $scope->identity() + ['kind' => 'create']]);
+if (count($operations) !== 1) throw new RuntimeException('One original durable UX creation required');
 $operation = $operations->current();
 $nodes = iterator_to_array($DB->request(['FROM' => GlpiPlugin\Devopsbridge\Persistence\WorkSchema::NODES,
     'WHERE' => ['operations_id' => (int) $operation['id']], 'ORDER' => ['sequence ASC']]), false);
