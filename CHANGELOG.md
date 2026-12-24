@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Accept hyphens in Azure Boards field references during metadata import and field handling.
+- Document fresh installation and upgrades in English and Spanish, including PHP-FPM environment overrides for the GLPI console.
+
 ## 1.0.1 — 2026-12-23
 
 - Explain empty ticket connection lists with the ticket entity and the absence of parent-entity inheritance.
