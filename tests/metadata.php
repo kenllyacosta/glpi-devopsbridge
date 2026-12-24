@@ -82,6 +82,16 @@ metadataCheck($catalog['selected_types']['Task']['fields'][1]['allowed_values'] 
 metadataCheck($catalog['selected_types']['User Story']['states'][1]['category'] === 'Completed');
 metadataCheck(strlen($catalog['snapshot']) === 64);
 metadataCheck($catalog['snapshot'] === metadataClient(new MetadataFixtureTransport())->discover()['snapshot']);
+$hyphenated = new MetadataFixtureTransport();
+foreach ([2, 3, 5] as $response) {
+    $hyphenated->responses[$response]['value'][1]['referenceName'] = 'Custom.Service-Level';
+}
+$catalogWithHyphen = metadataClient($hyphenated)->discover();
+$hyphenatedField = $catalogWithHyphen['selected_types']['Task']['fields'][1];
+metadataCheck($hyphenatedField['reference'] === 'Custom.Service-Level' && $hyphenatedField['writable']);
+$invalidReference = new MetadataFixtureTransport();
+$invalidReference->responses[2]['value'][1]['referenceName'] = 'Custom.Service/Level';
+metadataReject(fn () => metadataClient($invalidReference)->discover());
 $changed = new MetadataFixtureTransport();
 $changed->responses[8]['name'] = 'Foreign Project';
 metadataReject(fn () => metadataClient($changed)->discover());

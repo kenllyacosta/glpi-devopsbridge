@@ -152,7 +152,7 @@ final readonly class MetadataClient
     private static function reference(mixed $value): string
     {
         $reference = self::text($value, 255);
-        if (!preg_match('/\A[A-Za-z][A-Za-z0-9_.]*\z/', $reference)) {
+        if (!preg_match('/\A[A-Za-z][A-Za-z0-9_.-]*\z/', $reference)) {
             throw new RuntimeException('Invalid field reference.');
         }
         return $reference;

@@ -462,7 +462,7 @@ final class NativeWorkStore implements WorkStoreInterface
             throw new InvalidArgumentException('Invalid approved fields.');
         }
         foreach ($fields as $name => $value) {
-            if (!is_string($name) || !preg_match('/\A[A-Za-z][A-Za-z0-9_.]{0,254}\z/D', $name) || !is_scalar($value)) {
+            if (!is_string($name) || !preg_match('/\A[A-Za-z][A-Za-z0-9_.-]{0,254}\z/D', $name) || !is_scalar($value)) {
                 throw new InvalidArgumentException('Invalid approved field value.');
             }
         }
