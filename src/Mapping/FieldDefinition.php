@@ -20,7 +20,7 @@ final readonly class FieldDefinition
         array $allowedValues = []
     ) {
         if (
-            !preg_match('/\A[A-Za-z][A-Za-z0-9_.]{0,254}\z/', $reference)
+            !preg_match('/\A[A-Za-z][A-Za-z0-9_.-]{0,254}\z/', $reference)
             || !in_array($kind, ['string', 'integer', 'number', 'boolean'], true)
             || count($allowedValues) > 1000
         ) {

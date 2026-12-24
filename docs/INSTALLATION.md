@@ -1,5 +1,33 @@
 # Installation
 
+## Install from a GitHub release
+
+1. Confirm GLPI 12 is running and sign in as Super-Admin. Check the release acceptance report for the qualified GLPI, PHP and database versions.
+2. Download the release archive and its `SHA256SUMS` into a staging directory. Run `sha256sum -c SHA256SUMS` there and stop if verification fails.
+3. Extract the archive in staging. Copy its single `devopsbridge` directory into `<GLPI>/plugins/`. Keep the directory readable by the PHP service account. If it already exists in either plugin location, follow the update steps below.
+4. In **Setup → Plugins**, select **Install** and **Enable** for DevOps Bridge. To use the CLI, run this from the GLPI root and substitute your PHP service account if it differs from `www-data`.
+
+   ```bash
+   read -r -p 'GLPI Super-Admin username: ' admin
+   sudo -u www-data php bin/console plugin:install devopsbridge --username="$admin" &&
+     sudo -u www-data php bin/console plugin:activate devopsbridge &&
+     sudo -u www-data php bin/console plugin:list --path
+   ```
+
+   If PHP-FPM sets `GLPI_CONFIG_DIR`, `GLPI_VAR_DIR`, `GLPI_LOG_DIR` or `GLPI_MARKETPLACE_DIR`, pass those same values to the CLI with `sudo -u www-data env` before the `php` command on each line. An error under the default `files/` directory can indicate missing CLI overrides.
+5. In **Setup → General → DevOps Bridge**, save an active connection scoped to the intended entity. Test the connection and import project metadata. See [configuration](CONFIGURATION.md) and [Azure DevOps access](AZURE_DEVOPS.md).
+
+## Update an existing installation
+
+1. Record the installed version and path. Back up the GLPI database, configuration, encryption key, and plugin code outside the web root and GLPI plugin search paths.
+2. Download, verify and extract the new release in staging as above.
+3. Disable DevOps Bridge from **Setup → Plugins** or run `php bin/console plugin:deactivate devopsbridge` with the service account and environment described above.
+4. Move the old code directory outside GLPI's plugin search paths. Put the entire staged `devopsbridge` directory in the same location.
+5. Select **Update** in GLPI or run the CLI installation commands above. Activate the plugin and confirm the version and status. Reserve `--force` for authorized same-version development refreshes.
+6. Test the existing connection and import project metadata. If an update fails, keep the plugin disabled while investigating. If rolling back after a schema change, restore code, database and key from the same backup. Uninstalling removes the plugin's stored data.
+
+## Lab qualification
+
 Verify version 1.0.0 against its official release checksum and acceptance report before use.
 Local unapproved QA candidates are not published releases. Native installation, repeat installation,
 disable/reactivation and uninstall/reinstall passed on a GLPI 12.0.3 VM; see

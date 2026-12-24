@@ -39,7 +39,7 @@ final readonly class TaskTemplate
             $fields = [];
             foreach ($task as $name => $value) {
                 if (
-                    !is_string($name) || !preg_match('/\A[A-Za-z][A-Za-z0-9_.]{0,254}\z/D', $name)
+                    !is_string($name) || !preg_match('/\A[A-Za-z][A-Za-z0-9_.-]{0,254}\z/D', $name)
                     || in_array($name, WorkItemFields::SERVER_CONTROLLED, true) || !is_string($value) || strlen($value) > 32768
                 ) {
                     throw new InvalidArgumentException('Invalid template field value.');

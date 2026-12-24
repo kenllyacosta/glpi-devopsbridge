@@ -1,5 +1,33 @@
 # Instalación en laboratorio
 
+## Instalación desde una publicación de GitHub
+
+1. Confirma que GLPI 12 funciona y que puedes entrar con el perfil Super-Admin. Consulta el informe de aceptación de la versión para conocer las versiones verificadas de GLPI, PHP y la base de datos.
+2. Descarga el archivo de la versión y su `SHA256SUMS` a una carpeta temporal. Ejecuta `sha256sum -c SHA256SUMS` desde esa carpeta y detente si falla la verificación.
+3. Extrae el archivo en la carpeta temporal. Copia su único directorio `devopsbridge` a `<GLPI>/plugins/` y asegúrate de que la cuenta del servicio PHP pueda leerlo. Si ya existe en cualquiera de las ubicaciones de plugins, sigue el procedimiento de actualización.
+4. En **Configuración → Complementos**, selecciona **Instalar** y luego **Activar** en DevOps Bridge. Para usar la consola, ejecuta lo siguiente desde la raíz de GLPI y sustituye `www-data` si el servicio PHP usa otra cuenta.
+
+   ```bash
+   read -r -p 'Usuario Super-Admin de GLPI: ' admin
+   sudo -u www-data php bin/console plugin:install devopsbridge --username="$admin" &&
+     sudo -u www-data php bin/console plugin:activate devopsbridge &&
+     sudo -u www-data php bin/console plugin:list --path
+   ```
+
+   Si PHP-FPM define `GLPI_CONFIG_DIR`, `GLPI_VAR_DIR`, `GLPI_LOG_DIR` o `GLPI_MARKETPLACE_DIR`, pasa esos mismos valores a la consola con `sudo -u www-data env` antes del comando `php` en cada línea. Un error en la ruta predeterminada `files/` puede indicar que faltan esas variables en la consola.
+5. En **Configuración → General → DevOps Bridge**, guarda una conexión activa para la entidad correcta, prueba la conexión e importa los metadatos. Consulta la [configuración](../CONFIGURATION.md) y los [permisos de Azure DevOps](../AZURE_DEVOPS.md).
+
+## Actualización de una instalación existente
+
+1. Anota la versión y ubicación instaladas. Respalda la base de datos de GLPI, la configuración, la clave de cifrado y el código del plugin fuera de la raíz web y de los directorios de plugins.
+2. Descarga, verifica y extrae la nueva versión en una carpeta temporal como en la instalación.
+3. Desactiva DevOps Bridge desde **Configuración → Complementos** o ejecuta `php bin/console plugin:deactivate devopsbridge` con la cuenta y el entorno indicados arriba.
+4. Mueve la carpeta antigua fuera de los directorios donde GLPI busca plugins. Coloca el directorio nuevo `devopsbridge` completo en la misma ubicación.
+5. Selecciona **Actualizar** en GLPI o ejecuta los comandos de instalación por consola. Activa el plugin y confirma la versión y el estado. Usa `--force` solo en una reinstalación autorizada de desarrollo con la misma versión.
+6. Prueba la conexión existente e importa los metadatos. Si falla la actualización, deja el plugin desactivado mientras investigas. Si vuelves atrás después de un cambio de esquema, restaura el código, la base de datos y la clave del mismo respaldo. Desinstalar elimina los datos guardados del plugin.
+
+## Pruebas de laboratorio
+
 Versión preparada: 1.0.0. Verifique el SHA-256 y el informe de aceptación de la publicación oficial; un paquete local de QA no equivale a una publicación aprobada. Se probaron instalación, activación,
 reinstalación, desactivación y desinstalación en una VM con GLPI 12.0.3. Consulte
 [el informe](../VM_QA_REPORT.md). No usar sistemas ni credenciales productivas.

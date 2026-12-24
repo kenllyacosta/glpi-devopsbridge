@@ -28,7 +28,7 @@ final readonly class WorkItemPreview implements WorkItemServiceInterface
         $patch = [];
         foreach ($fields as $reference => $value) {
             if (
-                !is_string($reference) || !preg_match('/\A[A-Za-z][A-Za-z0-9_.]*\z/', $reference)
+                !is_string($reference) || !preg_match('/\A[A-Za-z][A-Za-z0-9_.-]*\z/', $reference)
                 || !in_array($reference, $allowedFields, true) || !is_scalar($value)
             ) {
                 throw new InvalidArgumentException('Unsupported field or value.');
